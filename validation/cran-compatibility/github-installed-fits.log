@@ -1,0 +1,26 @@
+Installed package: /private/tmp/susieRobust-cran-compat/github-library/susieRobust 
+susieR: 0.16.6 from /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/library/susieR 
+PASS estimated iw reported L 2 
+PASS estimated normal reported L 2 
+PASS estimated joint_t reported L 2 
+PASS fixed_lambda iw reported L 2 
+PASS fixed_lambda normal reported L 2 
+PASS fixed_lambda joint_t reported L 2 
+PASS fixed_eta iw reported L 2 
+PASS fixed_eta normal reported L 2 
+PASS fixed_eta joint_t reported L 2 
+PASS fixed_both iw reported L 2 
+PASS fixed_both normal reported L 2 
+PASS fixed_both joint_t reported L 2 
+PASS infinite_eta normal reported L 2 
+PASS infinite_eta joint_t reported L 2 
+PASS ser_fallback iw reported L 0 
+PASS J1000-p8101-e200-cor-L2-h2 normal reported L 2 
+PASS J1000-p8101-e200-cor-L2-h2 joint_t reported L 2 
+PASS J1000-p8101-e1000-cor-L2-h2 normal reported L 2 
+PASS J1000-p8101-e1000-cor-L2-h2 joint_t reported L 2 
+PASS J1000-p8101-e200-cov-L2-h2 normal reported L 2 
+PASS J1000-p8101-e200-cov-L2-h2 joint_t reported L 2 
+PASS J1000-p8101-e1000-cov-L2-h2 normal reported L 2 
+PASS J1000-p8101-e1000-cov-L2-h2 joint_t reported L 2 
+PASS: 23 installed-package fits.

@@ -1,2 +1,6 @@
 ^susieRobust\.Rproj$
 ^\.Rproj\.user$
+^LICENSE\.md$
+^DEVELOPMENT\.md$
+^validation$
+^\.github$

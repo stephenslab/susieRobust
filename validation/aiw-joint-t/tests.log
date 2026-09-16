@@ -1,0 +1,67 @@
+ℹ Testing susieRobust
+✔ | F W  S  OK | Context
+
+⠏ |          0 | aiw-joint                                                      
+⠏ |         10 | aiw-joint                                                      
+⠏ |        130 | aiw-joint                                                      
+⠼ |        135 | aiw-joint                                                      
+⠼ |        145 | aiw-joint                                                      
+⠏ |        160 | aiw-joint                                                      
+✔ |        168 | aiw-joint
+
+⠏ |          0 | aiw                                                            
+⠋ |         71 | aiw                                                            
+⠦ |        137 | aiw                                                            
+⠙ |        202 | aiw                                                            
+⠹ |        273 | aiw                                                            
+⠏ |        340 | aiw                                                            
+⠏ |        410 | aiw                                                            
+⠼ |        445 | aiw                                                            
+⠼ |        515 | aiw                                                            
+⠼ |        585 | aiw                                                            
+⠼ |        655 | aiw                                                            
+⠼ |        725 | aiw                                                            
+⠼ |        795 | aiw                                                            
+⠦ |        867 | aiw                                                            
+⠸ |        944 | aiw                                                            
+⠴ |        1016 | aiw                                                           
+⠸ |        1084 | aiw                                                           
+⠏ |        1120 | aiw                                                           
+⠙ |        1132 | aiw                                                           WARNING: IBSS algorithm did not converge in 1 iterations!
+
+⠹ |        1143 | aiw                                                           
+✔ |        1146 | aiw [2.1s]
+
+⠏ |          0 | interface                                                      
+⠧ |         18 | interface                                                      
+⠇ |         49 | interface                                                      
+⠹ |         83 | interface                                                      
+✔ |         86 | interface
+
+⠏ |          0 | iw                                                             
+⠙ |         62 | iw                                                             
+⠹ |         93 | iw                                                             
+✔ |        127 | iw [1.4s]
+
+⠏ |          0 | options                                                        
+⠹ |         43 | options                                                        
+⠇ |         49 | options                                                        
+⠋ |         51 | options                                                        
+⠇ |         59 | options                                                        
+⠇ |         69 | options                                                        
+⠼ |        115 | options                                                        WARNING: IBSS algorithm did not converge in 1 iterations!
+WARNING: IBSS algorithm did not converge in 2 iterations!
+
+⠦ |        137 | options                                                        
+✔ |        149 | options
+
+⠏ |          0 | reporting                                                      
+⠋ |          1 | reporting                                                      
+⠼ |         45 | reporting                                                      
+⠏ |         50 | reporting                                                      
+✔ |         66 | reporting [1.6s]
+
+══ Results ═════════════════════════════════════════════════════════════════════
+Duration: 7.3 s
+
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 1742 ]

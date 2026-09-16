@@ -1,3 +1,55 @@
-# susieRobust (development version)
+# susieRobust 0.0.0.9000
 
-* Initial CRAN submission.
+* Support CRAN susieR 0.14.2 and declare it as the minimum dependency version.
+  Defer preliminary RSS credible-set calculation to final exact reporting,
+  avoiding random purity subsampling in older upstream versions. Explicitly
+  retain PIPs on candidate fits. The fitted posterior and final purity rule
+  are unchanged.
+
+* Make normal-profile parameter estimation the default for `susie_aiw()`.
+  Set `parameter_method = "joint_t"` to retain joint Student-t optimization.
+  Both options use the inactive Student-t density for candidate scoring and
+  preserve duplicate aggregation, zero-variance exclusion, fixed parameters,
+  and lambda bounds. Record the method and criterion-specific convergence.
+* Restrict `eta0_min` to joint t estimation; the normal profile keeps its
+  analytic concentration estimate and reports unidentifiable cases explicitly.
+
+
+* Separate public interfaces, fitting loops, mathematical likelihoods,
+  optimizers, and result assembly. Group implementation modules under `iw-`
+  and `aiw-`, with `iw-aiw-` for shared code. Standardize internal names;
+  preserve exported functions, defaults, and result schemas.
+* Use one Wald z-score conversion for both methods and document agreement
+  with the known-sample-size susieR adjustment. Extreme finite inputs retain
+  overflow protection. Ordinary AIW z conversion may differ at roundoff level.
+
+
+* Estimate AIW lambda and eta0 jointly from the inactive Student-t likelihood.
+  Include the exact infinite-concentration boundary, a configurable positive
+  `eta0_min`, and separate diagnostics for both parameters.
+* Allow repeated component modes, aggregate their conditional moments, and
+  exclude exactly zero prior variances from the active block. Preserve the
+  full original RSS KL and report both component and unique-active counts.
+* Handle empty active sets with their full inactive t likelihood and add
+  independent gradient, density, aggregation, and optimizer checks.
+
+* Require positive finite `eta0_fixed` in `susie_iw()` and remove its
+  infinite-concentration inference branches. Use SuSiE-RSS for that limit.
+  AIW retains its infinite-concentration parameter option. Finite IW inference
+  is unchanged.
+* Introduce `susie_iw()` and `susie_aiw()` with a package namespace and
+  focused files for algorithms, parameters, inputs, numerics, and reporting.
+* Preserve continuous bounded parameter estimation, fixed lambda/eta0
+  options, exact purity filtering, and structured convergence diagnostics.
+* Add documented `credible_sets()`, `summarize_fit()`, `plot_pip()`, and
+  `plot_comparison()` functions, plus registered `print`, `summary`, and
+  `plot` methods for public fits.
+* Remove research-version identifiers and unused historical calibration
+  aliases from the package interface. The canonical concentration is `eta0`;
+  summaries use the column names `eta0` and `lambda`.
+* Validate reference symmetry and unit diagonal consistently, reject invalid
+  summary-vector types and iteration controls, and protect IW's z conversion
+  against overflow for extreme finite inputs.
+* Move tests into `testthat`, replace external source dependencies with
+  reference fixtures, and add independent GIG quadrature checks and package
+  interface tests.

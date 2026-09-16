@@ -1,0 +1,77 @@
+susieR version: 0.16.6 
+susieR location: /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/library/susieR 
+ℹ Testing susieRobust
+✔ | F W  S  OK | Context
+
+⠏ |          0 | aiw-fit                                                        
+⠴ |         46 | aiw-fit                                                        
+⠋ |        101 | aiw-fit                                                        
+⠴ |        166 | aiw-fit                                                        
+⠴ |        246 | aiw-fit                                                        
+⠧ |        328 | aiw-fit                                                        
+⠏ |        410 | aiw-fit                                                        
+⠧ |        498 | aiw-fit                                                        
+⠼ |        585 | aiw-fit                                                        
+⠹ |        673 | aiw-fit                                                        
+⠏ |        760 | aiw-fit                                                        
+⠧ |        848 | aiw-fit                                                        
+⠼ |        935 | aiw-fit                                                        
+⠙ |        992 | aiw-fit                                                        
+⠼ |        1075 | aiw-fit                                                       
+⠏ |        1120 | aiw-fit                                                       
+⠹ |        1133 | aiw-fit                                                       WARNING: IBSS algorithm did not converge in 1 iterations!
+
+✔ |        1146 | aiw-fit [1.8s]
+
+⠏ |          0 | aiw-optimization                                               
+⠏ |        130 | aiw-optimization                                               
+⠏ |        140 | aiw-optimization                                               
+⠼ |        155 | aiw-optimization                                               
+✔ |        168 | aiw-optimization
+
+⠏ |          0 | aiw-parameter-method                                           
+⠹ |         23 | aiw-parameter-method                                           
+⠦ |         57 | aiw-parameter-method                                           
+✔ |         84 | aiw-parameter-method
+
+⠏ |          0 | iw-aiw-inputs                                                  
+⠴ |          6 | iw-aiw-inputs                                                  
+✔ |         27 | iw-aiw-inputs
+
+⠏ |          0 | iw-aiw-interface                                               
+⠹ |         53 | iw-aiw-interface                                               
+✔ |         86 | iw-aiw-interface
+
+⠏ |          0 | iw-aiw-options                                                 
+⠼ |         45 | iw-aiw-options                                                 
+⠇ |         49 | iw-aiw-options                                                 
+⠋ |         51 | iw-aiw-options                                                 
+⠇ |         59 | iw-aiw-options                                                 
+⠇ |         79 | iw-aiw-options                                                 WARNING: IBSS algorithm did not converge in 1 iterations!
+WARNING: IBSS algorithm did not converge in 2 iterations!
+
+⠼ |        125 | iw-aiw-options                                                 
+✔ |        149 | iw-aiw-options
+
+⠏ |          0 | iw-aiw-reporting                                               
+⠋ |          1 | iw-aiw-reporting                                               
+⠼ |         45 | iw-aiw-reporting                                               
+⠏ |         50 | iw-aiw-reporting                                               
+✔ |         66 | iw-aiw-reporting [1.4s]
+
+⠏ |          0 | iw-aiw-susier                                                  
+✔ |         26 | iw-aiw-susier
+
+⠏ |          0 | iw-fit                                                         
+⠙ |         92 | iw-fit                                                         
+⠼ |        125 | iw-fit                                                         
+✔ |        127 | iw-fit [1.3s]
+
+⠏ |          0 | iw-gig                                                         
+✔ |         32 | iw-gig
+
+══ Results ═════════════════════════════════════════════════════════════════════
+Duration: 6.4 s
+
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 1911 ]
+Passed expectations: 1911 

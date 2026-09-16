@@ -1,0 +1,73 @@
+susieR version: 0.14.2 
+susieR location: /private/tmp/susieRobust-cran-compat/library/susieR 
+ℹ Testing susieRobust
+✔ | F W  S  OK | Context
+
+⠏ |          0 | aiw-fit                                                        
+⠋ |         61 | aiw-fit                                                        
+⠧ |         98 | aiw-fit                                                        
+⠼ |        165 | aiw-fit                                                        
+⠙ |        242 | aiw-fit                                                        
+⠼ |        325 | aiw-fit                                                        
+⠏ |        410 | aiw-fit                                                        
+⠏ |        500 | aiw-fit                                                        
+⠼ |        585 | aiw-fit                                                        
+⠸ |        674 | aiw-fit                                                        
+⠏ |        760 | aiw-fit                                                        
+⠇ |        849 | aiw-fit                                                        
+⠼ |        935 | aiw-fit                                                        
+⠸ |        1024 | aiw-fit                                                       
+⠸ |        1104 | aiw-fit                                                       
+⠋ |        1131 | aiw-fit                                                       
+✔ |        1146 | aiw-fit [1.7s]
+
+⠏ |          0 | aiw-optimization                                               
+⠏ |        130 | aiw-optimization                                               
+⠏ |        140 | aiw-optimization                                               
+⠼ |        155 | aiw-optimization                                               
+✔ |        168 | aiw-optimization
+
+⠏ |          0 | aiw-parameter-method                                           
+⠙ |         42 | aiw-parameter-method                                           
+⠇ |         79 | aiw-parameter-method                                           
+✔ |         84 | aiw-parameter-method
+
+⠏ |          0 | iw-aiw-inputs                                                  
+⠴ |          6 | iw-aiw-inputs                                                  
+✔ |         27 | iw-aiw-inputs
+
+⠏ |          0 | iw-aiw-interface                                               
+⠋ |         51 | iw-aiw-interface                                               
+✔ |         86 | iw-aiw-interface
+
+⠏ |          0 | iw-aiw-options                                                 
+⠹ |         43 | iw-aiw-options                                                 
+⠇ |         49 | iw-aiw-options                                                 
+⠋ |         51 | iw-aiw-options                                                 
+⠇ |         59 | iw-aiw-options                                                 
+⠇ |         79 | iw-aiw-options                                                 
+⠼ |        125 | iw-aiw-options                                                 
+✔ |        149 | iw-aiw-options
+
+⠏ |          0 | iw-aiw-reporting                                               
+⠋ |          1 | iw-aiw-reporting                                               
+⠼ |         45 | iw-aiw-reporting                                               
+⠏ |         50 | iw-aiw-reporting                                               
+✔ |         66 | iw-aiw-reporting [1.4s]
+
+⠏ |          0 | iw-aiw-susier                                                  
+✔ |         26 | iw-aiw-susier
+
+⠏ |          0 | iw-fit                                                         
+⠴ |         86 | iw-fit                                                         
+⠼ |        125 | iw-fit                                                         
+✔ |        127 | iw-fit [1.2s]
+
+⠏ |          0 | iw-gig                                                         
+✔ |         32 | iw-gig
+
+══ Results ═════════════════════════════════════════════════════════════════════
+Duration: 6.3 s
+
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 1911 ]
+Passed expectations: 1911 

@@ -1,0 +1,9 @@
+     method      lambda     eta0 model_L reported_L converged purity_matrix
+1 SuSiE-AIW 0.001826706 190.0689       2          2      TRUE            R0
+  fallback partitioned_SER
+1    FALSE           FALSE
+     method      lambda     eta0 model_L reported_L converged purity_matrix
+1 SuSiE-AIW 0.001460584 919.1067       4          2      TRUE            R0
+  fallback partitioned_SER
+1    FALSE           FALSE
+PASS: 8 installed-package comparisons.
