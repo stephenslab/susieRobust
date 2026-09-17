@@ -28,3 +28,5 @@ Imports:
     stats,
     susieR (>= 0.14.2),
     utils
+URL: https://github.com/stephenslab/susieRobust
+BugReports: https://github.com/stephenslab/susieRobust/issues
