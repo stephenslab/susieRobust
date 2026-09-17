@@ -7,3 +7,6 @@
 *.tar.gz
 *.Rcheck/
 Rplots.pdf
+inst/doc
+/doc/
+/Meta/

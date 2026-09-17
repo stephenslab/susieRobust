@@ -20,6 +20,8 @@ Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 8.0.0
 Suggests: 
+    knitr,
+    rmarkdown,
     testthat (>= 3.2.0),
     withr
 Config/testthat/edition: 3
@@ -30,3 +32,4 @@ Imports:
     utils
 URL: https://github.com/stephenslab/susieRobust
 BugReports: https://github.com/stephenslab/susieRobust/issues
+VignetteBuilder: knitr
