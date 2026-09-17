@@ -1,0 +1,241 @@
+# Fine-map with the collapsed-R SuSiE-IW approximation
+
+Fit a sum of single effects while accounting for uncertainty in
+reference LD through an inverse-Wishart model. Coordinate ascent
+alternates effect updates and continuous estimation of the free mismatch
+parameters.
+
+## Usage
+
+``` r
+susie_iw(
+  v = NULL,
+  R0,
+  N,
+  z = NULL,
+  L = min(10L, ncol(R0) - 1L),
+  lambda_min = 1e-05,
+  lambda_max = 0.2,
+  lambda_init = NULL,
+  eta0_init = 100,
+  eta0_bounds = c(1, 1e+08),
+  scaled_prior_variance = 0.2,
+  estimate_prior_variance = TRUE,
+  prior_weights = NULL,
+  coverage = 0.95,
+  min_abs_corr = 0.5,
+  ser_fallback = TRUE,
+  partition_ser = FALSE,
+  max_partition_sets = 3L,
+  min_partition_probability = 0.1,
+  max_iter = 200L,
+  tol = 1e-04,
+  optimizer_starts = 3L,
+  optimizer_control = list(),
+  verbose = FALSE,
+  track_fit = FALSE,
+  lambda_fixed = NULL,
+  eta0_fixed = NULL,
+  purity_matrix = "R0"
+)
+```
+
+## Arguments
+
+- v:
+
+  Numeric length-J vector of marginal associations, `X'y/N`, with
+  standardized genotypes and phenotype variance one. Supply exactly one
+  of `v` and `z`; variants must have the same order and effect-allele
+  orientation in the summary statistics and `R0`.
+
+- R0:
+
+  Symmetric positive-semidefinite J-by-J reference LD correlation matrix
+  with unit diagonal. J must be at least two.
+
+- N:
+
+  GWAS sample size. Must exceed two when `z` is supplied.
+
+- z:
+
+  Optional numeric vector of marginal Wald statistics. As in
+  [`susieR::susie_rss()`](https://rdrr.io/pkg/susieR/man/susie_rss.html)
+  with known sample size, the working statistic is
+  `z / sqrt(z^2 + N - 2)` and the effective sample size is `N - 1`. The
+  `v` interface uses the supplied `N` directly.
+
+- L:
+
+  Number of fitted components; one integer in `1:(J - 1)`. Defaults to
+  `min(10, J - 1)`. This is not the reported credible-set count.
+
+- lambda_min, lambda_max:
+
+  Search bounds satisfying `0 <= lambda_min <= lambda_max <= 1`. Equal
+  bounds fix lambda. A singular reference requires positive shrinkage.
+  Ignored when `lambda_fixed` is set.
+
+- lambda_init:
+
+  Initial shrinkage within the search bounds, or `NULL` for an
+  automatically chosen start. Ignored when `lambda_fixed` is set.
+
+- eta0_init, eta0_bounds:
+
+  Initial concentration and two increasing positive finite bounds for
+  estimating eta0. Ignored when `eta0_fixed` is set.
+
+- scaled_prior_variance:
+
+  Initial effect variance, positive and either scalar or length L. The
+  phenotype variance is one.
+
+- estimate_prior_variance:
+
+  Whether to update effect prior variances.
+
+- prior_weights:
+
+  Positive variant prior weights, normalized internally; `NULL` uses
+  uniform weights.
+
+- coverage:
+
+  Requested credible-set posterior probability, strictly between zero
+  and one. Defaults to 0.95.
+
+- min_abs_corr:
+
+  Minimum absolute pairwise correlation within each reported credible
+  set, between zero and one. Defaults to 0.5.
+
+- ser_fallback:
+
+  If `TRUE`, replace the reported posterior with a single-effect RSS fit
+  when the core fit has at most one pure credible set. The core
+  posterior remains available in `raw_fit`, `raw_alpha`, and `raw_pip`.
+
+- partition_ser:
+
+  Experimental option to partition an impure fallback set into separated
+  pure groups. Defaults to `FALSE`. Individual child groups need not
+  have the requested `coverage`; inspect `sets$coverage`.
+
+- max_partition_sets:
+
+  Maximum number of groups for optional partitioning.
+
+- min_partition_probability:
+
+  Minimum SER posterior mass per group.
+
+- max_iter, tol:
+
+  CAVI iteration limit and relative ELBO tolerance.
+
+- optimizer_starts:
+
+  Number of initial points for the bounded searches.
+
+- optimizer_control:
+
+  Named list of numerical optimizer controls.
+
+- verbose:
+
+  Whether to print iteration or candidate diagnostics.
+
+- track_fit:
+
+  Whether to retain the full iteration trace in the core fit and public
+  `iw$optimization_trace` field.
+
+- lambda_fixed, eta0_fixed:
+
+  `NULL` estimates the corresponding parameter; a scalar fixes it
+  exactly, overriding its search bounds and initialization. Fixed lambda
+  is in `[0, 1]`; fixed eta0 must be positive and finite.
+
+- purity_matrix:
+
+  Reference for purity: `"R0"` (default), `"Rbar"`, or `"Rhat"`. Rbar is
+  `(1 - lambda) * R0 + lambda * I`; Rhat is the correlation-normalized
+  fitted IW surrogate.
+
+## Value
+
+An object of classes `susie_iw` and `susie`, containing:
+
+- `alpha`, `mu`, `mu2`, `V`, and `pip`: final reported posterior.
+
+- `sets`: credible sets with purity, component indices, and coverage.
+
+- `reported_L`: number of final credible sets, possibly zero.
+
+- `eta0`, `selected_lambda`: fitted or fixed mismatch parameters.
+
+- `lambda_estimated`, `eta0_estimated`: parameter estimation flags.
+
+- `selected_Rbar`, `purity_matrix`, and `purity_R`: fitted reference and
+  the selected purity rule and correlation matrix.
+
+- `raw_fit`, `raw_alpha`, `raw_pip`, `raw_sets`, `postprocess`: core
+  results and any fallback processing.
+
+- `converged`, `diagnostics`: aggregate status and separate posterior,
+  optimizer, parameter, fallback, and purity diagnostics.
+
+- `iw`: input convention, effective sample size, and optional trace.
+
+## Details
+
+Every credible set, including a sole fallback set, is checked using all
+its variants. Changing the purity reference affects reporting and can
+also change whether SER fallback is triggered. With
+`ser_fallback = FALSE`, it does not change the fitted posterior.
+
+The free parameters maximize the q(omega)-profiled ELBO using bounded
+L-BFGS-B searches in log coordinates. Estimated eta0 has the finite
+bounds in `eta0_bounds`. For the infinite-concentration limit, fit
+SuSiE-RSS directly with the desired regularized reference;
+`eta0_fixed = Inf` is not supported by this function.
+
+`converged` requires the relative ELBO criterion, final feasible
+parameter stationarity, and convergence of any SER fallback. A
+successful fallback does not conceal a failed core fit. Convergence does
+not certify a global variational optimum. Inspect `diagnostics` before
+interpreting a fit.
+
+## See also
+
+[`susie_aiw()`](https://stephenslab.github.io/susieRobust/reference/susie_aiw.md),
+[`credible_sets()`](https://stephenslab.github.io/susieRobust/reference/credible_sets.md),
+[`summarize_fit()`](https://stephenslab.github.io/susieRobust/reference/summarize_fit.md),
+[`plot_pip()`](https://stephenslab.github.io/susieRobust/reference/plot_pip.md)
+
+## Examples
+
+``` r
+R0 <- toeplitz(0.7^(0:11))
+v <- 0.15 * R0[, 3] - 0.10 * R0[, 10]
+fit <- susie_iw(v = v, R0 = R0, N = 2000, L = 3,
+                   lambda_fixed = 0.001, eta0_fixed = 200)
+summary(fit)
+#>                   method lambda eta0 model_L reported_L converged purity_matrix
+#> 1 SuSiE-IW (collapsed-R)  0.001  200       3          2      TRUE            R0
+#>   fallback partitioned_SER
+#> 1    FALSE           FALSE
+credible_sets(fit)
+#> [[1]]
+#> [1] 3
+#> 
+#> [[2]]
+#> [1] 10 11
+#> 
+fit$diagnostics$parameters
+#>   parameter value estimated status
+#> 1    lambda 1e-03     FALSE  fixed
+#> 2      eta0 2e+02     FALSE  fixed
+```

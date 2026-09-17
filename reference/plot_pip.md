@@ -1,0 +1,84 @@
+# Plot posterior inclusion probabilities and reported credible sets
+
+Plot posterior inclusion probabilities and reported credible sets
+
+## Usage
+
+``` r
+plot_pip(
+  object,
+  postprocessed = NULL,
+  sets = NULL,
+  causal = integer(),
+  R = NULL,
+  main = iw_aiw_method_label(object),
+  xlab = "Variant index",
+  ylab = "PIP",
+  point_cex = 0.7,
+  title_cex = 0.9,
+  credible_set_cex = 1.5,
+  credible_set_lwd = 2.5,
+  legend_cex = 0.62,
+  legend_point_cex = 1.2,
+  causal_cex = 1.15,
+  credible_set_colors = c("dodgerblue2", "green4", "purple3", "darkorange2",
+    "goldenrod2")
+)
+```
+
+## Arguments
+
+- object:
+
+  A fitted model.
+
+- postprocessed:
+
+  Optional internal IW postprocessing result.
+
+- sets:
+
+  Optional list of variant-index sets to display; defaults to the sets
+  already stored in `object`.
+
+- causal:
+
+  Optional known causal variant indices to highlight.
+
+- R:
+
+  Optional correlation matrix for displayed purity values. Defaults to
+  the fit's purity matrix; this does not recompute or filter the sets.
+
+- main, xlab, ylab:
+
+  Plot title and axis labels.
+
+- point_cex, title_cex:
+
+  Size multipliers for PIP points and title.
+
+- credible_set_cex, credible_set_lwd:
+
+  Size and line width of set markers.
+
+- legend_cex, legend_point_cex:
+
+  Size multipliers for legend text and symbols.
+
+- causal_cex:
+
+  Size multiplier for known-causal markers.
+
+- credible_set_colors:
+
+  Vector of colors, recycled across sets.
+
+## Value
+
+Invisibly, a list containing the plotted `pip` vector and `sets`.
+
+## See also
+
+[`plot_comparison()`](https://stephenslab.github.io/susieRobust/reference/plot_comparison.md),
+[`credible_sets()`](https://stephenslab.github.io/susieRobust/reference/credible_sets.md)
