@@ -30,6 +30,6 @@ Imports:
     stats,
     susieR (>= 0.14.2),
     utils
-URL: https://github.com/stephenslab/susieRobust
+URL: https://github.com/stephenslab/susieRobust, https://stephenslab.github.io/susieRobust/
 BugReports: https://github.com/stephenslab/susieRobust/issues
 VignetteBuilder: knitr

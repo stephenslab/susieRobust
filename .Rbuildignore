@@ -4,3 +4,8 @@
 ^DEVELOPMENT\.md$
 ^validation$
 ^\.github$
+^doc$
+^Meta$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$

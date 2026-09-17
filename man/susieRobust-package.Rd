@@ -10,6 +10,14 @@ SuSiE-IW and SuSiE-AIW account for mismatch between reference linkage
 disequilibrium and GWAS summary statistics. Start with \code{\link[=susie_iw]{susie_iw()}} or
 \code{\link[=susie_aiw]{susie_aiw()}}; inspect convergence and reported credible sets before use.
 }
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://github.com/stephenslab/susieRobust}
+  \item Report bugs at \url{https://github.com/stephenslab/susieRobust/issues}
+}
+
+}
 \author{
 \strong{Maintainer}: Dat Do \email{dodat.stats@gmail.com} (GitHub: dodat-stats)
 
