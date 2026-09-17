@@ -5,27 +5,53 @@ The package implements **SuSiE-IW** and **SuSiE-AIW**, with continuous bounded
 estimation of shrinkage and mismatch concentration, optional fixed parameters,
 and explicit convergence diagnostics.
 
-This is a local development package. Its first release has not been tagged.
+This is a development version. Its first release has not been tagged.
 The numerical methods and their tests have been migrated from the research
 implementation; the manuscript and experiment outputs remain in that project.
 
-## Install or load for development
+## Installation
+
+Install the development version from GitHub:
+
+```r
+install.packages("remotes") # Run once if remotes is not installed.
+remotes::install_github("stephenslab/susieRobust")
+library(susieRobust)
+```
+
+This installs the package from the repository's default branch and installs
+its required dependencies. Vignettes are not built by default. To include
+the getting-started vignette locally, install with:
+
+```r
+remotes::install_github(
+  "stephenslab/susieRobust",
+  build_vignettes = TRUE,
+  dependencies = TRUE
+)
+vignette("getting-started", package = "susieRobust")
+```
+
+Building the vignette also requires Pandoc. The `dependencies = TRUE` option
+installs the suggested R packages, including `knitr` and `rmarkdown`.
+
+Runtime dependencies are `susieR` (>= 0.14.2) and the R standard packages
+`stats`, `graphics`, and `utils`. The CRAN release of susieR is sufficient;
+a GitHub installation of susieR is not required. No compiled code or Python
+runtime is required by susieRobust.
+
+## Local development
 
 From the package directory in R:
 
 ```r
 # Install the local package and load it.
-devtools::install(upgrade = "never")
+devtools::install(upgrade = FALSE)
 library(susieRobust)
 
 # When editing the source, load changes without reinstalling:
 devtools::load_all(".")
 ```
-
-Runtime dependencies are `susieR` (>= 0.14.2) and the R standard packages
-`stats`, `graphics`, and `utils`. The CRAN release of susieR is sufficient;
-a GitHub installation is not required. No compiled code or Python runtime
-is required by susieRobust.
 
 ## Fit and inspect a locus
 
