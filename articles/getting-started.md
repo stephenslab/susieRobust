@@ -1,12 +1,16 @@
 # Getting started with susieRobust
 
-This tutorial simulates a locus whose study linkage disequilibrium (LD)
-differs from the reference LD. We compare ordinary SuSiE-RSS using study
-and reference LD, then fit SuSiE-IW and SuSiE-AIW using the reference
-alone. The example uses simulated summary statistics, so no genotype
-files are needed.
+Demonstration two main methods in susieRobust:
 
-## Choose the simulation settings
+- **susie_iw:** Fit susie model with latent Inverse-Wishart (IW)
+  distributed LD matrix;
+
+- **susie_aiw:** model selection method that only uses IW-induced
+  distribution for the “residual”. It selects the number of credible
+  sets L by comparing approximated evidence and keeps PIPs inferred from
+  SuSiE-RSS.
+
+## 0. Choose the simulation settings
 
 ``` r
 
@@ -16,7 +20,7 @@ set.seed(2026)
 J <- 1000                  # Number of variants.
 N <- 20000                # GWAS sample size.
 rho <- 0.95                # Correlation between neighboring reference variants.
-nu_0 <- 200               # Concentration of the inverse-Wishart generator.
+eta_0 <- 200               # Concentration of the inverse-Wishart generator; smaller eta_0 is more mismatch
 L_true <- 2               # Number of nonzero effects.
 h2 <- 0.02                # Genetic variance; total phenotype variance is one.
 L_max <- 5                # Fitted component count / largest AIW candidate.
@@ -25,34 +29,26 @@ min_abs_corr <- 0.5
 rss_ridge <- 1e-6
 
 stopifnot(J > L_max, L_max >= L_true, L_true >= 1,
-          N > J, abs(rho) < 1, nu_0 > 0, h2 > 0, h2 < 1)
+          N > J, abs(rho) < 1, eta_0 > 0, h2 > 0, h2 < 1)
 ```
 
-## Generate reference and study LD
+## 1. Simulate data and mismatch LD
 
-The reference is the Toeplitz correlation matrix
-\\R\_{0,jk}=\rho^{\|j-k\|}\\. First draw a covariance matrix \\
-R\_{\mathrm{IW}}\sim\operatorname{IW} (\nu_0 R_0,\\\nu_0+J+1), \\ where
-the arguments are the scale matrix and degrees of freedom. Its mean is
-\\R_0\\. Then set \\R=\operatorname{cov2cor}(R\_{\mathrm{IW}})\\ to
-obtain the study correlation matrix. The correlation-normalized matrix
-is no longer inverse-Wishart distributed; its mean need not equal
-\\R_0\\.
+### Generate reference and study LD
 
-We generate the inverse-Wishart draw by inverting a Wishart draw, using
-[R’s
-`rWishart()`](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/rWishart.html).
-Larger \\\nu_0\\ concentrates the covariance draws more tightly around
-\\R_0\\. The fitted mismatch concentration is called `eta0` in the
-package.
+We first created out-of-sample LD matrix \\R_0\\ and in-sample \\R\\.
+\\R_0\\ is a Toeplitz correlation matrix \\R\_{0,jk}=\rho^{\|j-k\|}\\,
+then sample the LD matrix from \\ R \sim
+\operatorname{cov2cor}(\operatorname{IW} (\eta_0 R_0,\\\eta_0+J+1)), \\
+where the arguments are the scale matrix and degrees of freedom.
 
 ``` r
 
 R0 <- toeplitz(rho^(0:(J - 1)))
 precision <- rWishart(
   n = 1,
-  df = nu_0 + J + 1,
-  Sigma = chol2inv(chol(nu_0 * R0))
+  df = eta_0 + J + 1,
+  Sigma = chol2inv(chol(eta_0 * R0))
 )[, , 1]
 R_IW <- chol2inv(chol(precision))
 R <- cov2cor(R_IW)
@@ -82,7 +78,9 @@ plot_ld_pair <- function(R0, R) {
         col = colors, zlim = c(-1, 1), axes = FALSE, xlab = "", ylab = "")
   axis(4, at = c(-1, -0.5, 0, 0.5, 1), las = 1, cex.axis = 0.8)
 }
-plot_ld_pair(R0, R)
+
+## first 100 rows and columns
+plot_ld_pair(R0[1:100, 1:100], R[1:100, 1:100])
 ```
 
 ![Reference and study LD. The shared color scale shows signed
@@ -90,17 +88,14 @@ correlation.](getting-started_files/figure-html/ld-heatmaps-1.png)
 
 Reference and study LD. The shared color scale shows signed correlation.
 
-## Generate causal effects and summary statistics
+### Generate causal effects and summary statistics
 
-Choose `L_true` distinct causal coordinates uniformly without screening
-on their LD. Assign randomly signed relative effect magnitudes
-\\1,\ldots,L\_{\mathrm{true}}\\, giving a 1:2 ratio when `L_true = 2`.
-Rescale these effects so that \\ \beta^\top R\beta=h^2. \\ The residual
-variance is \\1-h^2\\, so the underlying linear model has total
-phenotype variance one. Conditional on study LD, simulate \\ v\mid
-R,\beta\sim\mathcal N \left(R\beta,\frac{1-h^2}{N}R\right). \\ This is
-the distribution of \\X^\top y/N\\ for a fixed standardized design with
-\\X^\top X/N=R\\ and independent Gaussian phenotype noise.
+Generate true effect \\\beta\\ with \\L = 2\\ true non-zero elements and
+yields the pre-specified heritability: \\ \beta^\top R\beta=h^2. \\ The
+residual variance is \\1-h^2\\, so the underlying linear model has total
+phenotype variance one. Conditional on study LD, simulate marginal
+association \\ v\mid R,\beta\sim\mathcal N
+\left(R\beta,\frac{1-h^2}{N}R\right). \\
 
 ``` r
 
@@ -125,25 +120,9 @@ knitr::kable(data.frame(variant = sort(causal), effect = beta[sort(causal)]),
 
 Simulated causal variants and effects {.table}
 
-All fits below use the working residual variance one, as in the current
-SuSiE-IW and SuSiE-AIW interfaces. This approximates the generating
-residual variance \\1-h^2=0.99\\ in this example. We use the supplied
-`N` directly through the `v` interface, rather than applying a Wald
-z-score conversion. The variants in `v`, `R`, and `R0` must have
-identical ordering and allele orientation in a real analysis.
+## 2. Fit SuSiE-RSS with in-sample and reference LD
 
-## Fit SuSiE-RSS with study and reference LD
-
-Use the sufficient-statistics interface for the ordinary RSS working
-likelihood: `XtX = N * LD`, `Xty = N * v`, and `yty = N`. This interface
-is called `susie_ss()` in newer susieR versions and `susie_suff_stat()`
-in older versions. The helper below supports both exported interfaces.
-
-The study-LD fit uses `R` directly. The reference-LD fit uses a fixed
-numerical ridge of `1e-6`, matching the ridge used by AIW’s candidate
-RSS fits. This fixed ridge is separate from the shrinkage parameter
-estimated by IW and AIW. For reporting, purity is always computed from
-the corresponding unmodified LD matrix, using every variant in each set.
+Fit and plot.
 
 ``` r
 
@@ -170,11 +149,13 @@ fit_rss <- function(v, LD, N, L, ridge = 0) {
   fit
 }
 
+# in-sample LD
 rss_study <- fit_rss(v, R, N, L = L_max)
+# a small ridge is added into R0 but it is not essential
 rss_reference <- fit_rss(v, R0, N, L = L_max, ridge = rss_ridge)
 
 knitr::kable(data.frame(
-  method = c("RSS: study LD", "RSS: reference LD"),
+  method = c("RSS: in-sample LD", "RSS: reference LD"),
   converged = c(rss_study$converged, rss_reference$converged),
   reported_L = c(length(credible_sets(rss_study)),
                  length(credible_sets(rss_reference)))
@@ -183,13 +164,12 @@ knitr::kable(data.frame(
 
 | method            | converged | reported_L |
 |:------------------|:----------|-----------:|
-| RSS: study LD     | TRUE      |          2 |
+| RSS: in-sample LD | TRUE      |          2 |
 | RSS: reference LD | TRUE      |          3 |
 
 Red points and red ticks mark the true causal variants. Colored circles
 identify variants in the final 95% credible sets, after requiring
-minimum absolute within-set correlation of 0.5. These plotting
-conventions apply throughout the tutorial.
+minimum absolute within-set correlation of 0.5.
 
 ``` r
 
@@ -202,13 +182,10 @@ plot_comparison(
 
 ![](getting-started_files/figure-html/rss-pips-1.png)
 
-## Fit SuSiE-IW and inspect convergence
+## 3. Fit SuSiE-IW and inspect convergence
 
-IW fits `L_max` components and estimates the mismatch parameters. We
-allow \\\lambda\in\[0,0.2\]\\: zero is admissible because the Toeplitz
-reference is positive definite, and the simulation above uses the
-unshrunk scale \\\nu_0R_0\\. `track_fit = TRUE` retains the optimization
-history.
+IW fits `L_max` components and estimates the mismatch parameters.
+`track_fit = TRUE` retains the optimization history.
 
 ``` r
 
@@ -291,10 +268,8 @@ plot_iw_convergence(iw)
 
 ![](getting-started_files/figure-html/iw-elbo-1.png)
 
-A flat ELBO alone does not establish full convergence. `iw$converged`
-also requires final parameter stationarity and convergence of any
-fallback. The full iteration table is available in
-`iw$iw$optimization_trace`.
+The full iteration table is available in `iw$iw$optimization_trace`.
+Here is the PIP plot.
 
 ``` r
 
@@ -303,15 +278,16 @@ plot_pip(iw, causal = causal, main = "SuSiE-IW: reference LD")
 
 ![](getting-started_files/figure-html/iw-pips-1.png)
 
-## Fit SuSiE-AIW and compare candidate evidence
+## 4. Fit SuSiE-AIW and compare candidate evidence
 
-AIW fits RSS candidates for \\L=1,\ldots,L\_{\max}\\ using reference LD.
-We use the default normal-profile approximation to estimate mismatch
-parameters. The final score still evaluates the inactive Student-t
-likelihood at those parameter estimates: \\ \text{score}(L)=\text{active
-log-likelihood} +\text{inactive log-likelihood}-\mathrm{KL}. \\ This is
-the approximate log-evidence score used for selection. Unlike the core
-IW ELBO, it is not guaranteed to be a variational lower bound.
+One drawback of susie-IW is that the latent LD matrix is not restricted
+to be a `correlation` matrix but only `covariance`. AIW attempts to
+fixes this by keeping LD structure of the candidate causal configuration
+and only models the residual using IW-induced distribution.
+
+susie_aiw fits RSS candidates for \\L=1,\ldots,L\_{\max}\\ using
+reference LD. Then it compares approximate log-evidence score (subjected
+to Bayesian modeling of the residual) for model selection.
 
 ``` r
 
@@ -319,7 +295,7 @@ aiw <- susie_aiw(
   v = v, R0 = R0, N = N,
   L = seq_len(L_max), max_iter = 500,
   rss_ridge = rss_ridge, parameter_method = "normal",
-  lambda_min = 0, lambda_max = 0.2,
+  lambda_min = 10^(-6), lambda_max = 0.2,
   coverage = coverage, min_abs_corr = min_abs_corr,
   purity_matrix = "R0"
 )
@@ -337,7 +313,7 @@ knitr::kable(aiw$scores[, c("L", "objective", "eta0", "lambda",
 |----:|----------:|---------:|-------:|:--------------|:--------------------|
 |   1 |  4217.141 | 197.1695 | 0.0013 | TRUE          | TRUE                |
 |   2 |  4225.029 | 291.3169 | 0.0048 | TRUE          | TRUE                |
-|   3 |  4224.255 | 322.1091 | 0.0058 | TRUE          | TRUE                |
+|   3 |  4224.255 | 322.1092 | 0.0058 | TRUE          | TRUE                |
 |   4 |  4222.786 | 355.7975 | 0.0069 | TRUE          | TRUE                |
 |   5 |  4222.703 | 378.4050 | 0.0076 | TRUE          | TRUE                |
 
@@ -348,16 +324,17 @@ score, so numerical ties need not select the literal maximizer.
 
 ``` r
 
+# score = table of the approximated log-evidence
 scores <- aiw$scores
-relative_score <- scores$objective - max(scores$objective)
-plot(scores$L, relative_score, type = "b", pch = 16, xaxt = "n",
+scores_objective <- scores$objective
+plot(scores$L, scores_objective, type = "b", pch = 16, xaxt = "n",
      xlab = "Candidate component count L",
-     ylab = expression(Delta * " approximate log-evidence"),
+     ylab = expression(" approximate log-evidence"),
      main = "SuSiE-AIW model comparison")
 axis(1, at = seq_len(L_max))
 abline(h = 0, lty = 2, col = "grey65")
 selected <- match(aiw$selected_L, scores$L)
-points(scores$L[selected], relative_score[selected],
+points(scores$L[selected], scores_objective[selected],
        pch = 21, cex = 1.8, lwd = 2, col = "#B2182B")
 legend("topright", legend = paste("Selected L =", aiw$selected_L),
        pch = 21, col = "#B2182B", pt.cex = 1.4, bty = "n")
@@ -365,11 +342,14 @@ legend("topright", legend = paste("Selected L =", aiw$selected_L),
 
 ![](getting-started_files/figure-html/aiw-evidence-1.png)
 
-`selected_L` is the candidate component count used for selection.
-**`reported_L` is the final number of credible sets after purity
-filtering**, and can be smaller, including zero. Filtering also applies
-when only one set is available. The next plot shows the selected
-posterior and final sets.
+It is imporant to note that:
+
+- **`selected_L` is the candidate component count used for selection;**
+
+- **`reported_L` is the final number of credible sets after purity
+  filtering**, and can be smaller.
+
+The next plot shows the selected posterior and final sets.
 
 ``` r
 
@@ -398,7 +378,7 @@ parameter checks for every candidate.
 ``` r
 
 plot_comparison(
-  list("SuSiE-RSS: study LD" = rss_study,
+  list("SuSiE-RSS: in-sample LD" = rss_study,
        "SuSiE-RSS: reference LD" = rss_reference,
        "SuSiE-IW" = iw, "SuSiE-AIW" = aiw),
   causal = causal, ncol = 2
@@ -409,9 +389,7 @@ plot_comparison(
 
 The study-LD RSS fit is a benchmark with access to the true study
 matrix; the other three fits use only `R0`. Their credible-set purity is
-evaluated using `R0`; the study-LD benchmark uses `R`. This single
-simulated locus illustrates the workflow and does not establish
-comparative performance.
+evaluated using `R0`; the study-LD benchmark uses `R`.
 
 ``` r
 
