@@ -39,6 +39,13 @@
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="articles/getting-started.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
+<li><a class="dropdown-item" href="articles/convergence-diagnostics.html">Convergence and diagnostics</a></li>
+    <li><a class="dropdown-item" href="articles/getting-started.html">Getting started with susieRobust</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
@@ -56,168 +63,58 @@
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header"><h1 id="susierobust">susieRobust<a class="anchor" aria-label="anchor" href="#susierobust"></a>
 </h1></div>
-<p>Genetic fine-mapping with uncertainty in reference linkage disequilibrium (LD). The package implements <strong>SuSiE-IW</strong> and <strong>SuSiE-AIW</strong>, with continuous bounded estimation of shrinkage and mismatch concentration, optional fixed parameters, and explicit convergence diagnostics.</p>
-<p>This is a development version. Its first release has not been tagged. The numerical methods and their tests have been migrated from the research implementation; the manuscript and experiment outputs remain in that project.</p>
+<p>Genetic fine-mapping with uncertainty in reference linkage disequilibrium (LD).</p>
+<ul>
+<li>
+<strong>SuSiE-IW</strong> fits a SuSiE model with an inverse-Wishart model for study LD.</li>
+<li>
+<strong>SuSiE-AIW</strong> compares candidate SuSiE-RSS fits using an approximate inverse-Wishart likelihood.</li>
+</ul>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
 <p>Install the development version from GitHub:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span> <span class="co"># Run once if remotes is not installed.</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"stephenslab/susieRobust"</span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/stephenslab/susieRobust" class="external-link">susieRobust</a></span><span class="op">)</span></span></code></pre></div>
-<p>This installs the package from the repository’s default branch and installs its required dependencies. Vignettes are not built by default. To include the getting-started vignette locally, install with:</p>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span> <span class="co"># If needed.</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"stephenslab/susieRobust"</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="quick-start">Quick start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
+</h2>
+<p>A small simulated example:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span></span>
-<span>  <span class="st">"stephenslab/susieRobust"</span>,</span>
-<span>  build_vignettes <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  dependencies <span class="op">=</span> <span class="cn">TRUE</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/vignette.html" class="external-link">vignette</a></span><span class="op">(</span><span class="st">"getting-started"</span>, package <span class="op">=</span> <span class="st">"susieRobust"</span><span class="op">)</span></span></code></pre></div>
-<p>Building the vignette also requires Pandoc. The <code>dependencies = TRUE</code> option installs the suggested R packages, including <code>knitr</code> and <code>rmarkdown</code>.</p>
-<p>Runtime dependencies are <code>susieR</code> (&gt;= 0.14.2) and the R standard packages <code>stats</code>, <code>graphics</code>, and <code>utils</code>. The CRAN release of susieR is sufficient; a GitHub installation of susieR is not required. No compiled code or Python runtime is required by susieRobust.</p>
-</div>
-<div class="section level2">
-<h2 id="local-development">Local development<a class="anchor" aria-label="anchor" href="#local-development"></a>
-</h2>
-<p>From the package directory in R:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Install the local package and load it.</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install</span><span class="op">(</span>upgrade <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/stephenslab/susieRobust" class="external-link">susieRobust</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/stephenslab/susieRobust" class="external-link">susieRobust</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># When editing the source, load changes without reinstalling:</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">load_all</span><span class="op">(</span><span class="st">"."</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="fit-and-inspect-a-locus">Fit and inspect a locus<a class="anchor" aria-label="anchor" href="#fit-and-inspect-a-locus"></a>
-</h2>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">N</span> <span class="op">&lt;-</span> <span class="fl">2000</span></span>
 <span><span class="va">R0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/toeplitz.html" class="external-link">toeplitz</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">^</span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">19</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fl">0.15</span> <span class="op">*</span> <span class="va">R0</span><span class="op">[</span>, <span class="fl">4</span><span class="op">]</span> <span class="op">-</span> <span class="fl">0.10</span> <span class="op">*</span> <span class="va">R0</span><span class="op">[</span>, <span class="fl">16</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">2000</span><span class="op">)</span></span>
+<span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fl">0.15</span> <span class="op">*</span> <span class="va">R0</span><span class="op">[</span>, <span class="fl">4</span><span class="op">]</span> <span class="op">-</span> <span class="fl">0.10</span> <span class="op">*</span> <span class="va">R0</span><span class="op">[</span>, <span class="fl">16</span><span class="op">]</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/drop.html" class="external-link">drop</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/chol.html" class="external-link">chol</a></span><span class="op">(</span><span class="va">R0</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">N</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">iw</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/susie_iw.html">susie_iw</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="fl">2000</span>, L <span class="op">=</span> <span class="fl">3</span>, max_iter <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
-<span><span class="va">aiw</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/susie_aiw.html">susie_aiw</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="fl">2000</span>, L <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, max_iter <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
+<span><span class="va">iw</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/susie_iw.html">susie_iw</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">3</span>, max_iter <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
+<span><span class="va">aiw</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/susie_aiw.html">susie_aiw</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, max_iter <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">iw</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">aiw</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/credible_sets.html">credible_sets</a></span><span class="op">(</span><span class="va">aiw</span><span class="op">)</span></span>
-<span><span class="va">aiw</span><span class="op">$</span><span class="va">sets</span>                         <span class="co"># also includes purity and coverage metadata</span></span>
-<span><span class="va">aiw</span><span class="op">$</span><span class="va">scores</span>                       <span class="co"># candidate-specific evidence and diagnostics</span></span>
-<span><span class="va">iw</span><span class="op">$</span><span class="va">diagnostics</span></span>
-<span><span class="va">aiw</span><span class="op">$</span><span class="va">diagnostics</span></span>
 <span><span class="fu"><a href="reference/plot_comparison.html">plot_comparison</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"SuSiE-IW"</span> <span class="op">=</span> <span class="va">iw</span>, <span class="st">"SuSiE-AIW"</span> <span class="op">=</span> <span class="va">aiw</span><span class="op">)</span>, ncol <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
-<p><code>v</code> denotes <code>X'y/N</code> with standardized genotypes and phenotype variance one. <code>R0</code> is a reference correlation matrix. The variants must already be in the same order and have consistent effect-allele orientation. Alternatively, supply <code>z</code> instead of <code>v</code>; the package converts it to <code>z / sqrt(z^2 + N - 2)</code> and uses effective sample size <code>N - 1</code>. Supplying <code>v</code> uses <code>N</code> directly.</p>
-<p><code>L</code> has different roles: IW takes one fitted component count; AIW takes candidate counts to compare. <strong>Use <code>reported_L</code> for the final number of credible sets.</strong> AIW’s <code>selected_L</code> is a model-selection diagnostic before purity filtering. Either method can report zero sets.</p>
+<p>Supply reference LD <code>R0</code>, GWAS sample size <code>N</code>, and marginal associations <code>v = X'y/N</code> for standardized genotypes and phenotype variance one. Wald z-scores can alternatively be supplied through <code>z</code>.</p>
 </div>
 <div class="section level2">
-<h2 id="fix-or-estimate-mismatch-parameters">Fix or estimate mismatch parameters<a class="anchor" aria-label="anchor" href="#fix-or-estimate-mismatch-parameters"></a>
+<h2 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a>
 </h2>
-<p><code>NULL</code> estimates a parameter. Supplying a scalar fixes it exactly:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fixed_lambda</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/susie_iw.html">susie_iw</a></span><span class="op">(</span></span>
-<span>  v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="fl">2000</span>, L <span class="op">=</span> <span class="fl">3</span>,</span>
-<span>  lambda_fixed <span class="op">=</span> <span class="fl">0.001</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">fixed_eta</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/susie_aiw.html">susie_aiw</a></span><span class="op">(</span></span>
-<span>  v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="fl">2000</span>, L <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,</span>
-<span>  eta0_fixed <span class="op">=</span> <span class="fl">200</span>, lambda_min <span class="op">=</span> <span class="fl">1e-5</span>, lambda_max <span class="op">=</span> <span class="fl">0.2</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">fixed_both</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/susie_aiw.html">susie_aiw</a></span><span class="op">(</span></span>
-<span>  v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="fl">2000</span>, L <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,</span>
-<span>  lambda_fixed <span class="op">=</span> <span class="fl">0.001</span>, eta0_fixed <span class="op">=</span> <span class="fl">200</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">fixed_both</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">parameters</span></span></code></pre></div>
-<p>Fixed values override initialization and estimation bounds. Lambda can be fixed anywhere in <code>[0, 1]</code>, subject to positive definiteness of required matrices. IW requires eta0 to be positive and finite and estimates it within <code>eta0_bounds</code>, default <code>c(1, 1e8)</code>. For the infinite-concentration IW limit, fit SuSiE-RSS directly with the desired regularized reference. AIW can still fix eta0 at <code>Inf</code>. By default, AIW uses <code>parameter_method = "normal"</code>: it profiles eta0 analytically and optimizes lambda under a normal working likelihood. It then scores each candidate with the <strong>Student-t likelihood at those estimates</strong>, preserving the active expectation and full RSS KL penalty. Equal lambda bounds also fix lambda.</p>
-<p>Use <code>parameter_method = "joint_t"</code> to jointly optimize the inactive Student-t likelihood instead:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">aiw_joint</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/susie_aiw.html">susie_aiw</a></span><span class="op">(</span></span>
-<span>  v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="fl">2000</span>, L <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,</span>
-<span>  parameter_method <span class="op">=</span> <span class="st">"joint_t"</span>, max_iter <span class="op">=</span> <span class="fl">500</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">aiw_joint</span><span class="op">$</span><span class="va">parameter_method</span></span></code></pre></div>
-<p><code>eta0_min</code> (default <code>1e-6</code>) applies only to free concentration under <code>"joint_t"</code>; that search includes <code>Inf</code> explicitly. The normal profile has no imposed positive lower bound. When the active quadratic is zero, the normal working likelihood does not identify eta0: the fit uses <code>Inf</code> and reports <code>eta0_status = "unidentifiable"</code>. This is recorded separately from convergence. The chosen method is stored in <code>parameter_method</code>, <code>scores</code>, and optimizer diagnostics. Both methods respect fixed parameters and the lambda bounds.</p>
-<p>AIW takes componentwise posterior modes and aggregates repeated locations. Exactly zero prior variances are excluded from its active support; small positive variances remain. <code>selected_gamma</code> lists the unique active variants, <code>selected_component_gamma</code> retains all component modes, and <code>selected_active_L</code> counts the unique active variants. The full RSS KL penalty and the selected RSS posterior remain intact.</p>
-</div>
-<div class="section level2">
-<h2 id="credible-set-purity-and-iw-fallback">Credible-set purity and IW fallback<a class="anchor" aria-label="anchor" href="#credible-set-purity-and-iw-fallback"></a>
-</h2>
-<p>Both methods default to <code>purity_matrix = "R0"</code>. Every set is evaluated using all its variants; purity calculations do not subsample variants.</p>
-<table class="table">
-<thead><tr>
-<th>Choice</th>
-<th>IW</th>
-<th>AIW</th>
-<th>Matrix used for purity</th>
-</tr></thead>
-<tbody>
-<tr>
-<td><code>"R0"</code></td>
-<td>Yes</td>
-<td>Yes</td>
-<td>Reference LD</td>
-</tr>
-<tr>
-<td><code>"Rbar"</code></td>
-<td>Yes</td>
-<td>Yes</td>
-<td><code>(1 - lambda) * R0 + lambda * I</code></td>
-</tr>
-<tr>
-<td><code>"Rhat"</code></td>
-<td>Yes</td>
-<td>No</td>
-<td>Correlation-normalized IW surrogate</td>
-</tr>
-<tr>
-<td><code>"Rrss"</code></td>
-<td>No</td>
-<td>Yes</td>
-<td>Fixed reference used for RSS fitting</td>
-</tr>
-</tbody>
-</table>
-<p>The default minimum absolute within-set correlation is 0.5. Singleton sets have purity one. A sole multi-variant set still undergoes filtering.</p>
-<p>IW defaults to <code>ser_fallback = TRUE</code>: if the core solution has at most one pure set, a single-effect RSS posterior supplies the reported results. The chosen purity matrix controls both the trigger and final filtering; therefore this option can change the reported PIPs. The core solution is always retained in <code>raw_fit</code>, <code>raw_alpha</code>, and <code>raw_pip</code>. Set <code>ser_fallback = FALSE</code> to report the core posterior directly. AIW has no such replacement and retains the selected RSS posterior.</p>
-<p>Optional SER partitioning is experimental and off by default. Its child groups do not individually inherit the parent set’s requested coverage; inspect their actual probabilities in <code>sets$coverage</code>.</p>
-</div>
-<div class="section level2">
-<h2 id="convergence">Convergence<a class="anchor" aria-label="anchor" href="#convergence"></a>
-</h2>
-<p>Always inspect <code>fit$converged</code> and <code>fit$diagnostics</code>:</p>
 <ul>
-<li>IW requires convergence of the core posterior, final constrained parameter stationarity, and any SER fallback.</li>
-<li>AIW requires RSS and parameter convergence for every candidate L.</li>
-<li>If an AIW RSS candidate fails, selection aborts with a structured <code>aiw_rss_convergence_error</code>. Failed candidates are never silently skipped.</li>
-<li>If a lambda search fails its stationarity check, AIW warns and returns <code>converged = FALSE</code>. Boundary and fixed solutions can converge successfully.</li>
+<li>
+<a href="https://stephenslab.github.io/susieRobust/articles/getting-started.html">Getting started</a>: simulation, fitting, and plots.</li>
+<li>
+<a href="https://stephenslab.github.io/susieRobust/articles/convergence-diagnostics.html">Convergence and diagnostics</a>: purity matrices, parameter options, convergence checks, and interpretation.</li>
+<li><a href="https://stephenslab.github.io/susieRobust/reference/index.html">Function reference</a></li>
+<li><a href="DEVELOPMENT.html">Development guide</a></li>
 </ul>
-<p>For batch work, record an RSS failure separately from a zero-set result:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="kw"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="reference/susie_aiw.html">susie_aiw</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="fl">2000</span>, L <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span>,</span>
-<span>  aiw_rss_convergence_error <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">error</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>failed <span class="op">=</span> <span class="cn">TRUE</span>, message <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">conditionMessage</a></span><span class="op">(</span><span class="va">error</span><span class="op">)</span>,</span>
-<span>         diagnostics <span class="op">=</span> <span class="va">error</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">)</span></span>
-<span>  <span class="op">}</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p>AIW uses <code>rss_ridge = 1e-6</code> for all RSS candidates and the active likelihood. This is separate from estimated lambda, which acts on the inactive reference. The ridge does not guarantee IBSS convergence under LD mismatch. If more iterations are appropriate, rerun the whole comparison with a larger <code>max_iter</code>. There is no automatic ridge change or candidate retry.</p>
-</div>
-<div class="section level2">
-<h2 id="review-and-validation">Review and validation<a class="anchor" aria-label="anchor" href="#review-and-validation"></a>
-</h2>
-<p>See <a href="DEVELOPMENT.html">DEVELOPMENT.md</a> for the code architecture, module responsibilities, inference algorithms, data contracts, and development workflow. The main loops are at the beginning of <code>R/iw-fit.R</code> and <code>R/aiw-fit.R</code>. The <code>susie-iw.R</code> and <code>susie-aiw.R</code> files contain the documented public interfaces. Other modules start with <code>iw-</code>, <code>aiw-</code>, or <code>iw-aiw-</code> for shared functionality. Public functions have R help pages, for example <code><a href="reference/susie_iw.html">?susie_iw</a></code> and <code><a href="reference/susie_aiw.html">?susie_aiw</a></code>.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">document</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">test</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>The package tests include independent likelihood and derivative calculations, assignment checks against exhaustive enumeration, constrained optimization benchmarks, numerical limits, purity and failure behavior, and saved reference values. They do not load files from the research repository. A separate <a href="validation/README.html">validation record</a> records the migration comparisons and installed-package checks performed during development.</p>
 </div>
 <div class="section level2">
 <h2 id="authors-and-license">Authors and license<a class="anchor" aria-label="anchor" href="#authors-and-license"></a>
 </h2>
-<p><a href="https://github.com/dodat-stats" class="external-link">Dat Do</a> (author and maintainer; <code>dodat.stats@gmail.com</code>), Peter Carbonetto, and Matthew Stephens. Licensed under the <a href="LICENSE.html">MIT license</a>.</p>
+<p>Dat Do, Peter Carbonetto, and Matthew Stephens. Licensed under the <a href="LICENSE.html">MIT license</a>.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">
