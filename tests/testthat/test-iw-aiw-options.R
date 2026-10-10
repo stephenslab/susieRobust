@@ -164,7 +164,7 @@ test_that("Fixed parameters, purity references, normal limits, and diagnostics",
     aiw <- susie_aiw(v = v, R0 = R0, N = N, L = 1:2,
       lambda_fixed = .2, eta0_fixed = 100, purity_matrix = choice, max_iter = 500)
     expected <- switch(choice, R0 = R0, Rbar = .8 * R0 + .2 * diag(J),
-                       Rrss = (1 - 1e-6) * R0 + 1e-6 * diag(J))
+                       Rrss = (1 - 1e-4) * R0 + 1e-4 * diag(J))
     check(close(aiw$purity_R, expected), "AIW purity option")
     check(identical(aiw$alpha, aiw$aiw$selected_fit$alpha), "AIW reporting preserves RSS posterior")
   }

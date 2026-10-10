@@ -40,7 +40,7 @@ h2 <- 0.02                # Genetic variance; total phenotype variance is one.
 L_max <- 5                # Fitted component count / largest AIW candidate.
 coverage <- 0.95
 min_abs_corr <- 0.5
-rss_ridge <- 1e-6
+rss_ridge <- 1e-4
 
 stopifnot(J > L_max, L_max >= L_true, L_true >= 1,
           N > J, abs(rho) < 1, eta_0 > 0, h2 > 0, h2 < 1)

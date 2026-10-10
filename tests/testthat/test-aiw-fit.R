@@ -149,9 +149,9 @@ test_that("AIW assignment, spectral likelihoods, derivatives, and candidate sele
   v <- .18 * R0[, 7] - .15 * R0[, 22] + rnorm(30, sd = .055)
   counted <- with_rss_counter(aiw_fit(v, R0, N, L = 1:3, max_iter = 1000))
   fit <- counted$result
-  R_rss <- (1 - 1e-6) * R0 + 1e-6 * diag(nrow(R0))
+  R_rss <- (1 - 1e-4) * R0 + 1e-4 * diag(nrow(R0))
   check(counted$calls == 3L && fit$rss_fit_count == 3L, "Exactly one RSS fit per L")
-  check(fit$rss_ridge == 1e-6 && identical(fit$R_rss, R_rss), "Default RSS ridge is 1e-6")
+  check(fit$rss_ridge == 1e-4 && identical(fit$R_rss, R_rss), "Default RSS ridge is 1e-4")
   check(all(vapply(counted$references, function(R) identical(R, R_rss), logical(1))),
         "RSS reference must use the same fixed ridge for every candidate")
   check(any(is.finite(fit$scores$eta0)), "Exercise finite plug-in concentrations end to end")
@@ -225,7 +225,14 @@ test_that("AIW assignment, spectral likelihoods, derivatives, and candidate sele
   check(nrow(shared$selected_fit$alpha) == 2L,
         "Component counts need not be limited by the number of positive prior weights")
   singular <- matrix(1, 6, 6)
-  expect_error(aiw_fit(rep(.03, 6), singular, N, L = 1, lambda_min = 0), "lambda_min")
+  # Supply the exact spectrum of this rank-one matrix: LAPACK may otherwise
+  # return tiny positive values for all five mathematically zero eigenvalues.
+  testthat::with_mocked_bindings(
+    expect_error(aiw_fit(rep(.03, 6), singular, N, L = 1, lambda_min = 0), "lambda_min"),
+    aiw_spectrum = function(reference, statistic) {
+      list(values = c(6, rep(0, 5)),
+           projected_squared = c(sum(statistic)^2 / 6, rep(0, 5)))
+    }, .package = "susieRobust")
   ridge <- aiw_fit(rep(.03, 6), singular, N, L = 1:2, rss_ridge = 1e-4)
   check(close(ridge$R_rss, (1 - 1e-4) * singular + 1e-4 * diag(6)), "Fixed RSS ridge")
   check(all(is.finite(ridge$scores$objective)), "Singular full reference with positive shrinkage")

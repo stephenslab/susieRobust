@@ -48,7 +48,7 @@
 #' @param L Vector of distinct candidate component counts in `1:(J - 1)`.
 #'   Defaults to `1:min(5, J - 1)`. Candidates are evaluated in increasing order.
 #' @param rss_ridge Fixed reference shrinkage for RSS fitting and the active
-#'   likelihood, default `1e-6`. It is separate from the estimated lambda.
+#'   likelihood, default `1e-4`. It is separate from the estimated lambda.
 #' @param scaled_prior_variance Initial nonnegative RSS prior variance relative
 #'   to the working phenotype variance, as interpreted by `susieR`.
 #' @param prior_weights Nonnegative variant weights, normalized internally;
@@ -135,7 +135,7 @@
 susie_aiw <- function(
     v = NULL, R0, N, z = NULL, L = seq_len(min(5L, ncol(R0) - 1L)),
     lambda_min = 1e-5, lambda_max = 0.2, lambda_init = NULL,
-    rss_ridge = 1e-6, scaled_prior_variance = 0.2,
+    rss_ridge = 1e-4, scaled_prior_variance = 0.2,
     estimate_prior_variance = TRUE, prior_weights = NULL,
     max_iter = 200L, tol = 1e-3, selection_tolerance = 1e-3,
     coverage = 0.95, min_abs_corr = 0.5,

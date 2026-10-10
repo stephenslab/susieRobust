@@ -4,7 +4,7 @@
 aiw_fit <- function(
     v, R0, N, L = seq_len(min(5L, ncol(R0) - 1L)),
     lambda_min = 1e-5, lambda_max = 0.2, lambda_init = NULL,
-    rss_ridge = 1e-6, scaled_prior_variance = 0.2,
+    rss_ridge = 1e-4, scaled_prior_variance = 0.2,
     estimate_prior_variance = TRUE, prior_weights = NULL,
     max_iter = 200L, tol = 1e-3, selection_tolerance = 1e-3,
     coverage = 0.95, min_abs_corr = 0.5,

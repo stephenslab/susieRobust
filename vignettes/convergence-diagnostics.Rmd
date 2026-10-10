@@ -261,7 +261,7 @@ no imposed positive lower bound.
 
 ### RSS ridge versus estimated shrinkage
 
-AIW uses `rss_ridge = 1e-6` for all RSS candidate fits and the active
+AIW uses `rss_ridge = 1e-4` for all RSS candidate fits and the active
 likelihood. The estimated lambda regularizes the inactive reference in the
 AIW score. These are separate parameters with different roles; estimating
 lambda does not refit the RSS candidates.

@@ -13,7 +13,7 @@ susie_aiw(
   lambda_min = 1e-05,
   lambda_max = 0.2,
   lambda_init = NULL,
-  rss_ridge = 1e-06,
+  rss_ridge = 1e-04,
   scaled_prior_variance = 0.2,
   estimate_prior_variance = TRUE,
   prior_weights = NULL,
@@ -60,7 +60,7 @@ reference requires positive shrinkage. Ignored when \code{lambda_fixed} is set.}
 for an automatically chosen start. Ignored when \code{lambda_fixed} is set.}
 
 \item{rss_ridge}{Fixed reference shrinkage for RSS fitting and the active
-likelihood, default \code{1e-6}. It is separate from the estimated lambda.}
+likelihood, default \code{1e-4}. It is separate from the estimated lambda.}
 
 \item{scaled_prior_variance}{Initial nonnegative RSS prior variance relative
 to the working phenotype variance, as interpreted by \code{susieR}.}
