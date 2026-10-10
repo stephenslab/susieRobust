@@ -18,7 +18,7 @@ susie_aiw(
   lambda_min = 1e-05,
   lambda_max = 0.2,
   lambda_init = NULL,
-  rss_ridge = 1e-06,
+  rss_ridge = 1e-04,
   scaled_prior_variance = 0.2,
   estimate_prior_variance = TRUE,
   prior_weights = NULL,
@@ -84,7 +84,7 @@ susie_aiw(
 - rss_ridge:
 
   Fixed reference shrinkage for RSS fitting and the active likelihood,
-  default `1e-6`. It is separate from the estimated lambda.
+  default `1e-4`. It is separate from the estimated lambda.
 
 - scaled_prior_variance:
 

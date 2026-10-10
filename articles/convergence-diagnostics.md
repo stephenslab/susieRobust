@@ -240,7 +240,7 @@ knitr::kable(aiw$scores[, c(
 |----:|----------:|---------------:|:--------------|:--------------------|
 |   1 |  118.6256 |              2 | TRUE          | TRUE                |
 |   2 |  128.3647 |              2 | TRUE          | TRUE                |
-|   3 |  131.1134 |              4 | TRUE          | TRUE                |
+|   3 |  131.1132 |              4 | TRUE          | TRUE                |
 
 When `keep_fits = TRUE`, the underlying RSS fits are stored under
 character names such as `"1"`, `"2"`, and `"3"`. For example, plot the
@@ -332,7 +332,7 @@ explicitly. The normal profile has no imposed positive lower bound.
 
 ### RSS ridge versus estimated shrinkage
 
-AIW uses `rss_ridge = 1e-6` for all RSS candidate fits and the active
+AIW uses `rss_ridge = 1e-4` for all RSS candidate fits and the active
 likelihood. The estimated lambda regularizes the inactive reference in
 the AIW score. These are separate parameters with different roles;
 estimating lambda does not refit the RSS candidates.

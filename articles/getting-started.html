@@ -98,7 +98,7 @@ inferred from SuSiE-RSS.</p></li>
 <span><span class="va">L_max</span> <span class="op">&lt;-</span> <span class="fl">5</span>                <span class="co"># Fitted component count / largest AIW candidate.</span></span>
 <span><span class="va">coverage</span> <span class="op">&lt;-</span> <span class="fl">0.95</span></span>
 <span><span class="va">min_abs_corr</span> <span class="op">&lt;-</span> <span class="fl">0.5</span></span>
-<span><span class="va">rss_ridge</span> <span class="op">&lt;-</span> <span class="fl">1e-6</span></span>
+<span><span class="va">rss_ridge</span> <span class="op">&lt;-</span> <span class="fl">1e-4</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">J</span> <span class="op">&gt;</span> <span class="va">L_max</span>, <span class="va">L_max</span> <span class="op">&gt;=</span> <span class="va">L_true</span>, <span class="va">L_true</span> <span class="op">&gt;=</span> <span class="fl">1</span>,</span>
 <span>          <span class="va">N</span> <span class="op">&gt;</span> <span class="va">J</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">rho</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1</span>, <span class="va">eta_0</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="va">h2</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="va">h2</span> <span class="op">&lt;</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
@@ -594,7 +594,7 @@ benchmark uses <code>R</code>.</p>
 <span><span class="co">#&gt; [21] bslib_0.12.0       RColorBrewer_1.1-3 rlang_1.3.0        reshape_0.8.10    </span></span>
 <span><span class="co">#&gt; [25] cachem_1.1.0       xfun_0.61          fs_2.1.0           sass_0.4.10       </span></span>
 <span><span class="co">#&gt; [29] S7_0.2.2           otel_0.2.0         cli_3.6.6          pkgdown_2.2.1     </span></span>
-<span><span class="co">#&gt; [33] digest_0.6.39      grid_4.6.1         irlba_2.3.7        lifecycle_1.0.5   </span></span>
+<span><span class="co">#&gt; [33] digest_0.6.39      grid_4.6.1         irlba_2.4.1        lifecycle_1.0.5   </span></span>
 <span><span class="co">#&gt; [37] vctrs_0.7.3        evaluate_1.0.5     glue_1.8.1         farver_2.1.2      </span></span>
 <span><span class="co">#&gt; [41] ragg_1.5.2         rmarkdown_2.32     matrixStats_1.5.0  tools_4.6.1       </span></span>
 <span><span class="co">#&gt; [45] htmltools_0.5.9</span></span></code></pre></div>

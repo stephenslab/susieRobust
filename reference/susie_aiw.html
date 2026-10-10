@@ -69,7 +69,7 @@ scores using the inactive AIW Student-t likelihood at the fitted parameters.</p>
 <span>  lambda_min <span class="op">=</span> <span class="fl">1e-05</span>,</span>
 <span>  lambda_max <span class="op">=</span> <span class="fl">0.2</span>,</span>
 <span>  lambda_init <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  rss_ridge <span class="op">=</span> <span class="fl">1e-06</span>,</span>
+<span>  rss_ridge <span class="op">=</span> <span class="fl">1e-04</span>,</span>
 <span>  scaled_prior_variance <span class="op">=</span> <span class="fl">0.2</span>,</span>
 <span>  estimate_prior_variance <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  prior_weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -135,7 +135,7 @@ for an automatically chosen start. Ignored when <code>lambda_fixed</code> is set
 
 <dt id="arg-rss-ridge">rss_ridge<a class="anchor" aria-label="anchor" href="#arg-rss-ridge"></a></dt>
 <dd><p>Fixed reference shrinkage for RSS fitting and the active
-likelihood, default <code>1e-6</code>. It is separate from the estimated lambda.</p></dd>
+likelihood, default <code>1e-4</code>. It is separate from the estimated lambda.</p></dd>
 
 
 <dt id="arg-scaled-prior-variance">scaled_prior_variance<a class="anchor" aria-label="anchor" href="#arg-scaled-prior-variance"></a></dt>
