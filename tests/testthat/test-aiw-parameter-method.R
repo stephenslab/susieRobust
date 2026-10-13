@@ -83,8 +83,9 @@ test_that("normal-profile stationarity failure remains visible in the public fit
     result
   }, .package = "susieRobust")
   R0 <- toeplitz(.7^(0:11))
-  expect_warning(fit <- susie_aiw(v = .15 * R0[, 3], R0 = R0, N = 2000, L = 1),
-                 "normal parameter search")
+  expect_warning(expect_warning(
+    fit <- susie_aiw(v = .15 * R0[, 3], R0 = R0, N = 2000, L = 1),
+    "normal parameter search"), "Selected AIW candidate")
   expect_true(fit$diagnostics$posterior$converged)
   expect_false(fit$diagnostics$optimizer$converged)
   expect_false(fit$converged)

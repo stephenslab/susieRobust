@@ -1,5 +1,18 @@
 # susieRobust 0.0.0.9000
 
+* Consolidate AIW into four modules and use one shared RSS adapter for AIW
+  candidates and IW single-effect fallback. Validate summary data once and
+  pass normalized settings to the internal AIW loop. Preserve fitting,
+  scoring, purity, and diagnostic behavior; internal AIW call metadata now
+  records the original public invocation.
+
+* Continue AIW scoring and selection when an RSS candidate fails to converge,
+  retaining its final iterate and warning instead of aborting. Invalid fits
+  and non-finite scores remain errors. AIW `converged` now describes the
+  selected candidate; `diagnostics$all_candidates_converged` preserves the
+  all-candidate check. Record failed candidate indices and final RSS ELBO
+  changes. Unconverged winners are returned with `converged = FALSE`.
+
 * Support CRAN susieR 0.14.2 and declare it as the minimum dependency version.
   Defer preliminary RSS credible-set calculation to final exact reporting,
   avoiding random purity subsampling in older upstream versions. Explicitly

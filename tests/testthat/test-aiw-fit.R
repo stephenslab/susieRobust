@@ -1,5 +1,6 @@
 # Independent calculations and regression assertions; no external source files.
 test_that("AIW assignment, spectral likelihoods, derivatives, and candidate selection", {
+  fit_aiw_details <- function(v, R0, N, ...) susie_aiw(v = v, R0 = R0, N = N, ...)$aiw
   set.seed(912)
   check <- function(ok, message) testthat::expect_true(ok, info = message)
   close <- function(actual, expected, tolerance = 1e-8) {
@@ -132,13 +133,13 @@ test_that("AIW assignment, spectral likelihoods, derivatives, and candidate sele
   # Integration: count actual RSS calls, retain its posterior, and independently
   # reconstruct the complete score using the fixed, ridged active reference.
   with_rss_counter <- function(expression) {
-    original <- aiw_fit_rss
+    original <- fit_rss
     calls <- 0L
     references <- list()
-    testthat::local_mocked_bindings(aiw_fit_rss = function(v, R_rss, ...) {
+    testthat::local_mocked_bindings(fit_rss = function(v, R, ...) {
       calls <<- calls + 1L
-      references[[calls]] <<- R_rss
-      original(v, R_rss, ...)
+      references[[calls]] <<- R
+      original(v, R, ...)
     }, .package = "susieRobust", .env = environment())
     result <- eval(substitute(expression), parent.frame())
     list(result = result, calls = calls, references = references)
@@ -147,7 +148,7 @@ test_that("AIW assignment, spectral likelihoods, derivatives, and candidate sele
   R0 <- toeplitz(.7^(0:29))
   N <- 2000
   v <- .18 * R0[, 7] - .15 * R0[, 22] + rnorm(30, sd = .055)
-  counted <- with_rss_counter(aiw_fit(v, R0, N, L = 1:3, max_iter = 1000))
+  counted <- with_rss_counter(fit_aiw_details(v, R0, N, L = 1:3, max_iter = 1000))
   fit <- counted$result
   R_rss <- (1 - 1e-4) * R0 + 1e-4 * diag(nrow(R0))
   check(counted$calls == 3L && fit$rss_fit_count == 3L, "Exactly one RSS fit per L")
@@ -188,7 +189,7 @@ test_that("AIW assignment, spectral likelihoods, derivatives, and candidate sele
   check(close(fit$selected_fit$pip, susieR::susie_get_pip(fit$fits[[best]])), "Preserve RSS PIPs")
   eligible <- fit$scores$L[fit$scores$objective >= max(fit$scores$objective) - fit$selection_tolerance]
   check(fit$selected_L == min(eligible), "Select L by AIW evidence with deterministic ties")
-  alternative <- aiw_fit(v, R0, N, L = 1:3, lambda_min = .4, lambda_max = .6, max_iter = 1000)
+  alternative <- fit_aiw_details(v, R0, N, L = 1:3, lambda_min = .4, lambda_max = .6, max_iter = 1000)
   check(all(vapply(seq_len(3), function(i) identical(fit$fits[[i]]$alpha, alternative$fits[[i]]$alpha),
                    logical(1))), "Changing lambda bounds must not change the RSS candidate fits")
   public <- susie_aiw(v = v, R0 = R0, N = N, L = 1:3, max_iter = 1000, keep_fits = FALSE)
@@ -202,25 +203,27 @@ test_that("AIW assignment, spectral likelihoods, derivatives, and candidate sele
   from_v <- susie_aiw(v = v, R0 = R0, N = N - 1, L = 1:2, max_iter = 1000)
   check(close(from_z$scores$objective, from_v$scores$objective), "z/v finite-sample equivalence")
 
-  # Zero ridge remains available. A failed candidate must abort the comparison,
-  # without retrying with another ridge or proceeding to later candidates.
-  unridged <- aiw_fit(v, R0, N, L = 1, rss_ridge = 0, max_iter = 1000)
+  # An iteration-limited candidate is scored without retries or omissions.
+  unridged <- fit_aiw_details(v, R0, N, L = 1, rss_ridge = 0, max_iter = 1000)
   check(identical(unridged$R_rss, R0), "Explicit zero ridge preserves R0")
-  failed <- with_rss_counter(tryCatch(
-    suppressWarnings(aiw_fit(v, R0, N, L = 1:3, max_iter = 1)),
-    error = identity))
-  check(inherits(failed$result, "error") && failed$calls == 1L,
-        "RSS nonconvergence aborts AIW instead of skipping or retrying the candidate")
-  check(grepl("L = 1 within max_iter = 1", conditionMessage(failed$result), fixed = TRUE) &&
-        grepl("AIW selection aborted", conditionMessage(failed$result), fixed = TRUE),
-        "RSS failure identifies the candidate, iteration limit and aborted selection")
+  incomplete <- with_rss_counter(suppressWarnings(
+    fit_aiw_details(v, R0, N, L = 1:3, max_iter = 1)))
+  check(incomplete$calls == 3L && nrow(incomplete$result$scores) == 3L,
+        "RSS nonconvergence does not skip, retry, or abort later candidates")
+  check(all(is.finite(incomplete$result$scores$objective)) &&
+          !any(incomplete$result$scores$rss_converged),
+        "Final unconverged iterates receive finite scores and keep their status")
+  check(all(is.na(incomplete$result$scores$rss_last_elbo_change)),
+        "One RSS iteration has no finite ELBO increment to report")
+  check(!incomplete$result$converged && !incomplete$result$diagnostics$all_candidates_converged,
+        "An unconverged winner is returned with false convergence")
 
   # Validation and fixed-reference stabilization.
-  expect_error(aiw_fit(v, R0, N, L = 1.5), "distinct integer")
-  expect_error(aiw_fit(v, R0, N, lambda_min = .4, lambda_max = .2), "lambda_max")
-  expect_error(aiw_fit(v, R0, N, lambda_init = .5), "lambda_init")
+  expect_error(fit_aiw_details(v, R0, N, L = 1.5), "distinct integer")
+  expect_error(fit_aiw_details(v, R0, N, lambda_min = .4, lambda_max = .2), "lambda_max")
+  expect_error(fit_aiw_details(v, R0, N, lambda_init = .5), "lambda_init")
   expect_error(susie_aiw(v = v, z = z, R0 = R0, N = N), "exactly one")
-  shared <- aiw_fit(v, R0, N, L = 2, prior_weights = c(1, rep(0, 29)),
+  shared <- fit_aiw_details(v, R0, N, L = 2, prior_weights = c(1, rep(0, 29)),
     max_iter = 1000)
   check(nrow(shared$selected_fit$alpha) == 2L,
         "Component counts need not be limited by the number of positive prior weights")
@@ -228,12 +231,12 @@ test_that("AIW assignment, spectral likelihoods, derivatives, and candidate sele
   # Supply the exact spectrum of this rank-one matrix: LAPACK may otherwise
   # return tiny positive values for all five mathematically zero eigenvalues.
   testthat::with_mocked_bindings(
-    expect_error(aiw_fit(rep(.03, 6), singular, N, L = 1, lambda_min = 0), "lambda_min"),
+    expect_error(fit_aiw_details(rep(.03, 6), singular, N, L = 1, lambda_min = 0), "lambda_min"),
     aiw_spectrum = function(reference, statistic) {
       list(values = c(6, rep(0, 5)),
            projected_squared = c(sum(statistic)^2 / 6, rep(0, 5)))
     }, .package = "susieRobust")
-  ridge <- aiw_fit(rep(.03, 6), singular, N, L = 1:2, rss_ridge = 1e-4)
+  ridge <- fit_aiw_details(rep(.03, 6), singular, N, L = 1:2, rss_ridge = 1e-4)
   check(close(ridge$R_rss, (1 - 1e-4) * singular + 1e-4 * diag(6)), "Fixed RSS ridge")
   check(all(is.finite(ridge$scores$objective)), "Singular full reference with positive shrinkage")
 

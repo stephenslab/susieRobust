@@ -15,18 +15,6 @@ iw_aiw_prepare_summary_inputs <- function(v = NULL, R0, N, z = NULL) {
   R0 <- iw_aiw_validate_reference_matrix(R0, length(if (has_v) v else z))
   iw_aiw_validate_scalar(N, "N", lower = 2)
   summary_statistic <- if (has_v) as.numeric(v) else as.numeric(z)
-  if (!length(summary_statistic) || any(!is.finite(summary_statistic))) {
-    stop(if (has_v) "v must be a nonempty finite vector" else
-      "z must be a nonempty finite vector")
-  }
-  if (!all(dim(R0) == c(length(summary_statistic),
-                        length(summary_statistic))) ||
-      any(!is.finite(R0))) {
-    stop("R0 must be a finite square matrix matching the summary statistic")
-  }
-  if (length(N) != 1L || !is.finite(N) || N <= 0) {
-    stop("N must be one positive finite number")
-  }
 
   if (has_v) {
     internal_v <- summary_statistic

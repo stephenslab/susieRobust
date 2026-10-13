@@ -125,8 +125,9 @@ variants and their count.
 \item \code{scores}: one row per candidate, including active and inactive
 likelihoods, KL, total score, parameters, and convergence diagnostics.
 \item \code{aiw}: candidate fits, optimizer attempts, and \code{rss_fit_count}.
-\item \code{converged}, \code{diagnostics}: aggregate status and separate posterior,
-optimizer, parameter, fallback, and purity diagnostics.
+\item \code{converged}: RSS and parameter convergence of the selected candidate.
+\item \code{diagnostics}: selected and all-candidate convergence, candidate failure
+lists, and posterior, optimizer, parameter, fallback, and purity details.
 \item \code{input}, \code{supplied_N}, \code{effective_N}: summary-statistic convention.
 }
 }
@@ -165,20 +166,31 @@ parameter estimation method refits the frozen RSS posterior or certifies
 a global optimum. The dominant-configuration approximation is not itself
 guaranteed to be a variational lower bound.
 
-If any RSS candidate fails to converge, the entire comparison aborts with
-an \code{aiw_rss_convergence_error} condition. Its \code{diagnostics} field records the
-failed candidate and any earlier completed candidates. A failure is not a
-zero-signal result. No candidate is silently skipped. The small fixed ridge
-does not guarantee RSS convergence under LD mismatch.
+RSS nonconvergence produces a warning, but the final iterate is retained,
+scored, and included in selection. No candidate is silently skipped or
+retried with a different ridge. Invalid fits or non-finite scores still
+raise errors. The small fixed ridge does not guarantee RSS convergence.
 
-Parameter stationarity failure produces a warning and a fit with
-\code{converged = FALSE}. Checks refer to the selected estimation criterion:
-normal profile stationarity with an analytic eta0 update, or joint t
-stationarity. An unidentified eta0 under the normal model is recorded
-separately and does not itself indicate failure to maximize that model.
-Aggregate convergence checks every candidate, including
-candidates not selected. Every final set undergoes exact purity filtering;
-there is no SER fallback for AIW.
+\code{converged} and \code{diagnostics$converged} require RSS and parameter convergence
+of the selected candidate only. An unconverged winner is returned with
+\code{converged = FALSE} and a warning. \code{diagnostics$all_candidates_converged}
+separately checks every candidate; \code{diagnostics$selection} lists the
+selected L and all nonconverged RSS and parameter candidates. The posterior
+and optimizer diagnostic blocks each contain selected-candidate convergence,
+an \code{all_candidates_converged} flag, and a full candidate table. \code{scores}
+includes \code{rss_converged}, \code{rss_iterations}, and \code{rss_last_elbo_change} (NA
+when fewer than two ELBO values are available). Full candidate objects,
+including unconverged posteriors and ELBO traces, are retained under
+\code{aiw$fits} when \code{keep_fits = TRUE}.
+
+Parameter stationarity failure also produces a warning. Checks refer to
+the selected estimation criterion: normal profile stationarity with an
+analytic eta0 update, or joint t stationarity. An unidentified eta0 under
+the normal model is recorded separately and is not itself nonconvergence.
+Selection compares finite-iteration scores; an incompletely optimized
+competitor's score can change with a larger iteration budget even when
+the selected candidate converges. Every final set undergoes exact purity
+filtering; there is no SER fallback for AIW.
 }
 \examples{
 R0 <- toeplitz(0.7^(0:11))

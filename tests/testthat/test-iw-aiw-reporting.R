@@ -74,7 +74,7 @@ test_that("Public reporting preserves posteriors, filters sets, and supports plo
   weak_v <- rep(.005, J)
   fallback <- susie_iw(v = weak_v, R0 = diag(J), N = N, L = 1,
                           ser_fallback = TRUE, max_iter = 500)
-  ser <- iw_fit_rss(weak_v, diag(J), N, L = 1, max_iter = 500)
+  ser <- fit_rss(weak_v, diag(J), N, L = 1, max_iter = 500)
   check(isTRUE(fallback$postprocess$fallback_used), "SER fallback is used")
   check(close(fallback$alpha, ser$alpha), "Fallback posterior equals independent SER fit")
   check(close(fallback$pip, susieR::susie_get_pip(ser)), "Fallback preserves SER PIPs")

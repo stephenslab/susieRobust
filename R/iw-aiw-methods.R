@@ -46,7 +46,14 @@ print.aiw_fit <- function(x, ...) {
   cat("  Parameter status: lambda", x$diagnostics$parameters$status[1L],
       "; eta0", x$diagnostics$parameters$status[2L], "\n")
   cat("  AIW score:", format(x$objective),
-      " RSS fits:", x$rss_fit_count, " converged:", x$converged, "\n")
+      " RSS fits:", x$rss_fit_count, " selected converged:", x$converged, "\n")
+  if (!is.null(x$diagnostics$all_candidates_converged)) {
+    cat("  All candidates converged:", x$diagnostics$all_candidates_converged, "\n")
+    if (length(x$diagnostics$selection$rss_nonconverged_L)) {
+      cat("  Unconverged RSS candidates:",
+          paste(x$diagnostics$selection$rss_nonconverged_L, collapse = ", "), "\n")
+    }
+  }
   invisible(x)
 }
 

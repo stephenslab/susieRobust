@@ -45,3 +45,16 @@ test_that("real RSS zero prior variances are excluded from AIW active support", 
   expect_true(all(is.finite(fit$scores$objective)))
   expect_equal(fit$reported_L, 0)
 })
+
+test_that("AIW validates shared summary data once before its candidate loop", {
+  original <- iw_aiw_validate_reference_matrix
+  calls <- 0L
+  local_mocked_bindings(iw_aiw_validate_reference_matrix = function(...) {
+    calls <<- calls + 1L
+    original(...)
+  }, .package = "susieRobust")
+  fit <- susie_aiw(v = c(.15, -.1, .01, 0, .02), R0 = diag(5), N = 2000, L = 1:3)
+  expect_identical(calls, 1L)
+  expect_equal(nrow(fit$scores), 3L)
+  expect_identical(fit$aiw$call, fit$call)
+})

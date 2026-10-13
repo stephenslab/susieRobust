@@ -76,8 +76,9 @@
 #'   * `scores`: one row per candidate, including active and inactive
 #'     likelihoods, KL, total score, parameters, and convergence diagnostics.
 #'   * `aiw`: candidate fits, optimizer attempts, and `rss_fit_count`.
-#'   * `converged`, `diagnostics`: aggregate status and separate posterior,
-#'     optimizer, parameter, fallback, and purity diagnostics.
+#'   * `converged`: RSS and parameter convergence of the selected candidate.
+#'   * `diagnostics`: selected and all-candidate convergence, candidate failure
+#'     lists, and posterior, optimizer, parameter, fallback, and purity details.
 #'   * `input`, `supplied_N`, `effective_N`: summary-statistic convention.
 #' @details
 #' The dominant ordered configuration consists of the componentwise modes.
@@ -108,20 +109,31 @@
 #' a global optimum. The dominant-configuration approximation is not itself
 #' guaranteed to be a variational lower bound.
 #'
-#' If any RSS candidate fails to converge, the entire comparison aborts with
-#' an `aiw_rss_convergence_error` condition. Its `diagnostics` field records the
-#' failed candidate and any earlier completed candidates. A failure is not a
-#' zero-signal result. No candidate is silently skipped. The small fixed ridge
-#' does not guarantee RSS convergence under LD mismatch.
+#' RSS nonconvergence produces a warning, but the final iterate is retained,
+#' scored, and included in selection. No candidate is silently skipped or
+#' retried with a different ridge. Invalid fits or non-finite scores still
+#' raise errors. The small fixed ridge does not guarantee RSS convergence.
 #'
-#' Parameter stationarity failure produces a warning and a fit with
-#' `converged = FALSE`. Checks refer to the selected estimation criterion:
-#' normal profile stationarity with an analytic eta0 update, or joint t
-#' stationarity. An unidentified eta0 under the normal model is recorded
-#' separately and does not itself indicate failure to maximize that model.
-#' Aggregate convergence checks every candidate, including
-#' candidates not selected. Every final set undergoes exact purity filtering;
-#' there is no SER fallback for AIW.
+#' `converged` and `diagnostics$converged` require RSS and parameter convergence
+#' of the selected candidate only. An unconverged winner is returned with
+#' `converged = FALSE` and a warning. `diagnostics$all_candidates_converged`
+#' separately checks every candidate; `diagnostics$selection` lists the
+#' selected L and all nonconverged RSS and parameter candidates. The posterior
+#' and optimizer diagnostic blocks each contain selected-candidate convergence,
+#' an `all_candidates_converged` flag, and a full candidate table. `scores`
+#' includes `rss_converged`, `rss_iterations`, and `rss_last_elbo_change` (NA
+#' when fewer than two ELBO values are available). Full candidate objects,
+#' including unconverged posteriors and ELBO traces, are retained under
+#' `aiw$fits` when `keep_fits = TRUE`.
+#'
+#' Parameter stationarity failure also produces a warning. Checks refer to
+#' the selected estimation criterion: normal profile stationarity with an
+#' analytic eta0 update, or joint t stationarity. An unidentified eta0 under
+#' the normal model is recorded separately and is not itself nonconvergence.
+#' Selection compares finite-iteration scores; an incompletely optimized
+#' competitor's score can change with a larger iteration budget even when
+#' the selected candidate converges. Every final set undergoes exact purity
+#' filtering; there is no SER fallback for AIW.
 #' @seealso [susie_iw()], [credible_sets()], [summarize_fit()], [plot_pip()]
 #' @export
 #' @examples
@@ -146,7 +158,7 @@ susie_aiw <- function(
   supplied_call <- match.call()
   parameter_method <- match.arg(parameter_method)
   summary_data <- iw_aiw_prepare_summary_inputs(v = v, R0 = R0, N = N, z = z)
-  method_fit <- aiw_fit(
+  inputs <- aiw_validate_options(list(
     v = summary_data$v, R0 = summary_data$R0, N = summary_data$effective_N,
     L = L,
     lambda_min = lambda_min,
@@ -168,36 +180,78 @@ susie_aiw <- function(
     lambda_fixed = lambda_fixed,
     eta0_fixed = eta0_fixed,
     purity_matrix = purity_matrix, eta0_min = eta0_min,
-    parameter_method = parameter_method)
+    parameter_method = parameter_method))
+  method_fit <- aiw_fit(inputs, supplied_call)
   result <- method_fit$selected_fit
   result$method <- "SuSiE-AIW"
-  result$selected_L <- method_fit$selected_L
-  result$reported_L <- method_fit$reported_L
-  result$selected_lambda <- method_fit$selected_lambda
-  result$eta0 <- method_fit$eta0
-  result$selected_eta0 <- method_fit$eta0
-  result$selected_gamma <- method_fit$selected_gamma
-  result$selected_component_gamma <- method_fit$selected_component_gamma
-  result$selected_active_L <- method_fit$selected_active_L
-  result$eta0_min <- method_fit$eta0_min
-  result$parameter_method <- method_fit$parameter_method
-  result$selected_Rbar <- method_fit$selected_Rbar
-  result$selected_Rtilde <- method_fit$R_rss
-  result$R_rss <- method_fit$R_rss
-  result$scores <- method_fit$scores
+  fields <- c("selected_L", "reported_L", "selected_lambda", "eta0", "selected_eta0",
+    "selected_gamma", "selected_component_gamma", "selected_active_L", "eta0_min",
+    "parameter_method", "selected_Rbar", "selected_Rtilde", "R_rss", "scores")
+  for (field in fields) result[[field]] <- method_fit[[field]]
   result$aiw <- method_fit
   result$input <- summary_data$input
   result$supplied_N <- summary_data$supplied_N
   result$effective_N <- summary_data$effective_N
-  result$converged <- method_fit$converged
-  result$diagnostics <- method_fit$diagnostics
-  result$purity_matrix <- method_fit$purity_matrix
-  result$purity_R <- method_fit$purity_R
-  result$lambda_fixed <- method_fit$lambda_fixed
-  result$eta0_fixed <- method_fit$eta0_fixed
-  result$lambda_estimated <- method_fit$lambda_estimated
-  result$eta0_estimated <- method_fit$eta0_estimated
+  fields <- c("converged", "diagnostics", "purity_matrix", "purity_R",
+    "lambda_fixed", "eta0_fixed", "lambda_estimated", "eta0_estimated")
+  for (field in fields) result[[field]] <- method_fit[[field]]
   result$call <- supplied_call
   class(result) <- unique(c("susie_aiw", class(result)))
   result
+}
+
+# Data validation and z conversion are shared with IW. Validate only AIW
+# options here, returning the same named list with normalized settings.
+aiw_validate_options <- function(inputs) {
+  J <- length(inputs$v)
+  if (!is.null(inputs$lambda_fixed)) {
+    iw_aiw_validate_scalar(inputs$lambda_fixed, "lambda_fixed", 0, 1)
+    inputs$lambda_min <- inputs$lambda_max <- inputs$lambda_init <- inputs$lambda_fixed
+  }
+  eta0 <- inputs$eta0_fixed
+  if (!is.null(eta0) && (!is.numeric(eta0) || is.complex(eta0) ||
+      length(eta0) != 1L || is.na(eta0) || eta0 <= 0)) {
+    stop("eta0_fixed must be NULL or one positive number (including Inf)")
+  }
+  if (inputs$parameter_method == "joint_t" && is.null(eta0)) {
+    iw_aiw_validate_scalar(inputs$eta0_min, "eta0_min", .Machine$double.eps)
+  } else inputs$eta0_min <- NA_real_
+  inputs$purity_matrix <- match.arg(inputs$purity_matrix, c("R0", "Rbar", "Rrss"))
+  iw_aiw_validate_scalar(inputs$lambda_min, "lambda_min", 0, 1)
+  iw_aiw_validate_scalar(inputs$lambda_max, "lambda_max", inputs$lambda_min, 1)
+  if (inputs$lambda_min == inputs$lambda_max) inputs$lambda_fixed <- inputs$lambda_min
+  if (!is.null(inputs$lambda_init)) {
+    iw_aiw_validate_scalar(inputs$lambda_init, "lambda_init", inputs$lambda_min, inputs$lambda_max)
+  }
+  iw_aiw_validate_scalar(inputs$rss_ridge, "rss_ridge", 0, 1)
+  iw_aiw_validate_scalar(inputs$scaled_prior_variance, "scaled_prior_variance", 0)
+  iw_aiw_validate_scalar(inputs$max_iter, "max_iter", 1, integer = TRUE)
+  iw_aiw_validate_scalar(inputs$tol, "tol", .Machine$double.eps)
+  iw_aiw_validate_scalar(inputs$selection_tolerance, "selection_tolerance", 0)
+  iw_aiw_validate_scalar(inputs$coverage, "coverage", .Machine$double.eps, 1 - .Machine$double.eps)
+  iw_aiw_validate_scalar(inputs$min_abs_corr, "min_abs_corr", 0, 1)
+  iw_aiw_validate_scalar(inputs$optimizer_starts, "optimizer_starts", 1, integer = TRUE)
+  control <- inputs$optimizer_control
+  if (!is.list(control) || (length(control) &&
+      (is.null(names(control)) || any(!nzchar(names(control))))) ||
+      length(setdiff(names(control), c("maxit", "factr", "pgtol", "trace", "REPORT")))) {
+    stop("optimizer_control may contain maxit, factr, pgtol, trace and REPORT")
+  }
+  for (flag in c("estimate_prior_variance", "keep_fits", "verbose")) {
+    iw_aiw_validate_flag(inputs[[flag]], flag)
+  }
+  L <- inputs$L
+  if (!is.numeric(L) || is.complex(L) || !length(L) || any(!is.finite(L)) ||
+      any(L != floor(L)) || any(L < 1 | L >= J) || anyDuplicated(L)) {
+    stop("L must contain distinct integer candidates between 1 and J - 1")
+  }
+  inputs$L <- sort(as.integer(L))
+  weights <- inputs$prior_weights
+  if (is.null(weights)) weights <- rep(1 / J, J)
+  if (!is.numeric(weights) || length(weights) != J || any(!is.finite(weights)) ||
+      any(weights < 0) || sum(weights) <= 0 || !is.finite(sum(weights))) {
+    stop("prior_weights must have J nonnegative finite entries and positive sum")
+  }
+  inputs$prior_weights <- weights / sum(weights)
+  inputs
 }

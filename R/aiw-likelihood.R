@@ -184,6 +184,55 @@ aiw_gamma_expansion <- function(J, K) {
     (bernoulli((J + 2) / 2) - bernoulli((K + 2) / 2)) / (m * (m + 1L))
 }
 
-aiw_solve_chol <- function(chol_matrix, rhs) {
-  backsolve(chol_matrix, forwardsolve(t(chol_matrix), rhs))
+# The unrestricted ordered mode follows componentwise from the mean-field
+# posterior. The active likelihood uses unique positive-variance locations.
+aiw_dominant_configuration <- function(alpha, prior_variance = rep(1, nrow(alpha))) {
+  L <- nrow(alpha)
+  if (length(prior_variance) != L || any(!is.finite(prior_variance)) ||
+      any(prior_variance < 0)) stop("Invalid RSS component prior variances")
+  component_gamma <- max.col(alpha, ties.method = "first")
+  components <- which(prior_variance > 0)
+  gamma <- unique(component_gamma[components])
+  group <- match(component_gamma[components], gamma)
+  list(gamma = gamma, component_gamma = component_gamma, components = components,
+    group = group, active_L = length(gamma), zero_variance = which(prior_variance == 0),
+    duplicates = length(components) - length(gamma),
+    aggregated_prior_variance = vapply(seq_along(gamma), function(k) {
+      sum(prior_variance[components[group == k]])
+    }, numeric(1)),
+    log_probability = sum(log(alpha[cbind(seq_len(L), component_gamma)])))
+}
+
+# Aggregate conditional posterior moments at repeated locations. The complete
+# original RSS KL stays unchanged, including location uncertainty in every row.
+aiw_fixed_score <- function(fit, v, R_rss, N, configuration) {
+  L <- nrow(fit$alpha)
+  if (length(fit$KL) != L || any(!is.finite(fit$KL))) {
+    stop("The RSS fit must contain a finite variational KL for every component")
+  }
+  gamma <- configuration$gamma
+  components <- configuration$components
+  if (!length(gamma)) return(list(active_loglik = 0, KL = sum(fit$KL),
+    mean = numeric(), variance = numeric()))
+  index <- cbind(components, configuration$component_gamma[components])
+  means <- fit$mu[index]
+  variances <- pmax(fit$mu2[index] - means^2, 0)
+  beta_mean <- vapply(seq_along(gamma), function(k) {
+    sum(means[configuration$group == k])
+  }, numeric(1))
+  beta_variance <- vapply(seq_along(gamma), function(k) {
+    sum(variances[configuration$group == k])
+  }, numeric(1))
+  active_reference <- R_rss[gamma, gamma, drop = FALSE]
+  chol_active <- tryCatch(chol(active_reference), error = function(e) {
+    stop("The active RSS reference is singular; use a small fixed rss_ridge")
+  })
+  residual <- v[gamma] - drop(active_reference %*% beta_mean)
+  expected_quadratic <- drop(crossprod(
+    residual, backsolve(chol_active, forwardsolve(t(chol_active), residual)))) +
+    sum(diag(active_reference) * beta_variance)
+  active_loglik <- -length(gamma) / 2 * log(2 * pi / N) -
+    sum(log(diag(chol_active))) - N / 2 * expected_quadratic
+  list(active_loglik = active_loglik, KL = sum(fit$KL),
+       mean = beta_mean, variance = beta_variance)
 }

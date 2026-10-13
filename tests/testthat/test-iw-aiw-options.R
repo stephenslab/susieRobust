@@ -187,17 +187,18 @@ test_that("Fixed parameters, purity references, normal limits, and diagnostics",
     method = "test", subclass = "susie_iw", max_iter = 500)
   check(!fallback$converged && !fallback$diagnostics$posterior$converged &&
           fallback$diagnostics$fallback$converged, "Core failure survives successful SER fallback")
-  failure <- tryCatch(suppressWarnings(susie_aiw(v = v, R0 = R0, N = N,
-    L = 1:2, max_iter = 1)), error = identity)
-  check(inherits(failure, "aiw_rss_convergence_error") &&
-          !failure$diagnostics$converged && failure$diagnostics$L == 1L,
-        "RSS failure exposes structured diagnostics without selecting a candidate")
-  check(nrow(failure$diagnostics$completed_candidates) == 0L, "Failed candidate is not scored")
-  failure <- tryCatch(suppressWarnings(susie_aiw(v = v, R0 = R0, N = N,
-    L = 1:2, max_iter = 2)), error = identity)
-  check(inherits(failure, "aiw_rss_convergence_error") && failure$diagnostics$L == 2L &&
-          nrow(failure$diagnostics$completed_candidates) == 1L,
-        "A later failed candidate retains earlier candidate diagnostics but aborts selection")
+  incomplete_aiw <- suppressWarnings(susie_aiw(v = v, R0 = R0, N = N,
+    L = 1:2, max_iter = 1))
+  check(inherits(incomplete_aiw, "susie_aiw") && !incomplete_aiw$converged &&
+          nrow(incomplete_aiw$scores) == 2L,
+        "Unconverged candidates are scored and a flagged result is returned")
+  check(identical(incomplete_aiw$diagnostics$selection$rss_nonconverged_L, 1:2),
+        "Every unconverged RSS candidate is listed")
+  incomplete_aiw <- suppressWarnings(susie_aiw(v = v, R0 = R0, N = N,
+    L = 1:2, max_iter = 2))
+  check(nrow(incomplete_aiw$scores) == 2L &&
+          identical(incomplete_aiw$scores$rss_converged, c(TRUE, FALSE)),
+        "A later incomplete fit retains earlier and later candidate scores")
   incomplete <- iw_fit(v, R0, N, L = 2, max_iter = 50,
                                   optimizer_control = list(maxit = 0))
   check(incomplete$diagnostics$posterior$converged &&

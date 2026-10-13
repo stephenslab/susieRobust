@@ -8,13 +8,10 @@ test_that("RSS adapters preserve posteriors without preliminary purity sampling"
   withr::local_seed(721)
   for (estimate_variance in c(FALSE, TRUE)) {
     before <- .Random.seed
-    fit <- if (estimate_variance) {
-      iw_fit_rss(v, R, N, L = 1, max_iter = 500, tol = 1e-3)
-    } else {
-      aiw_fit_rss(v, R, N, L = 1, prior_weights = rep(1 / J, J),
-        scaled_prior_variance = .2, estimate_prior_variance = FALSE,
-        max_iter = 500, tol = 1e-3)
-    }
+    fit <- fit_rss(v, R, N, L = 1, scaled_prior_variance = .2,
+      estimate_prior_variance = estimate_variance,
+      prior_weights = if (estimate_variance) NULL else rep(1 / J, J),
+      max_iter = 500, tol = 1e-3)
     expect_identical(.Random.seed, before)
     expect_true(fit$converged)
     expect_true(all(fit$V > 0))

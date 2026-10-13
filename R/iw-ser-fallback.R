@@ -113,9 +113,9 @@ iw_partition_ser_set <- function(
 iw_fit_ser_rss <- function(
     v, N, coverage = 0.95, prior_variance = 0.2,
     max_iter = 500L, tol = 1e-3) {
-  fit <- iw_fit_rss(
+  fit <- fit_rss(
     v = v, R = diag(length(v)), N = N, L = 1L,
-    prior_variance = prior_variance, max_iter = max_iter, tol = tol
+    scaled_prior_variance = prior_variance, max_iter = max_iter, tol = tol
   )
   probability <- as.numeric(fit$alpha[1L, ])
   ordered <- order(probability, decreasing = TRUE)
