@@ -279,9 +279,13 @@ failed fit.</p>
 </table>
 <p>For IW, <code>converged</code> combines the core posterior stopping
 rule, final parameter stationarity, and convergence of any single-effect
-fallback. For AIW, it requires RSS and parameter convergence for
-<strong>every candidate</strong>, including those not selected. These
-checks do not certify a global optimum.</p>
+fallback. For AIW, it requires RSS and parameter convergence of the
+<strong>selected candidate</strong>.
+<code>aiw$diagnostics$all_candidates_converged</code> separately checks
+every candidate, including those not selected. In AIW’s posterior and
+optimizer blocks, <code>converged</code> describes the selected
+candidate and <code>all_candidates_converged</code> summarizes all
+candidates. These checks do not certify a global optimum.</p>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -637,30 +641,37 @@ probabilities in <code>sets$coverage</code>.</p>
 <div class="section level2">
 <h2 id="handle-a-fit-that-does-not-converge">Handle a fit that does not converge<a class="anchor" aria-label="anchor" href="#handle-a-fit-that-does-not-converge"></a>
 </h2>
-<p>An AIW RSS convergence failure raises
-<code>aiw_rss_convergence_error</code> and stops candidate selection. In
-a batch analysis, retain that failure separately from a successful fit
-reporting zero sets:</p>
+<p>An AIW RSS iteration-limit warning does not abort candidate
+selection. AIW scores and retains the final iterate, including it in the
+same comparison as converged fits. No candidate is silently omitted or
+given a different ridge. Invalid fits and non-finite scores remain
+errors.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="kw"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="../reference/susie_aiw.html">susie_aiw</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, max_iter <span class="op">=</span> <span class="fl">500</span><span class="op">)</span>,</span>
-<span>  aiw_rss_convergence_error <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">error</span><span class="op">)</span> <span class="va">error</span></span>
-<span><span class="op">)</span></span>
-<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">inherits</a></span><span class="op">(</span><span class="va">result</span>, <span class="st">"aiw_rss_convergence_error"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">conditionMessage</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">)</span></span>
-<span><span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_aiw.html">susie_aiw</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, max_iter <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
+<span><span class="va">result</span><span class="op">$</span><span class="va">scores</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"L"</span>, <span class="st">"selected"</span>, <span class="st">"objective"</span>, <span class="st">"rss_converged"</span>,</span>
+<span>                  <span class="st">"rss_iterations"</span>, <span class="st">"rss_last_elbo_change"</span>, <span class="st">"parameter_converged"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">result</span><span class="op">$</span><span class="va">converged</span>                          <span class="co"># Selected RSS and parameter convergence</span></span>
+<span><span class="va">result</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">all_candidates_converged</span></span>
+<span><span class="va">result</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">selection</span>              <span class="co"># Selected L and nonconverged candidate lists</span></span>
+<span><span class="co"># With keep_fits = TRUE (the default), inspect an incomplete candidate's trace:</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">L</span> <span class="kw">in</span> <span class="va">result</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">selection</span><span class="op">$</span><span class="va">rss_nonconverged_L</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">aiw</span><span class="op">$</span><span class="va">fits</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">L</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">elbo</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
-<p>If the posterior reaches its iteration limit, inspect its trace and
-consider rerunning with a larger <code>max_iter</code>. For a parameter
-stationarity failure, AIW warns and returns
-<code>converged = FALSE</code>; inspect
-<code>diagnostics$optimizer</code> and the parameter statuses. Also
-check that summary statistics and LD have consistent variant ordering
-and effect-allele orientation. A small RSS ridge does not guarantee
-convergence under LD mismatch, and the package does not automatically
-change it or discard failed candidates.</p>
+<p>An unconverged selected RSS fit or parameter search produces a
+warning and <code>converged = FALSE</code>, but the selected posterior
+and final credible sets are still returned. A converged winner can have
+incompletely optimized competitors; those warnings and candidate flags
+remain visible even with <code>keep_fits = FALSE</code>. The final ELBO
+change is NA if fewer than two ELBO values are available.</p>
+<p>Consider a larger <code>max_iter</code> for an incomplete fit,
+especially an unconverged winner or close competitor. RSS ELBO and AIW
+score are different quantities: a rising RSS ELBO does not imply a
+monotone AIW score. A large current score gap is not a bound on a
+competitor’s eventual score. For parameter stationarity failures,
+inspect <code>diagnostics$optimizer</code> and the parameter statuses.
+Also check that summary statistics and LD have consistent variant
+ordering and effect-allele orientation. A small RSS ridge does not
+guarantee convergence under LD mismatch.</p>
 </div>
 <div class="section level2">
 <h2 id="local-documentation-and-further-help">Local documentation and further help<a class="anchor" aria-label="anchor" href="#local-documentation-and-further-help"></a>

@@ -137,9 +137,12 @@ knitr::kable(data.frame(
 
 For IW, `converged` combines the core posterior stopping rule, final
 parameter stationarity, and convergence of any single-effect fallback.
-For AIW, it requires RSS and parameter convergence for **every
-candidate**, including those not selected. These checks do not certify a
-global optimum.
+For AIW, it requires RSS and parameter convergence of the **selected
+candidate**. `aiw$diagnostics$all_candidates_converged` separately
+checks every candidate, including those not selected. In AIW’s posterior
+and optimizer blocks, `converged` describes the selected candidate and
+`all_candidates_converged` summarizes all candidates. These checks do
+not certify a global optimum.
 
 | Diagnostic | What it describes |
 |----|----|
@@ -430,32 +433,41 @@ parent’s requested coverage. Inspect their actual probabilities in
 
 ## Handle a fit that does not converge
 
-An AIW RSS convergence failure raises `aiw_rss_convergence_error` and
-stops candidate selection. In a batch analysis, retain that failure
-separately from a successful fit reporting zero sets:
+An AIW RSS iteration-limit warning does not abort candidate selection.
+AIW scores and retains the final iterate, including it in the same
+comparison as converged fits. No candidate is silently omitted or given
+a different ridge. Invalid fits and non-finite scores remain errors.
 
 ``` r
 
-result <- tryCatch(
-  susie_aiw(v = v, R0 = R0, N = N, L = 1:3, max_iter = 500),
-  aiw_rss_convergence_error = function(error) error
-)
-if (inherits(result, "aiw_rss_convergence_error")) {
-  message(conditionMessage(result))
-  print(result$diagnostics)
-} else {
-  summary(result)
+result <- susie_aiw(v = v, R0 = R0, N = N, L = 1:3, max_iter = 500)
+result$scores[, c("L", "selected", "objective", "rss_converged",
+                  "rss_iterations", "rss_last_elbo_change", "parameter_converged")]
+result$converged                          # Selected RSS and parameter convergence
+result$diagnostics$all_candidates_converged
+result$diagnostics$selection              # Selected L and nonconverged candidate lists
+# With keep_fits = TRUE (the default), inspect an incomplete candidate's trace:
+for (L in result$diagnostics$selection$rss_nonconverged_L) {
+  print(tail(result$aiw$fits[[as.character(L)]]$elbo))
 }
 ```
 
-If the posterior reaches its iteration limit, inspect its trace and
-consider rerunning with a larger `max_iter`. For a parameter
-stationarity failure, AIW warns and returns `converged = FALSE`; inspect
+An unconverged selected RSS fit or parameter search produces a warning
+and `converged = FALSE`, but the selected posterior and final credible
+sets are still returned. A converged winner can have incompletely
+optimized competitors; those warnings and candidate flags remain visible
+even with `keep_fits = FALSE`. The final ELBO change is NA if fewer than
+two ELBO values are available.
+
+Consider a larger `max_iter` for an incomplete fit, especially an
+unconverged winner or close competitor. RSS ELBO and AIW score are
+different quantities: a rising RSS ELBO does not imply a monotone AIW
+score. A large current score gap is not a bound on a competitor’s
+eventual score. For parameter stationarity failures, inspect
 `diagnostics$optimizer` and the parameter statuses. Also check that
 summary statistics and LD have consistent variant ordering and
 effect-allele orientation. A small RSS ridge does not guarantee
-convergence under LD mismatch, and the package does not automatically
-change it or discard failed candidates.
+convergence under LD mismatch.
 
 ## Local documentation and further help
 

@@ -368,10 +368,12 @@ credible_sets(aiw)
 #> [1] 350 351
 ```
 
-If an RSS candidate fails to converge, AIW stops with an
-`aiw_rss_convergence_error`; it does not silently omit that candidate.
-Inspect `aiw$converged` and `aiw$diagnostics` for the posterior and
-parameter checks for every candidate.
+If an RSS candidate fails to converge, AIW warns, scores its final
+iterate, and continues selection. `aiw$converged` describes the selected
+candidate’s RSS and parameter convergence. Inspect
+`aiw$diagnostics$all_candidates_converged` and `aiw$scores` for
+incomplete competitors. An unconverged winner is returned with
+`converged = FALSE`; scores can change with a larger iteration budget.
 
 ## Compare the four fits
 

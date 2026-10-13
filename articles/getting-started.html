@@ -475,11 +475,13 @@ sets after purity filtering</strong>, and can be smaller.</p></li>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; [[2]]</span></span>
 <span><span class="co">#&gt; [1] 350 351</span></span></code></pre></div>
-<p>If an RSS candidate fails to converge, AIW stops with an
-<code>aiw_rss_convergence_error</code>; it does not silently omit that
-candidate. Inspect <code>aiw$converged</code> and
-<code>aiw$diagnostics</code> for the posterior and parameter checks for
-every candidate.</p>
+<p>If an RSS candidate fails to converge, AIW warns, scores its final
+iterate, and continues selection. <code>aiw$converged</code> describes
+the selected candidate’s RSS and parameter convergence. Inspect
+<code>aiw$diagnostics$all_candidates_converged</code> and
+<code>aiw$scores</code> for incomplete competitors. An unconverged
+winner is returned with <code>converged = FALSE</code>; scores can
+change with a larger iteration budget.</p>
 </div>
 <div class="section level2">
 <h2 id="compare-the-four-fits">Compare the four fits<a class="anchor" aria-label="anchor" href="#compare-the-four-fits"></a>

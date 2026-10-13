@@ -230,8 +230,9 @@ variants and their count.</p></li>
 <li><p><code>scores</code>: one row per candidate, including active and inactive
 likelihoods, KL, total score, parameters, and convergence diagnostics.</p></li>
 <li><p><code>aiw</code>: candidate fits, optimizer attempts, and <code>rss_fit_count</code>.</p></li>
-<li><p><code>converged</code>, <code>diagnostics</code>: aggregate status and separate posterior,
-optimizer, parameter, fallback, and purity diagnostics.</p></li>
+<li><p><code>converged</code>: RSS and parameter convergence of the selected candidate.</p></li>
+<li><p><code>diagnostics</code>: selected and all-candidate convergence, candidate failure
+lists, and posterior, optimizer, parameter, fallback, and purity details.</p></li>
 <li><p><code>input</code>, <code>supplied_N</code>, <code>effective_N</code>: summary-statistic convention.</p></li>
 </ul></div>
     <div class="section level2">
@@ -260,19 +261,29 @@ eta0 remains estimable under this likelihood.</p>
 parameter estimation method refits the frozen RSS posterior or certifies
 a global optimum. The dominant-configuration approximation is not itself
 guaranteed to be a variational lower bound.</p>
-<p>If any RSS candidate fails to converge, the entire comparison aborts with
-an <code>aiw_rss_convergence_error</code> condition. Its <code>diagnostics</code> field records the
-failed candidate and any earlier completed candidates. A failure is not a
-zero-signal result. No candidate is silently skipped. The small fixed ridge
-does not guarantee RSS convergence under LD mismatch.</p>
-<p>Parameter stationarity failure produces a warning and a fit with
-<code>converged = FALSE</code>. Checks refer to the selected estimation criterion:
-normal profile stationarity with an analytic eta0 update, or joint t
-stationarity. An unidentified eta0 under the normal model is recorded
-separately and does not itself indicate failure to maximize that model.
-Aggregate convergence checks every candidate, including
-candidates not selected. Every final set undergoes exact purity filtering;
-there is no SER fallback for AIW.</p>
+<p>RSS nonconvergence produces a warning, but the final iterate is retained,
+scored, and included in selection. No candidate is silently skipped or
+retried with a different ridge. Invalid fits or non-finite scores still
+raise errors. The small fixed ridge does not guarantee RSS convergence.</p>
+<p><code>converged</code> and <code>diagnostics$converged</code> require RSS and parameter convergence
+of the selected candidate only. An unconverged winner is returned with
+<code>converged = FALSE</code> and a warning. <code>diagnostics$all_candidates_converged</code>
+separately checks every candidate; <code>diagnostics$selection</code> lists the
+selected L and all nonconverged RSS and parameter candidates. The posterior
+and optimizer diagnostic blocks each contain selected-candidate convergence,
+an <code>all_candidates_converged</code> flag, and a full candidate table. <code>scores</code>
+includes <code>rss_converged</code>, <code>rss_iterations</code>, and <code>rss_last_elbo_change</code> (NA
+when fewer than two ELBO values are available). Full candidate objects,
+including unconverged posteriors and ELBO traces, are retained under
+<code>aiw$fits</code> when <code>keep_fits = TRUE</code>.</p>
+<p>Parameter stationarity failure also produces a warning. Checks refer to
+the selected estimation criterion: normal profile stationarity with an
+analytic eta0 update, or joint t stationarity. An unidentified eta0 under
+the normal model is recorded separately and is not itself nonconvergence.
+Selection compares finite-iteration scores; an incompletely optimized
+competitor's score can change with a larger iteration budget even when
+the selected candidate converges. Every final set undergoes exact purity
+filtering; there is no SER fallback for AIW.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

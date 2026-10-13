@@ -74,19 +74,24 @@ objects.
 
 | File | Responsibility |
 |----|----|
-| [susie-aiw.R](https://stephenslab.github.io/susieRobust/R/susie-aiw.R) | Public interface, documentation, and conversion of the selected fit to the public object |
-| [aiw-fit.R](https://stephenslab.github.io/susieRobust/R/aiw-fit.R) | Candidate loop, component modes, duplicate aggregation, active expectation, selection, and purity filtering |
-| [aiw-inputs.R](https://stephenslab.github.io/susieRobust/R/aiw-inputs.R) | AIW input normalization, parameter-method selection, and parameter domains |
-| [aiw-likelihood.R](https://stephenslab.github.io/susieRobust/R/aiw-likelihood.R) | Inactive t density and derivatives, normal profile, and cached spectra |
-| [aiw-optimization.R](https://stephenslab.github.io/susieRobust/R/aiw-optimization.R) | Method dispatch, default normal-profile search, and optional joint t search |
-| [aiw-results.R](https://stephenslab.github.io/susieRobust/R/aiw-results.R) | Internal result assembly and candidate diagnostics |
+| [susie-aiw.R](https://stephenslab.github.io/susieRobust/R/susie-aiw.R) | Public interface, documentation, AIW-specific option validation, and public-result projection |
+| [aiw-fit.R](https://stephenslab.github.io/susieRobust/R/aiw-fit.R) | Candidate loop, selection, purity filtering, result assembly, and diagnostics |
+| [aiw-likelihood.R](https://stephenslab.github.io/susieRobust/R/aiw-likelihood.R) | Component modes, duplicate aggregation, active score, inactive t density, normal profile, and cached spectra |
+| [aiw-optimization.R](https://stephenslab.github.io/susieRobust/R/aiw-optimization.R) | Method dispatch, normal-profile search, and optional joint t search |
+
+Read these in that order. The public function calls shared data
+validation once, normalizes AIW options with `aiw_validate_options()`,
+then passes one named `inputs` list to `aiw_fit(inputs, supplied_call)`.
+Defaults live in the public signature. No internal fitting or validation
+function repeats that signature. The nested `aiw$call` records the
+original public invocation.
 
 ### Shared infrastructure
 
 | File | Responsibility |
 |----|----|
 | [iw-aiw-inputs.R](https://stephenslab.github.io/susieRobust/R/iw-aiw-inputs.R) | Shared v/z conversion and basic validators |
-| [iw-aiw-susier.R](https://stephenslab.github.io/susieRobust/R/iw-aiw-susier.R) | Upstream fitting adapters and object conversion, using exported susieR interfaces |
+| [iw-aiw-susier.R](https://stephenslab.github.io/susieRobust/R/iw-aiw-susier.R) | One shared `fit_rss()` adapter and object conversion, using exported susieR interfaces |
 | [iw-aiw-reporting.R](https://stephenslab.github.io/susieRobust/R/iw-aiw-reporting.R) | Credible-set and summary accessors and object helpers |
 | [iw-aiw-methods.R](https://stephenslab.github.io/susieRobust/R/iw-aiw-methods.R) | Registered S3 print, summary, and plot methods |
 | [iw-aiw-plots.R](https://stephenslab.github.io/susieRobust/R/iw-aiw-plots.R) | PIP plots and comparisons |
@@ -96,8 +101,9 @@ objects.
 
 Apart from public interface files and package-level help, R filenames
 start with `iw-` or `aiw-`. The `iw-aiw-` prefix identifies shared
-functionality. Internal functions use `iw_`, `aiw_`, or `iw_aiw_`
-consistently; public and S3 method names follow their R interfaces.
+functionality. Internal method-specific functions use `iw_`, `aiw_`, or
+`iw_aiw_`; the shared RSS adapter is `fit_rss()`. Public and S3 method
+names follow their R interfaces.
 
 Each implementation module places its main operation first, followed by
 its supporting functions. Small helpers remain with the operation they
@@ -257,16 +263,17 @@ the final reported posterior uses SER.
 
 \[ R\_{}=(1-)R_0+ ,I. \]
 
-The default ridge is `1e-6`. RSS uses residual variance one and does not
-estimate it. Once a candidate has converged, its posterior, prior
+The default ridge is `1e-4`. RSS uses residual variance one and does not
+estimate it. After each candidate fit, its final posterior, prior
 variances, and KL terms stay fixed during mismatch-parameter estimation.
 The active likelihood uses the same Rrss. The estimated lambda never
 changes these RSS fits.
 
-Any failed RSS candidate immediately aborts the comparison with a typed
-condition containing its L, iteration count, and prior completed
-candidates. The code does not discard candidates or automatically adjust
-the ridge.
+An RSS iteration-limit failure produces a warning; its final iterate is
+scored and retained. The candidate table records RSS convergence,
+iteration count and final ELBO change. Invalid fits and non-finite
+scores remain errors. The code does not discard candidates or
+automatically adjust the ridge.
 
 ### 2. Select component modes and aggregate positive-variance effects
 
@@ -362,11 +369,12 @@ checks cover both evaluation branches.
 
 The returned stationarity checks use feasible directions at boundaries
 and both derivatives in the interior. They are separate for lambda and
-eta0; aggregate convergence requires every candidate’s RSS and parameter
-checks. A numerical optimum is not certified to be global. Lower-eta
-boundary solutions explicitly report status `lower`; infinite solutions
-report `infinite`. This avoids mistaking a finite numerical cap for
-infinity.
+eta0; selected-fit convergence requires the selected candidate’s RSS and
+parameter checks. A separate `all_candidates_converged` flag checks
+every candidate. A numerical optimum is not certified to be global.
+Lower-eta boundary solutions explicitly report status `lower`; infinite
+solutions report `infinite`. This avoids mistaking a finite numerical
+cap for infinity.
 
 ### 5. Score and select the candidate
 
@@ -413,20 +421,23 @@ but the final set count is zero. Optional partitioning is off by
 default; any child groups have their actual SER probability reported,
 not the nominal parent coverage.
 
-`diagnostics` has five substantive sections:
+`diagnostics` contains these sections:
 
 | Field | Meaning |
 |----|----|
-| `posterior` | IW ELBO stopping behavior or per-candidate RSS convergence |
+| `selection` (AIW) | Selected L, selected convergence, and nonconverged RSS/parameter candidate lists |
+| `posterior` | IW ELBO stopping behavior; for AIW, selected/all-candidate RSS convergence and the candidate table |
 | `optimizer` | Stationarity, search status, and attempts/candidate diagnostics |
 | `parameters` | Value, estimated/fixed flag, and boundary/status for lambda and eta0 |
 | `fallback` | Whether SER was used and whether it converged |
 | `purity` | Matrix choice, coverage, threshold, exact filtering, and reported count |
 
 The aggregate `converged` field is deliberately stricter than the
-underlying RSS flag or ELBO stopping flag alone. For AIW it includes all
-candidate L, not just the selected candidate. For IW a successful
-fallback cannot hide an unconverged core approximation.
+underlying RSS flag or ELBO stopping flag alone. For AIW it combines the
+selected RSS and parameter convergence;
+`diagnostics$all_candidates_converged` checks the whole comparison. An
+unconverged winner is returned with `converged = FALSE`. For IW a
+successful fallback cannot hide an unconverged core approximation.
 
 ## Dependency boundary
 
@@ -437,8 +448,8 @@ available and falls back to `susie_suff_stat()` for earlier
 installations. Both inference methods use fixed residual variance in
 their RSS calls. Production code does not call private susieR functions.
 
-The adapters defer credible-set calculation to final reporting, where
-the chosen purity matrix is used without subsampling. This avoids
+The shared adapter defers credible-set calculation to final reporting,
+where the chosen purity matrix is used without subsampling. This avoids
 redundant filtering and random-number consumption by the preliminary
 purity calculation in older susieR releases. PIPs are explicitly
 populated using `susie_get_pip()` on both upstream interfaces. Retained
@@ -474,7 +485,7 @@ checked when changing supported susieR versions.
 | `test-aiw-optimization.R` | Aggregated moments versus original effects; null components; joint gradients and infinity; independent dense optimizer benchmarks |
 | `test-iw-fit.R`, `test-iw-gig.R` | First-sweep initialization and objectives against saved reference values; spectral moments; continuous optimization against saved dense benchmarks; independent GIG quadrature |
 | `test-iw-aiw-options.R` | Free/fixed modes, independent fixed-eta likelihoods, AIW’s normal limit, large finite IW concentration, purity choices, deterministic filtering, and failure diagnostics |
-| `test-iw-aiw-susier.R` | Both upstream adapters retain posterior fields and PIPs, and avoid preliminary purity subsampling on large diffuse sets |
+| `test-iw-aiw-susier.R` | The shared upstream adapter retains posterior fields and PIPs, and avoid preliminary purity subsampling on large diffuse sets |
 | `test-iw-aiw-reporting.R` | Public wrappers, fallback, retained raw fits, zero final sets, plotting, and credible-set conversion |
 | `test-iw-aiw-interface.R`, `test-iw-aiw-inputs.R` | Invalid-input handling, finite IW concentration domain, lambda endpoints, stable extreme-z conversion, and S3 dispatch |
 
