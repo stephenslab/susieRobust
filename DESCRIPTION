@@ -17,6 +17,8 @@ Description: Implements SuSiE-IW and SuSiE-AIW for genetic fine-mapping
     and structured convergence diagnostics.
 License: MIT + file LICENSE
 Encoding: UTF-8
+LazyData: true
+LazyDataCompression: xz
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 8.0.0
 Suggests: 
