@@ -73,533 +73,87 @@
 
     
     
-<p>Demonstration two main methods in susieRobust:</p>
-<ul>
-<li><p><strong>susie_iw:</strong> Fit susie model with latent
-Inverse-Wishart (IW) distributed LD matrix;</p></li>
-<li><p><strong>susie_aiw:</strong> model selection method that only uses
-IW-induced distribution for the “residual”. It selects the number of
-credible sets L by comparing approximated evidence and keeps PIPs
-inferred from SuSiE-RSS.</p></li>
-</ul>
+<p><strong>susieRobust</strong> fine-maps genetic associations when
+reference LD differs from study LD. <strong>AIW</strong> selects the
+number of SuSiE-RSS components using an approximate evidence score.
+<strong>IW</strong> fits a model with an uncertain LD matrix.</p>
 <div class="section level2">
-<h2 id="choose-the-simulation-settings">0. Choose the simulation settings<a class="anchor" aria-label="anchor" href="#choose-the-simulation-settings"></a>
+<h2 id="load-an-example">Load an example<a class="anchor" aria-label="anchor" href="#load-an-example"></a>
 </h2>
+<p>This simulated locus has 1,000 variants and three causal effects. The
+study and reference populations split 20 generations ago. The data are
+bundled with the package; no simulation or Python installation is
+needed.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/stephenslab/susieRobust" class="external-link">susieRobust</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2026</span><span class="op">)</span></span>
-<span><span class="va">J</span> <span class="op">&lt;-</span> <span class="fl">1000</span>                  <span class="co"># Number of variants.</span></span>
-<span><span class="va">N</span> <span class="op">&lt;-</span> <span class="fl">20000</span>                <span class="co"># GWAS sample size.</span></span>
-<span><span class="va">rho</span> <span class="op">&lt;-</span> <span class="fl">0.95</span>                <span class="co"># Correlation between neighboring reference variants.</span></span>
-<span><span class="va">eta_0</span> <span class="op">&lt;-</span> <span class="fl">200</span>               <span class="co"># Concentration of the inverse-Wishart generator; smaller eta_0 is more mismatch</span></span>
-<span><span class="va">L_true</span> <span class="op">&lt;-</span> <span class="fl">2</span>               <span class="co"># Number of nonzero effects.</span></span>
-<span><span class="va">h2</span> <span class="op">&lt;-</span> <span class="fl">0.02</span>                <span class="co"># Genetic variance; total phenotype variance is one.</span></span>
-<span><span class="va">L_max</span> <span class="op">&lt;-</span> <span class="fl">5</span>                <span class="co"># Fitted component count / largest AIW candidate.</span></span>
-<span><span class="va">coverage</span> <span class="op">&lt;-</span> <span class="fl">0.95</span></span>
-<span><span class="va">min_abs_corr</span> <span class="op">&lt;-</span> <span class="fl">0.5</span></span>
-<span><span class="va">rss_ridge</span> <span class="op">&lt;-</span> <span class="fl">1e-4</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">J</span> <span class="op">&gt;</span> <span class="va">L_max</span>, <span class="va">L_max</span> <span class="op">&gt;=</span> <span class="va">L_true</span>, <span class="va">L_true</span> <span class="op">&gt;=</span> <span class="fl">1</span>,</span>
-<span>          <span class="va">N</span> <span class="op">&gt;</span> <span class="va">J</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">rho</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1</span>, <span class="va">eta_0</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="va">h2</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="va">h2</span> <span class="op">&lt;</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="simulate-data-and-mismatch-ld">1. Simulate data and mismatch LD<a class="anchor" aria-label="anchor" href="#simulate-data-and-mismatch-ld"></a>
-</h2>
-<div class="section level3">
-<h3 id="generate-reference-and-study-ld">Generate reference and study LD<a class="anchor" aria-label="anchor" href="#generate-reference-and-study-ld"></a>
-</h3>
-<p>We first created out-of-sample LD matrix <span class="math inline">\(R_0\)</span> and in-sample <span class="math inline">\(R\)</span>. <span class="math inline">\(R_0\)</span> is a Toeplitz correlation matrix
-<span class="math inline">\(R_{0,jk}=\rho^{|j-k|}\)</span>, then sample
-the LD matrix from <span class="math display">\[
-R \sim \operatorname{cov2cor}(\operatorname{IW}
-  (\eta_0 R_0,\;\eta_0+J+1)),
-\]</span> where the arguments are the scale matrix and degrees of
-freedom.</p>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"coalescent_example"</span><span class="op">)</span></span>
+<span><span class="va">v</span> <span class="op">&lt;-</span> <span class="va">coalescent_example</span><span class="op">$</span><span class="va">v</span>       <span class="co"># Marginal associations</span></span>
+<span><span class="va">R0</span> <span class="op">&lt;-</span> <span class="va">coalescent_example</span><span class="op">$</span><span class="va">R0</span>     <span class="co"># Reference LD (5,000 individuals)</span></span>
+<span><span class="va">N</span> <span class="op">&lt;-</span> <span class="va">coalescent_example</span><span class="op">$</span><span class="va">N</span>       <span class="co"># GWAS sample size (200,000)</span></span></code></pre></div>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">R0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/toeplitz.html" class="external-link">toeplitz</a></span><span class="op">(</span><span class="va">rho</span><span class="op">^</span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="op">(</span><span class="va">J</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">precision</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/rWishart.html" class="external-link">rWishart</a></span><span class="op">(</span></span>
-<span>  n <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  df <span class="op">=</span> <span class="va">eta_0</span> <span class="op">+</span> <span class="va">J</span> <span class="op">+</span> <span class="fl">1</span>,</span>
-<span>  Sigma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/chol2inv.html" class="external-link">chol2inv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/chol.html" class="external-link">chol</a></span><span class="op">(</span><span class="va">eta_0</span> <span class="op">*</span> <span class="va">R0</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">)</span><span class="op">[</span>, , <span class="fl">1</span><span class="op">]</span></span>
-<span><span class="va">R_IW</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/chol2inv.html" class="external-link">chol2inv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/chol.html" class="external-link">chol</a></span><span class="op">(</span><span class="va">precision</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">R</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cov2cor</a></span><span class="op">(</span><span class="va">R_IW</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">R</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-12</span><span class="op">)</span></span></code></pre></div>
-<p>Both heatmaps use the same color scale and preserve the variant
-order.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">v</span>, pch <span class="op">=</span> <span class="fl">16</span>, cex <span class="op">=</span> <span class="fl">0.5</span>, xlab <span class="op">=</span> <span class="st">"Variant index"</span>,</span>
+<span>     ylab <span class="op">=</span> <span class="st">"Marginal association (v)"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/points.html" class="external-link">points</a></span><span class="op">(</span><span class="va">coalescent_example</span><span class="op">$</span><span class="va">causal</span>, <span class="va">v</span><span class="op">[</span><span class="va">coalescent_example</span><span class="op">$</span><span class="va">causal</span><span class="op">]</span>,</span>
+<span>       pch <span class="op">=</span> <span class="fl">16</span>, col <span class="op">=</span> <span class="st">"firebrick"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="getting-started_files/figure-html/marginal-associations-1.png" class="r-plt" alt="" width="100%"></p>
+</div>
+<div class="section level2">
+<h2 id="fit-aiw-rss-and-iw">Fit AIW, RSS, and IW<a class="anchor" aria-label="anchor" href="#fit-aiw-rss-and-iw"></a>
+</h2>
+<p>AIW compares component counts from 1 to 10. RSS and IW use 10
+components. All three fits below use the same reference LD.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">plot_ld_pair</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">R0</span>, <span class="va">R</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">old</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>no.readonly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/on.exit.html" class="external-link">on.exit</a></span><span class="op">(</span><span class="op">{</span><span class="fu"><a href="https://rdrr.io/r/graphics/layout.html" class="external-link">layout</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>; <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">old</span><span class="op">)</span><span class="op">}</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/layout.html" class="external-link">layout</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, nrow <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, widths <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0.18</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">colors</span> <span class="op">&lt;-</span> <span class="fu">grDevices</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/grDevices/colorRamp.html" class="external-link">colorRampPalette</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#2166AC"</span>, <span class="st">"white"</span>, <span class="st">"#B2182B"</span><span class="op">)</span><span class="op">)</span><span class="op">(</span><span class="fl">101</span><span class="op">)</span></span>
-<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">3</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/graphics/image.html" class="external-link">image</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">R0</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">R0</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">R0</span>, <span class="va">R</span><span class="op">)</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>          col <span class="op">=</span> <span class="va">colors</span>, zlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, asp <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>          xlab <span class="op">=</span> <span class="st">"Variant index"</span>, ylab <span class="op">=</span> <span class="st">"Variant index"</span>,</span>
-<span>          main <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Reference LD: R0"</span>, <span class="st">"Study LD: R"</span><span class="op">)</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, useRaster <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span>  <span class="op">}</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">0.5</span>, <span class="fl">3</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/image.html" class="external-link">image</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span>, length.out <span class="op">=</span> <span class="fl">101</span><span class="op">)</span>,</span>
-<span>        <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span>, length.out <span class="op">=</span> <span class="fl">101</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
-<span>        col <span class="op">=</span> <span class="va">colors</span>, zlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, axes <span class="op">=</span> <span class="cn">FALSE</span>, xlab <span class="op">=</span> <span class="st">""</span>, ylab <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/axis.html" class="external-link">axis</a></span><span class="op">(</span><span class="fl">4</span>, at <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="fl">0</span>, <span class="fl">0.5</span>, <span class="fl">1</span><span class="op">)</span>, las <span class="op">=</span> <span class="fl">1</span>, cex.axis <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span></span>
-<span><span class="co">## first 100 rows and columns</span></span>
-<span><span class="fu">plot_ld_pair</span><span class="op">(</span><span class="va">R0</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">100</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">100</span><span class="op">]</span>, <span class="va">R</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">100</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">100</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
-<div class="figure">
-<img src="getting-started_files/figure-html/ld-heatmaps-1.png" class="r-plt" alt="Reference and study LD. The shared color scale shows signed correlation." width="100%"><p class="caption">
-Reference and study LD. The shared color scale shows signed correlation.
-</p>
+<code class="sourceCode R"><span><span class="va">aiw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_aiw.html">susie_aiw</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, max_iter <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span>
+<span><span class="va">rss</span> <span class="op">&lt;-</span> <span class="fu">susieR</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/susieR/man/susie_rss.html" class="external-link">susie_rss</a></span><span class="op">(</span>z <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">N</span><span class="op">)</span> <span class="op">*</span> <span class="va">v</span>, R <span class="op">=</span> <span class="va">R0</span>, L <span class="op">=</span> <span class="fl">10</span>, max_iter <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span>
+<span><span class="va">iw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_iw.html">susie_iw</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>               max_iter <span class="op">=</span> <span class="fl">1000</span>, tol <span class="op">=</span> <span class="fl">1e-6</span><span class="op">)</span></span></code></pre></div>
+<p>Here <code>sqrt(N) * v</code> contains Gaussian working z-scores. We
+omit <code>n</code> in <code>susie_rss()</code> to keep the same
+Gaussian summary-statistic convention as the <code>v</code> interface in
+AIW and IW.</p>
 </div>
-</div>
-<div class="section level3">
-<h3 id="generate-causal-effects-and-summary-statistics">Generate causal effects and summary statistics<a class="anchor" aria-label="anchor" href="#generate-causal-effects-and-summary-statistics"></a>
-</h3>
-<p>Generate true effect <span class="math inline">\(\beta\)</span> with
-<span class="math inline">\(L = 2\)</span> true non-zero elements and
-yields the pre-specified heritability: <span class="math display">\[
-\beta^\top R\beta=h^2.
-\]</span> The residual variance is <span class="math inline">\(1-h^2\)</span>, so the underlying linear model has
-total phenotype variance one. Conditional on study LD, simulate marginal
-association <span class="math display">\[
-v\mid R,\beta\sim\mathcal N
-  \left(R\beta,\frac{1-h^2}{N}R\right).
-\]</span></p>
+<div class="section level2">
+<h2 id="compare-posterior-inclusion-probabilities">Compare posterior inclusion probabilities<a class="anchor" aria-label="anchor" href="#compare-posterior-inclusion-probabilities"></a>
+</h2>
+<p>For a benchmark, also fit RSS using the study LD <code>R</code>,
+which would usually be unavailable in a summary-statistic analysis.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">causal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample.int</a></span><span class="op">(</span><span class="va">J</span>, <span class="va">L_true</span>, replace <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="va">beta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="va">J</span><span class="op">)</span></span>
-<span><span class="va">beta</span><span class="op">[</span><span class="va">causal</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">L_true</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, <span class="va">L_true</span>, replace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="va">beta</span> <span class="op">&lt;-</span> <span class="va">beta</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">h2</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/drop.html" class="external-link">drop</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/crossprod.html" class="external-link">crossprod</a></span><span class="op">(</span><span class="va">beta</span>, <span class="va">R</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="va">beta</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/drop.html" class="external-link">drop</a></span><span class="op">(</span><span class="va">R</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="va">beta</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">h2</span><span class="op">)</span> <span class="op">/</span> <span class="va">N</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/drop.html" class="external-link">drop</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/chol.html" class="external-link">chol</a></span><span class="op">(</span><span class="va">R</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">J</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">beta</span> <span class="op">!=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">==</span> <span class="va">L_true</span>,</span>
-<span>          <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/drop.html" class="external-link">drop</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/crossprod.html" class="external-link">crossprod</a></span><span class="op">(</span><span class="va">beta</span>, <span class="va">R</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="va">beta</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="va">h2</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-12</span><span class="op">)</span></span>
-<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>variant <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="va">causal</span><span class="op">)</span>, effect <span class="op">=</span> <span class="va">beta</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="va">causal</span><span class="op">)</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>             digits <span class="op">=</span> <span class="fl">4</span>, caption <span class="op">=</span> <span class="st">"Simulated causal variants and effects"</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<caption>Simulated causal variants and effects</caption>
-<thead><tr class="header">
-<th align="right">variant</th>
-<th align="right">effect</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">351</td>
-<td align="right">-0.0629</td>
-</tr>
-<tr class="even">
-<td align="right">667</td>
-<td align="right">0.1257</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-<div class="section level2">
-<h2 id="fit-susie-rss-with-in-sample-and-reference-ld">2. Fit SuSiE-RSS with in-sample and reference LD<a class="anchor" aria-label="anchor" href="#fit-susie-rss-with-in-sample-and-reference-ld"></a>
-</h2>
-<p>Fit and plot.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit_rss</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">v</span>, <span class="va">LD</span>, <span class="va">N</span>, <span class="va">L</span>, <span class="va">ridge</span> <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">rss</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ns-reflect.html" class="external-link">getExportedValue</a></span><span class="op">(</span></span>
-<span>    <span class="st">"susieR"</span>,</span>
-<span>    <span class="kw">if</span> <span class="op">(</span><span class="st">"susie_ss"</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/ns-reflect.html" class="external-link">getNamespaceExports</a></span><span class="op">(</span><span class="st">"susieR"</span><span class="op">)</span><span class="op">)</span></span>
-<span>      <span class="st">"susie_ss"</span> <span class="kw">else</span> <span class="st">"susie_suff_stat"</span></span>
-<span>  <span class="op">)</span></span>
-<span>  <span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">rss</span><span class="op">(</span></span>
-<span>    XtX <span class="op">=</span> <span class="va">N</span> <span class="op">*</span> <span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">ridge</span><span class="op">)</span> <span class="op">*</span> <span class="va">LD</span> <span class="op">+</span> <span class="va">ridge</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">LD</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    Xty <span class="op">=</span> <span class="va">N</span> <span class="op">*</span> <span class="va">v</span>, yty <span class="op">=</span> <span class="va">N</span>, n <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="va">L</span>,</span>
-<span>    standardize <span class="op">=</span> <span class="cn">FALSE</span>, residual_variance <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>    estimate_residual_variance <span class="op">=</span> <span class="cn">FALSE</span>, estimate_prior_variance <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>    scaled_prior_variance <span class="op">=</span> <span class="fl">0.2</span>, check_prior <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>    coverage <span class="op">=</span> <span class="cn">NULL</span>, max_iter <span class="op">=</span> <span class="fl">500</span>, tol <span class="op">=</span> <span class="fl">1e-3</span></span>
-<span>  <span class="op">)</span></span>
-<span>  <span class="va">fit</span><span class="op">$</span><span class="va">pip</span> <span class="op">&lt;-</span> <span class="fu">susieR</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/susieR/man/susie_get_methods.html" class="external-link">susie_get_pip</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span>  <span class="va">fit</span><span class="op">$</span><span class="va">sets</span> <span class="op">&lt;-</span> <span class="fu">susieR</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/susieR/man/susie_get_methods.html" class="external-link">susie_get_cs</a></span><span class="op">(</span></span>
-<span>    <span class="va">fit</span>, Xcorr <span class="op">=</span> <span class="va">LD</span>, coverage <span class="op">=</span> <span class="va">coverage</span>,</span>
-<span>    min_abs_corr <span class="op">=</span> <span class="va">min_abs_corr</span>, n_purity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">LD</span><span class="op">)</span></span>
-<span>  <span class="op">)</span></span>
-<span>  <span class="va">fit</span><span class="op">$</span><span class="va">purity_R</span> <span class="op">&lt;-</span> <span class="va">LD</span></span>
-<span>  <span class="va">fit</span></span>
-<span><span class="op">}</span></span>
-<span></span>
-<span><span class="co"># in-sample LD</span></span>
-<span><span class="va">rss_study</span> <span class="op">&lt;-</span> <span class="fu">fit_rss</span><span class="op">(</span><span class="va">v</span>, <span class="va">R</span>, <span class="va">N</span>, L <span class="op">=</span> <span class="va">L_max</span><span class="op">)</span></span>
-<span><span class="co"># a small ridge is added into R0 but it is not essential</span></span>
-<span><span class="va">rss_reference</span> <span class="op">&lt;-</span> <span class="fu">fit_rss</span><span class="op">(</span><span class="va">v</span>, <span class="va">R0</span>, <span class="va">N</span>, L <span class="op">=</span> <span class="va">L_max</span>, ridge <span class="op">=</span> <span class="va">rss_ridge</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"RSS: in-sample LD"</span>, <span class="st">"RSS: reference LD"</span><span class="op">)</span>,</span>
-<span>  converged <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">rss_study</span><span class="op">$</span><span class="va">converged</span>, <span class="va">rss_reference</span><span class="op">$</span><span class="va">converged</span><span class="op">)</span>,</span>
-<span>  reported_L <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="../reference/credible_sets.html">credible_sets</a></span><span class="op">(</span><span class="va">rss_study</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>                 <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="../reference/credible_sets.html">credible_sets</a></span><span class="op">(</span><span class="va">rss_reference</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">method</th>
-<th align="left">converged</th>
-<th align="right">reported_L</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">RSS: in-sample LD</td>
-<td align="left">TRUE</td>
-<td align="right">2</td>
-</tr>
-<tr class="even">
-<td align="left">RSS: reference LD</td>
-<td align="left">TRUE</td>
-<td align="right">3</td>
-</tr>
-</tbody>
-</table>
-<p>Red points and red ticks mark the true causal variants. Colored
-circles identify variants in the final 95% credible sets, after
-requiring minimum absolute within-set correlation of 0.5.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_comparison.html">plot_comparison</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"SuSiE-RSS: study LD"</span> <span class="op">=</span> <span class="va">rss_study</span>,</span>
-<span>       <span class="st">"SuSiE-RSS: reference LD"</span> <span class="op">=</span> <span class="va">rss_reference</span><span class="op">)</span>,</span>
-<span>  causal <span class="op">=</span> <span class="va">causal</span>, ncol <span class="op">=</span> <span class="fl">2</span></span>
+<code class="sourceCode R"><span><span class="va">rss_study</span> <span class="op">&lt;-</span> <span class="fu">susieR</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/susieR/man/susie_rss.html" class="external-link">susie_rss</a></span><span class="op">(</span></span>
+<span>  z <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">N</span><span class="op">)</span> <span class="op">*</span> <span class="va">v</span>, R <span class="op">=</span> <span class="va">coalescent_example</span><span class="op">$</span><span class="va">R</span>, L <span class="op">=</span> <span class="fl">10</span>, max_iter <span class="op">=</span> <span class="fl">1000</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="getting-started_files/figure-html/rss-pips-1.png" class="r-plt" alt="" width="100%"></p>
-</div>
-<div class="section level2">
-<h2 id="fit-susie-iw-and-inspect-convergence">3. Fit SuSiE-IW and inspect convergence<a class="anchor" aria-label="anchor" href="#fit-susie-iw-and-inspect-convergence"></a>
-</h2>
-<p>IW fits <code>L_max</code> components and estimates the mismatch
-parameters. <code>track_fit = TRUE</code> retains the optimization
-history.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">iw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_iw.html">susie_iw</a></span><span class="op">(</span></span>
-<span>  v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>,</span>
-<span>  L <span class="op">=</span> <span class="va">L_max</span>, max_iter <span class="op">=</span> <span class="fl">500</span>, track_fit <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  lambda_min <span class="op">=</span> <span class="fl">0</span>, lambda_max <span class="op">=</span> <span class="fl">0.2</span>,</span>
-<span>  coverage <span class="op">=</span> <span class="va">coverage</span>, min_abs_corr <span class="op">=</span> <span class="va">min_abs_corr</span>,</span>
-<span>  purity_matrix <span class="op">=</span> <span class="st">"R0"</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">iw</span><span class="op">)</span></span>
-<span><span class="co">#&gt;                   method      lambda     eta0 model_L reported_L converged</span></span>
-<span><span class="co">#&gt; 1 SuSiE-IW (collapsed-R) 0.001953908 208.4648       5          1      TRUE</span></span>
-<span><span class="co">#&gt;   purity_matrix fallback partitioned_SER</span></span>
-<span><span class="co">#&gt; 1            R0     TRUE           FALSE</span></span>
-<span><span class="va">iw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">posterior</span></span>
-<span><span class="co">#&gt; $converged</span></span>
-<span><span class="co">#&gt; [1] TRUE</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $criterion</span></span>
-<span><span class="co">#&gt; [1] "relative_elbo"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $iterations</span></span>
-<span><span class="co">#&gt; [1] 10</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $max_iter</span></span>
-<span><span class="co">#&gt; [1] 500</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $tolerance</span></span>
-<span><span class="co">#&gt; [1] 1e-04</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $relative_change</span></span>
-<span><span class="co">#&gt; [1] 7.831322e-05</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $elbo_decreases</span></span>
-<span><span class="co">#&gt; [1] 0</span></span>
-<span><span class="va">iw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">parameters</span></span>
-<span><span class="co">#&gt;   parameter        value estimated   status</span></span>
-<span><span class="co">#&gt; 1    lambda 1.953908e-03      TRUE interior</span></span>
-<span><span class="co">#&gt; 2      eta0 2.084648e+02      TRUE interior</span></span>
-<span><span class="va">iw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">fallback</span></span>
-<span><span class="co">#&gt; $used</span></span>
-<span><span class="co">#&gt; [1] TRUE</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $converged</span></span>
-<span><span class="co">#&gt; [1] TRUE</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $status</span></span>
-<span><span class="co">#&gt; [1] "converged"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $iterations</span></span>
-<span><span class="co">#&gt; [1] 2</span></span></code></pre></div>
-<p>Plot the <strong>core IW ELBO</strong> from
-<code>iw$raw_fit$elbo</code>. This remains the IW trace even if the
-default single-effect fallback supplies the final reported posterior.
-The second panel shows the relative change used by IW’s posterior
-stopping rule, with the configured tolerance as a dashed line.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">plot_iw_convergence</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">fit</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">old</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>no.readonly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/on.exit.html" class="external-link">on.exit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">old</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4.2</span>, <span class="fl">4.6</span>, <span class="fl">3</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">elbo</span> <span class="op">&lt;-</span> <span class="va">fit</span><span class="op">$</span><span class="va">raw_fit</span><span class="op">$</span><span class="va">elbo</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">elbo</span><span class="op">)</span>, <span class="va">elbo</span>, type <span class="op">=</span> <span class="st">"b"</span>, pch <span class="op">=</span> <span class="fl">16</span>, cex <span class="op">=</span> <span class="fl">0.65</span>,</span>
-<span>       xlab <span class="op">=</span> <span class="st">"Iteration"</span>, ylab <span class="op">=</span> <span class="st">"IW ELBO"</span>, main <span class="op">=</span> <span class="st">"Core variational fit"</span><span class="op">)</span></span>
-<span>  <span class="va">change</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">elbo</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">elbo</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">change</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">change</span>, <span class="va">.Machine</span><span class="op">$</span><span class="va">double.eps</span><span class="op">)</span>,</span>
-<span>       type <span class="op">=</span> <span class="st">"b"</span>, log <span class="op">=</span> <span class="st">"y"</span>, pch <span class="op">=</span> <span class="fl">16</span>, cex <span class="op">=</span> <span class="fl">0.65</span>,</span>
-<span>       xlab <span class="op">=</span> <span class="st">"Iteration"</span>, ylab <span class="op">=</span> <span class="st">"Relative ELBO change"</span>,</span>
-<span>       main <span class="op">=</span> <span class="st">"Posterior convergence"</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">posterior</span><span class="op">$</span><span class="va">tolerance</span>,</span>
-<span>         lty <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="st">"#B2182B"</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span><span class="fu">plot_iw_convergence</span><span class="op">(</span><span class="va">iw</span><span class="op">)</span></span></code></pre></div>
-<p><img src="getting-started_files/figure-html/iw-elbo-1.png" class="r-plt" alt="" width="100%"></p>
-<p>The full iteration table is available in
-<code>iw$iw$optimization_trace</code>. Here is the PIP plot.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_pip.html">plot_pip</a></span><span class="op">(</span><span class="va">iw</span>, causal <span class="op">=</span> <span class="va">causal</span>, main <span class="op">=</span> <span class="st">"SuSiE-IW: reference LD"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="getting-started_files/figure-html/iw-pips-1.png" class="r-plt" alt="" width="100%"></p>
-</div>
-<div class="section level2">
-<h2 id="fit-susie-aiw-and-compare-candidate-evidence">4. Fit SuSiE-AIW and compare candidate evidence<a class="anchor" aria-label="anchor" href="#fit-susie-aiw-and-compare-candidate-evidence"></a>
-</h2>
-<p>One drawback of susie-IW is that the latent LD matrix is not
-restricted to be a <code>correlation</code> matrix but only
-<code>covariance</code>. AIW attempts to fixes this by keeping LD
-structure of the candidate causal configuration and only models the
-residual using IW-induced distribution.</p>
-<p>susie_aiw fits RSS candidates for <span class="math inline">\(L=1,\ldots,L_{\max}\)</span> using reference LD.
-Then it compares approximate log-evidence score (subjected to Bayesian
-modeling of the residual) for model selection.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">aiw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_aiw.html">susie_aiw</a></span><span class="op">(</span></span>
-<span>  v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>,</span>
-<span>  L <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">L_max</span><span class="op">)</span>, max_iter <span class="op">=</span> <span class="fl">500</span>,</span>
-<span>  rss_ridge <span class="op">=</span> <span class="va">rss_ridge</span>, parameter_method <span class="op">=</span> <span class="st">"normal"</span>,</span>
-<span>  lambda_min <span class="op">=</span> <span class="fl">10</span><span class="op">^</span><span class="op">(</span><span class="op">-</span><span class="fl">6</span><span class="op">)</span>, lambda_max <span class="op">=</span> <span class="fl">0.2</span>,</span>
-<span>  coverage <span class="op">=</span> <span class="va">coverage</span>, min_abs_corr <span class="op">=</span> <span class="va">min_abs_corr</span>,</span>
-<span>  purity_matrix <span class="op">=</span> <span class="st">"R0"</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">aiw</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      method      lambda     eta0 model_L reported_L converged purity_matrix</span></span>
-<span><span class="co">#&gt; 1 SuSiE-AIW 0.004750489 291.3169       2          2      TRUE            R0</span></span>
-<span><span class="co">#&gt;   fallback partitioned_SER</span></span>
-<span><span class="co">#&gt; 1    FALSE           FALSE</span></span>
-<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">aiw</span><span class="op">$</span><span class="va">scores</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"L"</span>, <span class="st">"objective"</span>, <span class="st">"eta0"</span>, <span class="st">"lambda"</span>,</span>
-<span>                           <span class="st">"rss_converged"</span>, <span class="st">"parameter_converged"</span><span class="op">)</span><span class="op">]</span>,</span>
-<span>             digits <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="right">L</th>
-<th align="right">objective</th>
-<th align="right">eta0</th>
-<th align="right">lambda</th>
-<th align="left">rss_converged</th>
-<th align="left">parameter_converged</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="right">1</td>
-<td align="right">4217.141</td>
-<td align="right">197.1695</td>
-<td align="right">0.0013</td>
-<td align="left">TRUE</td>
-<td align="left">TRUE</td>
-</tr>
-<tr class="even">
-<td align="right">2</td>
-<td align="right">4225.029</td>
-<td align="right">291.3169</td>
-<td align="right">0.0048</td>
-<td align="left">TRUE</td>
-<td align="left">TRUE</td>
-</tr>
-<tr class="odd">
-<td align="right">3</td>
-<td align="right">4224.255</td>
-<td align="right">322.1092</td>
-<td align="right">0.0058</td>
-<td align="left">TRUE</td>
-<td align="left">TRUE</td>
-</tr>
-<tr class="even">
-<td align="right">4</td>
-<td align="right">4222.786</td>
-<td align="right">355.7975</td>
-<td align="right">0.0069</td>
-<td align="left">TRUE</td>
-<td align="left">TRUE</td>
-</tr>
-<tr class="odd">
-<td align="right">5</td>
-<td align="right">4222.703</td>
-<td align="right">378.4050</td>
-<td align="right">0.0076</td>
-<td align="left">TRUE</td>
-<td align="left">TRUE</td>
-</tr>
-</tbody>
-</table>
-<p>The plot subtracts the largest score, so the best score is zero and
-larger values are better. The selected candidate is highlighted. By
-default, AIW selects the smallest candidate within <code>1e-3</code> of
-the maximum score, so numerical ties need not select the literal
-maximizer.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># score = table of the approximated log-evidence</span></span>
-<span><span class="va">scores</span> <span class="op">&lt;-</span> <span class="va">aiw</span><span class="op">$</span><span class="va">scores</span></span>
-<span><span class="va">scores_objective</span> <span class="op">&lt;-</span> <span class="va">scores</span><span class="op">$</span><span class="va">objective</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">scores</span><span class="op">$</span><span class="va">L</span>, <span class="va">scores_objective</span>, type <span class="op">=</span> <span class="st">"b"</span>, pch <span class="op">=</span> <span class="fl">16</span>, xaxt <span class="op">=</span> <span class="st">"n"</span>,</span>
-<span>     xlab <span class="op">=</span> <span class="st">"Candidate component count L"</span>,</span>
-<span>     ylab <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="st">" approximate log-evidence"</span><span class="op">)</span>,</span>
-<span>     main <span class="op">=</span> <span class="st">"SuSiE-AIW model comparison"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/axis.html" class="external-link">axis</a></span><span class="op">(</span><span class="fl">1</span>, at <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">L_max</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fl">0</span>, lty <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="st">"grey65"</span><span class="op">)</span></span>
-<span><span class="va">selected</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">aiw</span><span class="op">$</span><span class="va">selected_L</span>, <span class="va">scores</span><span class="op">$</span><span class="va">L</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/points.html" class="external-link">points</a></span><span class="op">(</span><span class="va">scores</span><span class="op">$</span><span class="va">L</span><span class="op">[</span><span class="va">selected</span><span class="op">]</span>, <span class="va">scores_objective</span><span class="op">[</span><span class="va">selected</span><span class="op">]</span>,</span>
-<span>       pch <span class="op">=</span> <span class="fl">21</span>, cex <span class="op">=</span> <span class="fl">1.8</span>, lwd <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="st">"#B2182B"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topright"</span>, legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Selected L ="</span>, <span class="va">aiw</span><span class="op">$</span><span class="va">selected_L</span><span class="op">)</span>,</span>
-<span>       pch <span class="op">=</span> <span class="fl">21</span>, col <span class="op">=</span> <span class="st">"#B2182B"</span>, pt.cex <span class="op">=</span> <span class="fl">1.4</span>, bty <span class="op">=</span> <span class="st">"n"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="getting-started_files/figure-html/aiw-evidence-1.png" class="r-plt" alt="" width="100%"></p>
-<p>It is imporant to note that:</p>
-<ul>
-<li><p><strong><code>selected_L</code> is the candidate component count
-used for selection;</strong></p></li>
-<li><p><strong><code>reported_L</code> is the final number of credible
-sets after purity filtering</strong>, and can be smaller.</p></li>
-</ul>
-<p>The next plot shows the selected posterior and final sets.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_pip.html">plot_pip</a></span><span class="op">(</span><span class="va">aiw</span>, causal <span class="op">=</span> <span class="va">causal</span>, main <span class="op">=</span> <span class="st">"SuSiE-AIW: reference LD"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="getting-started_files/figure-html/aiw-pips-1.png" class="r-plt" alt="" width="100%"></p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/credible_sets.html">credible_sets</a></span><span class="op">(</span><span class="va">aiw</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; [1] 667</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; [[2]]</span></span>
-<span><span class="co">#&gt; [1] 350 351</span></span></code></pre></div>
-<p>If an RSS candidate fails to converge, AIW warns, scores its final
-iterate, and continues selection. <code>aiw$converged</code> describes
-the selected candidate’s RSS and parameter convergence. Inspect
-<code>aiw$diagnostics$all_candidates_converged</code> and
-<code>aiw$scores</code> for incomplete competitors. An unconverged
-winner is returned with <code>converged = FALSE</code>; scores can
-change with a larger iteration budget.</p>
-</div>
-<div class="section level2">
-<h2 id="compare-the-four-fits">Compare the four fits<a class="anchor" aria-label="anchor" href="#compare-the-four-fits"></a>
-</h2>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<p>Red points mark the true causal variants; colored circles show
+credible sets.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_comparison.html">plot_comparison</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"SuSiE-RSS: in-sample LD"</span> <span class="op">=</span> <span class="va">rss_study</span>,</span>
-<span>       <span class="st">"SuSiE-RSS: reference LD"</span> <span class="op">=</span> <span class="va">rss_reference</span>,</span>
-<span>       <span class="st">"SuSiE-IW"</span> <span class="op">=</span> <span class="va">iw</span>, <span class="st">"SuSiE-AIW"</span> <span class="op">=</span> <span class="va">aiw</span><span class="op">)</span>,</span>
-<span>  causal <span class="op">=</span> <span class="va">causal</span>, ncol <span class="op">=</span> <span class="fl">2</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"AIW: reference LD"</span> <span class="op">=</span> <span class="va">aiw</span>, <span class="st">"RSS: reference LD"</span> <span class="op">=</span> <span class="va">rss</span>,</span>
+<span>       <span class="st">"IW: reference LD"</span> <span class="op">=</span> <span class="va">iw</span>, <span class="st">"RSS: study LD (benchmark)"</span> <span class="op">=</span> <span class="va">rss_study</span><span class="op">)</span>,</span>
+<span>  causal <span class="op">=</span> <span class="va">coalescent_example</span><span class="op">$</span><span class="va">causal</span>, ncol <span class="op">=</span> <span class="fl">2</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="getting-started_files/figure-html/compare-pips-1.png" class="r-plt" alt="" width="100%"></p>
-<p>The study-LD RSS fit is a benchmark with access to the true study
-matrix; the other three fits use only <code>R0</code>. Their
-credible-set purity is evaluated using <code>R0</code>; the study-LD
-benchmark uses <code>R</code>.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fits</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"RSS: study LD"</span> <span class="op">=</span> <span class="va">rss_study</span>, <span class="st">"RSS: reference LD"</span> <span class="op">=</span> <span class="va">rss_reference</span>,</span>
-<span>             <span class="st">"SuSiE-IW"</span> <span class="op">=</span> <span class="va">iw</span>, <span class="st">"SuSiE-AIW"</span> <span class="op">=</span> <span class="va">aiw</span><span class="op">)</span></span>
-<span><span class="va">comparison</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">fits</span>, <span class="va">summarize_fit</span>, causal <span class="op">=</span> <span class="va">causal</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">comparison</span><span class="op">$</span><span class="va">method</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">fits</span><span class="op">)</span></span>
-<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"method"</span>, <span class="st">"reported_L"</span>, <span class="st">"converged"</span>,</span>
-<span>                            <span class="st">"causal_coverage"</span>, <span class="st">"false_sets"</span>, <span class="st">"fallback"</span><span class="op">)</span><span class="op">]</span>,</span>
-<span>             row.names <span class="op">=</span> <span class="cn">FALSE</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<colgroup>
-<col width="24%">
-<col width="14%">
-<col width="13%">
-<col width="21%">
-<col width="14%">
-<col width="12%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">method</th>
-<th align="right">reported_L</th>
-<th align="left">converged</th>
-<th align="right">causal_coverage</th>
-<th align="right">false_sets</th>
-<th align="left">fallback</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">RSS: study LD</td>
-<td align="right">2</td>
-<td align="left">TRUE</td>
-<td align="right">1.0</td>
-<td align="right">0</td>
-<td align="left">FALSE</td>
-</tr>
-<tr class="even">
-<td align="left">RSS: reference LD</td>
-<td align="right">3</td>
-<td align="left">TRUE</td>
-<td align="right">1.0</td>
-<td align="right">1</td>
-<td align="left">FALSE</td>
-</tr>
-<tr class="odd">
-<td align="left">SuSiE-IW</td>
-<td align="right">1</td>
-<td align="left">TRUE</td>
-<td align="right">0.5</td>
-<td align="right">0</td>
-<td align="left">TRUE</td>
-</tr>
-<tr class="even">
-<td align="left">SuSiE-AIW</td>
-<td align="right">2</td>
-<td align="left">TRUE</td>
-<td align="right">1.0</td>
-<td align="right">0</td>
-<td align="left">FALSE</td>
-</tr>
-</tbody>
-</table>
 </div>
 <div class="section level2">
-<h2 id="session-information">Session information<a class="anchor" aria-label="anchor" href="#session-information"></a>
+<h2 id="inspect-scores-and-convergence">Inspect scores and convergence<a class="anchor" aria-label="anchor" href="#inspect-scores-and-convergence"></a>
 </h2>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; R version 4.6.1 (2026-06-24)</span></span>
-<span><span class="co">#&gt; Platform: x86_64-pc-linux-gnu</span></span>
-<span><span class="co">#&gt; Running under: Ubuntu 24.04.5 LTS</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Matrix products: default</span></span>
-<span><span class="co">#&gt; BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 </span></span>
-<span><span class="co">#&gt; LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; locale:</span></span>
-<span><span class="co">#&gt;  [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       </span></span>
-<span><span class="co">#&gt;  [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8   </span></span>
-<span><span class="co">#&gt;  [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C          </span></span>
-<span><span class="co">#&gt; [10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; time zone: UTC</span></span>
-<span><span class="co">#&gt; tzcode source: system (glibc)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; attached base packages:</span></span>
-<span><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; other attached packages:</span></span>
-<span><span class="co">#&gt; [1] susieRobust_0.0.0.9000</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
-<span><span class="co">#&gt;  [1] Matrix_1.7-5       gtable_0.3.6       jsonlite_2.0.0     compiler_4.6.1    </span></span>
-<span><span class="co">#&gt;  [5] crayon_1.5.3       Rcpp_1.1.2         jquerylib_0.1.4    susieR_0.14.2     </span></span>
-<span><span class="co">#&gt;  [9] systemfonts_1.3.2  scales_1.4.0       textshaping_1.0.5  yaml_2.3.12       </span></span>
-<span><span class="co">#&gt; [13] fastmap_1.2.0      lattice_0.22-9     plyr_1.8.9         ggplot2_4.0.3     </span></span>
-<span><span class="co">#&gt; [17] R6_2.6.1           mixsqp_0.3-54      knitr_1.52         desc_1.4.3        </span></span>
-<span><span class="co">#&gt; [21] bslib_0.12.0       RColorBrewer_1.1-3 rlang_1.3.0        reshape_0.8.10    </span></span>
-<span><span class="co">#&gt; [25] cachem_1.1.0       xfun_0.61          fs_2.1.0           sass_0.4.10       </span></span>
-<span><span class="co">#&gt; [29] S7_0.2.2           otel_0.2.0         cli_3.6.6          pkgdown_2.2.1     </span></span>
-<span><span class="co">#&gt; [33] digest_0.6.39      grid_4.6.1         irlba_2.4.1        lifecycle_1.0.5   </span></span>
-<span><span class="co">#&gt; [37] vctrs_0.7.3        evaluate_1.0.5     glue_1.8.1         farver_2.1.2      </span></span>
-<span><span class="co">#&gt; [41] ragg_1.5.2         rmarkdown_2.32     matrixStats_1.5.0  tools_4.6.1       </span></span>
-<span><span class="co">#&gt; [45] htmltools_0.5.9</span></span></code></pre></div>
+<p>AIW selects the component count with the highest score (within its
+numerical tolerance). The RSS and IW traces show their optimization
+progress; their ELBO values are on different scales and should be read
+separately.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span>, mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">aiw</span><span class="op">$</span><span class="va">scores</span><span class="op">$</span><span class="va">L</span>, <span class="va">aiw</span><span class="op">$</span><span class="va">scores</span><span class="op">$</span><span class="va">objective</span>, type <span class="op">=</span> <span class="st">"b"</span>, pch <span class="op">=</span> <span class="fl">16</span>,</span>
+<span>     xlab <span class="op">=</span> <span class="st">"Component count L"</span>, ylab <span class="op">=</span> <span class="st">"AIW score"</span>, main <span class="op">=</span> <span class="st">"AIW model selection"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">aiw</span><span class="op">$</span><span class="va">selected_L</span>, col <span class="op">=</span> <span class="st">"firebrick"</span>, lty <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">rss</span><span class="op">$</span><span class="va">elbo</span>, type <span class="op">=</span> <span class="st">"l"</span>, xlab <span class="op">=</span> <span class="st">"Iteration"</span>, ylab <span class="op">=</span> <span class="st">"ELBO"</span>,</span>
+<span>     main <span class="op">=</span> <span class="st">"RSS: reference LD"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">iw</span><span class="op">$</span><span class="va">raw_fit</span><span class="op">$</span><span class="va">elbo</span>, type <span class="op">=</span> <span class="st">"l"</span>, xlab <span class="op">=</span> <span class="st">"Iteration"</span>, ylab <span class="op">=</span> <span class="st">"ELBO"</span>,</span>
+<span>     main <span class="op">=</span> <span class="st">"IW"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="getting-started_files/figure-html/scores-and-traces-1.png" class="r-plt" alt="" width="100%"></p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>The IW trace is from the core IW fit, before any single-effect
+fallback. See <code><a href="../reference/coalescent_example.html">?coalescent_example</a></code> for the data description
+and <a href="convergence-diagnostics.html">Convergence diagnostics</a>
+for checking fits.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

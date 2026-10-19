@@ -67,6 +67,8 @@ license](https://stephenslab.github.io/susieRobust/LICENSE.md).
 
 ## All functions
 
+- [`coalescent_example`](https://stephenslab.github.io/susieRobust/reference/coalescent_example.md)
+  : Simulated fine-mapping locus with reference LD mismatch
 - [`credible_sets()`](https://stephenslab.github.io/susieRobust/reference/credible_sets.md)
   : Extract the final reported credible sets
 - [`summary(`*`<susie_iw>`*`)`](https://stephenslab.github.io/susieRobust/reference/fit-methods.md)
