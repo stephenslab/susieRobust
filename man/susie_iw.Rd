@@ -13,7 +13,7 @@ susie_iw(
   lambda_min = 1e-05,
   lambda_max = 0.2,
   lambda_init = NULL,
-  eta0_init = 100,
+  eta0_init = 1000,
   eta0_bounds = c(1, 1e+08),
   scaled_prior_variance = 0.2,
   estimate_prior_variance = TRUE,

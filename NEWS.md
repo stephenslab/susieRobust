@@ -1,3 +1,8 @@
+# susieRobust 0.0.0.9001
+
+- Change the default `susie_iw()` initialization from `eta0_init = 100` to
+  `eta0_init = 1000`. Explicit starting values and fixed eta0 values are unchanged.
+
 # susieRobust 0.0.0.9000
 
 * Consolidate AIW into four modules and use one shared RSS adapter for AIW
