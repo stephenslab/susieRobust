@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">susieRobust</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,6 +45,10 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9001" id="susierobust-0009001">susieRobust 0.0.0.9001<a class="anchor" aria-label="anchor" href="#susierobust-0009001"></a></h2>
+<ul><li>Change the default <code><a href="../reference/susie_iw.html">susie_iw()</a></code> initialization from <code>eta0_init = 100</code> to <code>eta0_init = 1000</code>. Explicit starting values and fixed eta0 values are unchanged.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9000" id="susierobust-0009000">susieRobust 0.0.0.9000<a class="anchor" aria-label="anchor" href="#susierobust-0009000"></a></h2>
 <ul><li><p>Consolidate AIW into four modules and use one shared RSS adapter for AIW candidates and IW single-effect fallback. Validate summary data once and pass normalized settings to the internal AIW loop. Preserve fitting, scoring, purity, and diagnostic behavior; internal AIW call metadata now records the original public invocation.</p></li>
 <li><p>Continue AIW scoring and selection when an RSS candidate fails to converge, retaining its final iterate and warning instead of aborting. Invalid fits and non-finite scores remain errors. AIW <code>converged</code> now describes the selected candidate; <code>diagnostics$all_candidates_converged</code> preserves the all-candidate check. Record failed candidate indices and final RSS ELBO changes. Unconverged winners are returned with <code>converged = FALSE</code>.</p></li>
@@ -64,7 +68,8 @@
 <li><p>Validate reference symmetry and unit diagonal consistently, reject invalid summary-vector types and iteration controls, and protect IW’s z conversion against overflow for extreme finite inputs.</p></li>
 <li><p>Move tests into <code>testthat</code>, replace external source dependencies with reference fixtures, and add independent GIG quadrature checks and package interface tests.</p></li>
 </ul></div>
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">

@@ -176,7 +176,7 @@ iw$diagnostics$posterior
 #> [1] "relative_elbo"
 #> 
 #> $iterations
-#> [1] 10
+#> [1] 4
 #> 
 #> $max_iter
 #> [1] 500
@@ -185,7 +185,7 @@ iw$diagnostics$posterior
 #> [1] 1e-04
 #> 
 #> $relative_change
-#> [1] 9.923645e-05
+#> [1] 1.940875e-05
 #> 
 #> $elbo_decreases
 #> [1] 0
@@ -204,13 +204,11 @@ status alongside the ELBO:
 head(iw$iw$optimization_trace[, c(
   "iteration", "elbo", "eta0", "lambda", "optimizer_converged"
 )])
-#>   iteration     elbo         eta0 lambda optimizer_converged
-#> 1         1 112.7443 6.446223e+01  1e-05                TRUE
-#> 2         2 115.4141 8.672711e+01  1e-05                TRUE
-#> 3         3 117.8549 1.285038e+02  1e-05                TRUE
-#> 4         4 121.4405 2.631353e+02  1e-05                TRUE
-#> 5         5 126.6058 1.513603e+03  1e-05                TRUE
-#> 6         6 129.1140 9.730940e+07  1e-05                TRUE
+#>   iteration     elbo     eta0 lambda optimizer_converged
+#> 1         1 129.4342 99644785  1e-05                TRUE
+#> 2         2 130.4058 99644785  1e-05                TRUE
+#> 3         3 130.4348 99644785  1e-05                TRUE
+#> 4         4 130.4373 99644785  1e-05                TRUE
 iw$diagnostics$optimizer[c("converged", "status", "stationarity_error",
                            "stationarity_tolerance")]
 #> $converged
@@ -220,10 +218,10 @@ iw$diagnostics$optimizer[c("converged", "status", "stationarity_error",
 #> [1] "converged"
 #> 
 #> $stationarity_error
-#> [1] 0.0003542851
+#> [1] 0.0002419679
 #> 
 #> $stationarity_tolerance
-#> [1] 0.003649268
+#> [1] 0.003643175
 ```
 
 ## Inspect every AIW candidate
@@ -347,7 +345,7 @@ estimating lambda does not refit the RSS candidates.
 iw$diagnostics$parameters
 #>   parameter        value estimated   status
 #> 1    lambda 1.000000e-05      TRUE    lower
-#> 2      eta0 9.813486e+07      TRUE interior
+#> 2      eta0 9.964479e+07      TRUE interior
 knitr::kable(aiw$scores[, c(
   "L", "lambda", "lambda_boundary", "eta0", "eta0_status", "eta0_identifiable"
 )], digits = 6)

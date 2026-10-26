@@ -26,7 +26,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">susieRobust</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -338,7 +338,7 @@ the IW ELBO even when a fallback supplies the reported posterior.</p>
 <span><span class="co">#&gt; [1] "relative_elbo"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $iterations</span></span>
-<span><span class="co">#&gt; [1] 10</span></span>
+<span><span class="co">#&gt; [1] 4</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $max_iter</span></span>
 <span><span class="co">#&gt; [1] 500</span></span>
@@ -347,7 +347,7 @@ the IW ELBO even when a fallback supplies the reported posterior.</p>
 <span><span class="co">#&gt; [1] 1e-04</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $relative_change</span></span>
-<span><span class="co">#&gt; [1] 9.923645e-05</span></span>
+<span><span class="co">#&gt; [1] 1.940875e-05</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $elbo_decreases</span></span>
 <span><span class="co">#&gt; [1] 0</span></span></code></pre></div>
@@ -362,13 +362,11 @@ optimizer status alongside the ELBO:</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">iw</span><span class="op">$</span><span class="va">iw</span><span class="op">$</span><span class="va">optimization_trace</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"iteration"</span>, <span class="st">"elbo"</span>, <span class="st">"eta0"</span>, <span class="st">"lambda"</span>, <span class="st">"optimizer_converged"</span></span>
 <span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   iteration     elbo         eta0 lambda optimizer_converged</span></span>
-<span><span class="co">#&gt; 1         1 112.7443 6.446223e+01  1e-05                TRUE</span></span>
-<span><span class="co">#&gt; 2         2 115.4141 8.672711e+01  1e-05                TRUE</span></span>
-<span><span class="co">#&gt; 3         3 117.8549 1.285038e+02  1e-05                TRUE</span></span>
-<span><span class="co">#&gt; 4         4 121.4405 2.631353e+02  1e-05                TRUE</span></span>
-<span><span class="co">#&gt; 5         5 126.6058 1.513603e+03  1e-05                TRUE</span></span>
-<span><span class="co">#&gt; 6         6 129.1140 9.730940e+07  1e-05                TRUE</span></span>
+<span><span class="co">#&gt;   iteration     elbo     eta0 lambda optimizer_converged</span></span>
+<span><span class="co">#&gt; 1         1 129.4342 99644785  1e-05                TRUE</span></span>
+<span><span class="co">#&gt; 2         2 130.4058 99644785  1e-05                TRUE</span></span>
+<span><span class="co">#&gt; 3         3 130.4348 99644785  1e-05                TRUE</span></span>
+<span><span class="co">#&gt; 4         4 130.4373 99644785  1e-05                TRUE</span></span>
 <span><span class="va">iw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">optimizer</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"converged"</span>, <span class="st">"status"</span>, <span class="st">"stationarity_error"</span>,</span>
 <span>                           <span class="st">"stationarity_tolerance"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; $converged</span></span>
@@ -378,10 +376,10 @@ optimizer status alongside the ELBO:</p>
 <span><span class="co">#&gt; [1] "converged"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $stationarity_error</span></span>
-<span><span class="co">#&gt; [1] 0.0003542851</span></span>
+<span><span class="co">#&gt; [1] 0.0002419679</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $stationarity_tolerance</span></span>
-<span><span class="co">#&gt; [1] 0.003649268</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.003643175</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="inspect-every-aiw-candidate">Inspect every AIW candidate<a class="anchor" aria-label="anchor" href="#inspect-every-aiw-candidate"></a>
@@ -519,7 +517,7 @@ roles; estimating lambda does not refit the RSS candidates.</p>
 <code class="sourceCode R"><span><span class="va">iw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">parameters</span></span>
 <span><span class="co">#&gt;   parameter        value estimated   status</span></span>
 <span><span class="co">#&gt; 1    lambda 1.000000e-05      TRUE    lower</span></span>
-<span><span class="co">#&gt; 2      eta0 9.813486e+07      TRUE interior</span></span>
+<span><span class="co">#&gt; 2      eta0 9.964479e+07      TRUE interior</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">aiw</span><span class="op">$</span><span class="va">scores</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"L"</span>, <span class="st">"lambda"</span>, <span class="st">"lambda_boundary"</span>, <span class="st">"eta0"</span>, <span class="st">"eta0_status"</span>, <span class="st">"eta0_identifiable"</span></span>
 <span><span class="op">)</span><span class="op">]</span>, digits <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span></code></pre></div>
