@@ -7,7 +7,7 @@
 credible_sets(fit)
 }
 \arguments{
-\item{fit}{A fitted \code{susie_iw}, \code{susie_aiw}, or compatible \code{susie} object.}
+\item{fit}{A fitted \code{susie_iw}, \code{susie_piw}, or compatible \code{susie} object.}
 }
 \value{
 An unnamed list of integer variant-index vectors; an empty list when
@@ -18,5 +18,5 @@ Return sets already stored in the fit, using its chosen purity rule. This
 accessor does not recompute sets or change the reporting threshold.
 }
 \seealso{
-\code{\link[=susie_iw]{susie_iw()}}, \code{\link[=susie_aiw]{susie_aiw()}}
+\code{\link[=susie_iw]{susie_iw()}}, \code{\link[=susie_piw]{susie_piw()}}
 }

@@ -10,12 +10,12 @@ test_that("Public reporting preserves posteriors, filters sets, and supports plo
   # Both public methods run through the package namespace.
   iw <- susie_iw(v = v, R0 = R0, N = N, L = 3,
                     ser_fallback = FALSE, max_iter = 500)
-  aiw <- susie_aiw(v = v, R0 = R0, N = N, L = 1:3, max_iter = 500)
+  aiw <- susie_piw(v = v, R0 = R0, N = N, L = 1:3, max_iter = 500)
   check(inherits(iw, "susie") && iw$converged, "Standalone Collapsed-R wrapper")
   check(inherits(aiw, "susie") && aiw$converged, "Standalone AIW wrapper")
   check(any(grepl("reported CS:", capture.output(print.susie_iw(iw)), fixed = TRUE)),
         "Collapsed-R printing uses only reporting")
-  check(length(capture.output(print.susie_aiw(aiw))) > 0L,
+  check(length(capture.output(print.susie_piw(aiw))) > 0L,
         "AIW printing works standalone")
   check(identical(iw$alpha, iw$raw_alpha), "No-fallback posterior is preserved")
   check(identical(aiw$alpha, aiw$aiw$selected_fit$alpha), "AIW keeps its RSS posterior")

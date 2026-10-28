@@ -158,5 +158,5 @@ credible_sets(fit)
 fit$diagnostics$parameters
 }
 \seealso{
-\code{\link[=susie_aiw]{susie_aiw()}}, \code{\link[=credible_sets]{credible_sets()}}, \code{\link[=summarize_fit]{summarize_fit()}}, \code{\link[=plot_pip]{plot_pip()}}
+\code{\link[=susie_piw]{susie_piw()}}, \code{\link[=credible_sets]{credible_sets()}}, \code{\link[=summarize_fit]{summarize_fit()}}, \code{\link[=plot_pip]{plot_pip()}}
 }

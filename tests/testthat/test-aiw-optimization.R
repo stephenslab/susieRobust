@@ -109,13 +109,13 @@ test_that("joint optimization agrees with independent dense-matrix benchmarks", 
     expect_true(result$eta0>=1e-6)
   }
   # A null data vector favors the lower eta bound; no arbitrary gamma is used.
-  fit <- susie_aiw(v=rep(0,J),R0=R0,N=N,L=1:3,eta0_min=.002,parameter_method="joint_t")
+  fit <- susie_piw(v=rep(0,J),R0=R0,N=N,L=1:3,eta0_min=.002,parameter_method="joint_t")
   expect_equal(fit$scores$active_L,rep(0L,3))
   expect_equal(fit$eta0,.002)
   expect_equal(fit$selected_L,1L)
   expect_equal(fit$reported_L,0L)
   expect_true(all(fit$scores$eta0_status=="lower"))
-  expect_error(susie_aiw(v=rep(0,J),R0=R0,N=N,eta0_min=0,parameter_method="joint_t"),"eta0_min")
+  expect_error(susie_piw(v=rep(0,J),R0=R0,N=N,eta0_min=0,parameter_method="joint_t"),"eta0_min")
   # The supported extreme floor must not turn the transformed gradient into
   # 0/0 when eta_scale / (eta_scale + eta0_min) rounds to exactly one.
   cache <- aiw_prepare_configuration(rep(.1,J),R0,N,2L,

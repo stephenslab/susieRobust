@@ -86,7 +86,7 @@
 #' stationarity, and convergence of any SER fallback. A successful fallback
 #' does not conceal a failed core fit. Convergence does not certify a global
 #' variational optimum. Inspect `diagnostics` before interpreting a fit.
-#' @seealso [susie_aiw()], [credible_sets()], [summarize_fit()], [plot_pip()]
+#' @seealso [susie_piw()], [credible_sets()], [summarize_fit()], [plot_pip()]
 #' @export
 #' @examples
 #' R0 <- toeplitz(0.7^(0:11))

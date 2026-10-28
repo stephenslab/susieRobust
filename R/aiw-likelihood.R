@@ -1,4 +1,4 @@
-# AIW Student-t and normal likelihoods, derivatives, and cached spectra.
+# PIW Student-t and normal likelihoods, derivatives, and cached spectra.
 # No numerical parameter search occurs here.
 
 # Exact finite-eta density and derivatives, with a fourth-order expansion in
@@ -50,7 +50,7 @@ aiw_t_value <- function(eta0, summary, cache) {
     inverse_eta_derivative = -eta0^2 * derivative_eta)
 }
 
-# The normalized AIW t density. lbeta avoids subtracting two nearly equal
+# The normalized PIW t density. lbeta avoids subtracting two nearly equal
 # large lgamma values; aiw_t_value adds stable derivatives and the expansion.
 aiw_inactive_loglik <- function(eta0, active_quadratic, residual,
                                    logdet_conditional, J, L, N) {

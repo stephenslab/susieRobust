@@ -4,10 +4,10 @@
 #'
 #' Return sets already stored in the fit, using its chosen purity rule. This
 #' accessor does not recompute sets or change the reporting threshold.
-#' @param fit A fitted `susie_iw`, `susie_aiw`, or compatible `susie` object.
+#' @param fit A fitted `susie_iw`, `susie_piw`, or compatible `susie` object.
 #' @return An unnamed list of integer variant-index vectors; an empty list when
 #'   no sets were retained. Full purity and coverage metadata are in `fit$sets`.
-#' @seealso [susie_iw()], [susie_aiw()]
+#' @seealso [susie_iw()], [susie_piw()]
 #' @export
 credible_sets <- function(fit) {
   if (is.null(fit$sets) || is.null(fit$sets$cs)) return(list())

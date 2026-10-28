@@ -26,7 +26,7 @@
 #' Effects are scaled so that \eqn{\beta^T R\beta = h^2/(1-h^2)}.
 #' \code{sqrt(N) * v} gives Gaussian working z-scores, rather than separately
 #' simulated marginal Wald statistics. Use the \code{v} interface in
-#' \code{susie_aiw()} and \code{susie_iw()}, or omit \code{n} when passing these
+#' \code{susie_piw()} and \code{susie_iw()}, or omit \code{n} when passing these
 #' working z-scores to \code{susieR::susie_rss()}.
 #'
 #' The reference LD \code{R0} is the input for practical comparisons;

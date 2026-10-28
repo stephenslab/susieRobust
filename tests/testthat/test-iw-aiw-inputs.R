@@ -18,7 +18,7 @@ test_that("Wald conversion recovers correlations and upstream cross-products", {
   expect_equal(converted$effective_N, sufficient$yty, tolerance = 1e-14)
   expect_equal(converted$supplied_N, N)
 
-  for (fitter in list(susie_iw, susie_aiw)) {
+  for (fitter in list(susie_iw, susie_piw)) {
     common <- list(R0 = cor(X), L = 2, lambda_fixed = .001, eta0_fixed = 200)
     from_z <- do.call(fitter, c(list(z = z, N = N), common))
     from_v <- do.call(fitter, c(list(v = converted$v, N = N - 1), common))
@@ -31,7 +31,7 @@ test_that("Wald conversion recovers correlations and upstream cross-products", {
 })
 
 test_that("real RSS zero prior variances are excluded from AIW active support", {
-  fit <- susie_aiw(z = rep(0, 10), R0 = diag(10), N = 2000, L = 1:3,
+  fit <- susie_piw(z = rep(0, 10), R0 = diag(10), N = 2000, L = 1:3,
                    lambda_fixed = .001, eta0_fixed = 200)
   for (i in seq_along(fit$aiw$fits)) {
     rss <- fit$aiw$fits[[i]]
@@ -53,7 +53,7 @@ test_that("AIW validates shared summary data once before its candidate loop", {
     calls <<- calls + 1L
     original(...)
   }, .package = "susieRobust")
-  fit <- susie_aiw(v = c(.15, -.1, .01, 0, .02), R0 = diag(5), N = 2000, L = 1:3)
+  fit <- susie_piw(v = c(.15, -.1, .01, 0, .02), R0 = diag(5), N = 2000, L = 1:3)
   expect_identical(calls, 1L)
   expect_equal(nrow(fit$scores), 3L)
   expect_identical(fit$aiw$call, fit$call)

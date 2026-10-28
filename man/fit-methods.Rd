@@ -3,18 +3,18 @@
 \name{fit-methods}
 \alias{fit-methods}
 \alias{summary.susie_iw}
-\alias{summary.susie_aiw}
+\alias{summary.susie_piw}
 \alias{plot.susie_iw}
-\alias{plot.susie_aiw}
+\alias{plot.susie_piw}
 \title{Summary and plot methods for robust SuSiE fits}
 \usage{
 \method{summary}{susie_iw}(object, ...)
 
-\method{summary}{susie_aiw}(object, ...)
+\method{summary}{susie_piw}(object, ...)
 
 \method{plot}{susie_iw}(x, y = NULL, ...)
 
-\method{plot}{susie_aiw}(x, y = NULL, ...)
+\method{plot}{susie_piw}(x, y = NULL, ...)
 }
 \arguments{
 \item{object}{A fitted model to summarize.}

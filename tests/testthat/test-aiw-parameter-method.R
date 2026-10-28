@@ -6,8 +6,8 @@ test_that("the default uses the normal profile without running a joint search", 
   R0 <- toeplitz(.7^(0:29))
   v <- .18 * R0[, 7] - .15 * R0[, 22] + rnorm(30, sd = .055)
   inputs <- list(v = v, R0 = R0, N = 2000, L = 1:3, max_iter = 1000)
-  fit <- do.call(susie_aiw, inputs)
-  explicit <- do.call(susie_aiw, c(inputs, list(parameter_method = "normal")))
+  fit <- do.call(susie_piw, inputs)
+  explicit <- do.call(susie_piw, c(inputs, list(parameter_method = "normal")))
   expect_identical(fit$scores, explicit$scores)
   expect_identical(fit$parameter_method, "normal")
   expect_identical(fit$diagnostics$optimizer$criterion, "normal_profile")
@@ -39,7 +39,7 @@ test_that("both parameter methods preserve fixed choices and record their criter
     for (fixed in list(list(), list(lambda_fixed = .02), list(eta0_fixed = 200),
                       list(lambda_fixed = .02, eta0_fixed = 200),
                       list(eta0_fixed = Inf))) {
-      fit <- do.call(susie_aiw, c(list(v = v, R0 = R0, N = 2000, L = 1:2,
+      fit <- do.call(susie_piw, c(list(v = v, R0 = R0, N = 2000, L = 1:2,
         parameter_method = method, max_iter = 500), fixed))
       expect_identical(fit$parameter_method, method)
       expect_identical(fit$diagnostics$optimizer$criterion,
@@ -56,12 +56,12 @@ test_that("both parameter methods preserve fixed choices and record their criter
       expect_true(all(is.finite(fit$scores$inactive_loglik)))
     }
   }
-  expect_error(susie_aiw(v = v, R0 = R0, N = 2000,
+  expect_error(susie_piw(v = v, R0 = R0, N = 2000,
     parameter_method = "invalid"), "arg.*should be")
 })
 
 test_that("normal profiling records unidentified concentration for empty active support", {
-  fit <- susie_aiw(v = rep(0, 10), R0 = diag(10), N = 2000, L = 1:3)
+  fit <- susie_piw(v = rep(0, 10), R0 = diag(10), N = 2000, L = 1:3)
   expect_true(all(fit$scores$active_L == 0))
   expect_true(all(fit$scores$eta0 == Inf))
   expect_true(all(!fit$scores$eta0_identifiable))
@@ -69,7 +69,7 @@ test_that("normal profiling records unidentified concentration for empty active 
   expect_true(fit$converged)
   expect_equal(fit$reported_L, 0)
   # eta0_min constrains only joint estimation; it cannot change a normal fit.
-  other <- susie_aiw(v = rep(0, 10), R0 = diag(10), N = 2000, L = 1:3,
+  other <- susie_piw(v = rep(0, 10), R0 = diag(10), N = 2000, L = 1:3,
                      eta0_min = 1e6)
   expect_identical(other$scores, fit$scores)
 })
@@ -84,8 +84,8 @@ test_that("normal-profile stationarity failure remains visible in the public fit
   }, .package = "susieRobust")
   R0 <- toeplitz(.7^(0:11))
   expect_warning(expect_warning(
-    fit <- susie_aiw(v = .15 * R0[, 3], R0 = R0, N = 2000, L = 1),
-    "normal parameter search"), "Selected AIW candidate")
+    fit <- susie_piw(v = .15 * R0[, 3], R0 = R0, N = 2000, L = 1),
+    "normal parameter search"), "Selected PIW candidate")
   expect_true(fit$diagnostics$posterior$converged)
   expect_false(fit$diagnostics$optimizer$converged)
   expect_false(fit$converged)

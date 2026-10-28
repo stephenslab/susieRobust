@@ -3,7 +3,7 @@
 Genetic fine-mapping with uncertainty in reference linkage disequilibrium (LD).
 
 - **SuSiE-IW** fits a SuSiE model with an inverse-Wishart model for study LD.
-- **SuSiE-AIW** compares candidate SuSiE-RSS fits using an approximate
+- **SuSiE-PIW** compares candidate SuSiE-RSS fits using an approximate
   inverse-Wishart likelihood.
 
 ## Installation
@@ -29,16 +29,36 @@ v <- 0.15 * R0[, 4] - 0.10 * R0[, 16] +
   drop(t(chol(R0)) %*% rnorm(20)) / sqrt(N)
 
 iw <- susie_iw(v = v, R0 = R0, N = N, L = 3, max_iter = 500)
-aiw <- susie_aiw(v = v, R0 = R0, N = N, L = 1:3, max_iter = 500)
+piw <- susie_piw(v = v, R0 = R0, N = N, L = 1:3, max_iter = 500)
 
 summary(iw)
-summary(aiw)
-plot_comparison(list("SuSiE-IW" = iw, "SuSiE-AIW" = aiw), ncol = 2)
+summary(piw)
+plot_comparison(list("SuSiE-IW" = iw, "SuSiE-PIW" = piw), ncol = 2)
 ```
 
 Supply reference LD `R0`, GWAS sample size `N`, and marginal associations
 `v = X'y/N` for standardized genotypes and phenotype variance one.
 Wald z-scores can alternatively be supplied through `z`.
+
+## Candidate selection
+
+`susie_piw()` defaults to `selection = "converged"`, choosing among
+RSS-converged candidates. Use `selection = "all"` to include nonconverged
+final iterates, as in the previous `susie_aiw()` implementation:
+
+```r
+piw <- susie_piw(v = v, R0 = R0, N = N, L = 1:5,
+                 max_iter = 100, selection = "converged")
+piw_all <- susie_piw(v = v, R0 = R0, N = N, L = 1:5,
+                     max_iter = 100, selection = "all")
+piw$scores[, c("L", "objective", "rss_converged", "eligible", "selected")]
+```
+
+Both rules retain all candidate scores. Parameter convergence is reported
+separately and does not determine eligibility. If no RSS candidate converges,
+the default rule errors; increase the iteration budget or explicitly use
+`"all"`. The former `susie_aiw()` name and `$aiw` result field remain
+compatibility aliases, with the same new default as `susie_piw()`.
 
 ## Documentation
 

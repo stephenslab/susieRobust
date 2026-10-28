@@ -3,7 +3,7 @@ test_that("Both public methods reject invalid data and preserve fixed endpoints"
   v <- .15 * R0[, 2] - .1 * R0[, 7]
   common <- list(v = v, R0 = R0, N = 2000, L = 1,
                  lambda_fixed = .001, eta0_fixed = 200)
-  for (fitter in list(susie_iw, susie_aiw)) {
+  for (fitter in list(susie_iw, susie_piw)) {
     call <- function(...) do.call(fitter, utils::modifyList(common, list(...)))
     for (bad in list(as.character(v), as.list(v), as.complex(v), c(NA, v[-1]))) {
       expect_error(call(v = bad), "finite numeric vector")
@@ -63,7 +63,7 @@ test_that("IW requires finite concentrations at public and core fitting boundari
 test_that("Registered S3 methods use the stored posterior and reported sets", {
   R0 <- toeplitz(.7^(0:11))
   v <- .15 * R0[, 3] - .1 * R0[, 10]
-  for (fitter in list(susie_iw, susie_aiw)) {
+  for (fitter in list(susie_iw, susie_piw)) {
     fit <- fitter(v, R0, 2000, L = 2, lambda_fixed = .001, eta0_fixed = 200)
     expect_equal(summary(fit), summarize_fit(fit))
     expect_equal(summary(fit)$eta0, 200)

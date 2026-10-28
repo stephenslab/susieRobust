@@ -1,6 +1,6 @@
 # Independent calculations and regression assertions; no external source files.
 test_that("AIW assignment, spectral likelihoods, derivatives, and candidate selection", {
-  fit_aiw_details <- function(v, R0, N, ...) susie_aiw(v = v, R0 = R0, N = N, ...)$aiw
+  fit_aiw_details <- function(v, R0, N, ...) susie_piw(v = v, R0 = R0, N = N, ...)$aiw
   set.seed(912)
   check <- function(ok, message) testthat::expect_true(ok, info = message)
   close <- function(actual, expected, tolerance = 1e-8) {
@@ -192,22 +192,22 @@ test_that("AIW assignment, spectral likelihoods, derivatives, and candidate sele
   alternative <- fit_aiw_details(v, R0, N, L = 1:3, lambda_min = .4, lambda_max = .6, max_iter = 1000)
   check(all(vapply(seq_len(3), function(i) identical(fit$fits[[i]]$alpha, alternative$fits[[i]]$alpha),
                    logical(1))), "Changing lambda bounds must not change the RSS candidate fits")
-  public <- susie_aiw(v = v, R0 = R0, N = N, L = 1:3, max_iter = 1000, keep_fits = FALSE)
+  public <- susie_piw(v = v, R0 = R0, N = N, L = 1:3, max_iter = 1000, keep_fits = FALSE)
   check(inherits(public, "susie") && identical(public$alpha, fit$selected_fit$alpha), "Public API")
   check(is.null(public$aiw$fits), "Optional candidate-fit storage")
   check(identical(public$reported_L, length(public$sets$cs)) &&
         identical(fit$reported_L, length(fit$selected_fit$sets$cs)),
         "Reported L counts retained credible sets")
   z <- v * sqrt((N - 2) / (1 - v^2))
-  from_z <- susie_aiw(z = z, R0 = R0, N = N, L = 1:2, max_iter = 1000)
-  from_v <- susie_aiw(v = v, R0 = R0, N = N - 1, L = 1:2, max_iter = 1000)
+  from_z <- susie_piw(z = z, R0 = R0, N = N, L = 1:2, max_iter = 1000)
+  from_v <- susie_piw(v = v, R0 = R0, N = N - 1, L = 1:2, max_iter = 1000)
   check(close(from_z$scores$objective, from_v$scores$objective), "z/v finite-sample equivalence")
 
   # An iteration-limited candidate is scored without retries or omissions.
   unridged <- fit_aiw_details(v, R0, N, L = 1, rss_ridge = 0, max_iter = 1000)
   check(identical(unridged$R_rss, R0), "Explicit zero ridge preserves R0")
   incomplete <- with_rss_counter(suppressWarnings(
-    fit_aiw_details(v, R0, N, L = 1:3, max_iter = 1)))
+    fit_aiw_details(v, R0, N, L = 1:3, max_iter = 1, selection = "all")))
   check(incomplete$calls == 3L && nrow(incomplete$result$scores) == 3L,
         "RSS nonconvergence does not skip, retry, or abort later candidates")
   check(all(is.finite(incomplete$result$scores$objective)) &&
@@ -222,7 +222,7 @@ test_that("AIW assignment, spectral likelihoods, derivatives, and candidate sele
   expect_error(fit_aiw_details(v, R0, N, L = 1.5), "distinct integer")
   expect_error(fit_aiw_details(v, R0, N, lambda_min = .4, lambda_max = .2), "lambda_max")
   expect_error(fit_aiw_details(v, R0, N, lambda_init = .5), "lambda_init")
-  expect_error(susie_aiw(v = v, z = z, R0 = R0, N = N), "exactly one")
+  expect_error(susie_piw(v = v, z = z, R0 = R0, N = N), "exactly one")
   shared <- fit_aiw_details(v, R0, N, L = 2, prior_weights = c(1, rep(0, 29)),
     max_iter = 1000)
   check(nrow(shared$selected_fit$alpha) == 2L,

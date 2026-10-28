@@ -93,7 +93,7 @@ test_that("Fixed parameters, purity references, normal limits, and diagnostics",
   for (settings in modes) {
     iw <- do.call(susie_iw, c(list(v = v, R0 = R0, N = N, L = 2,
                                     ser_fallback = FALSE, max_iter = 500, track_fit = TRUE), settings))
-    aiw <- do.call(susie_aiw, c(list(v = v, R0 = R0, N = N, L = 1:2,
+    aiw <- do.call(susie_piw, c(list(v = v, R0 = R0, N = N, L = 1:2,
                                       max_iter = 500), settings))
     for (fit in list(iw, aiw)) {
       check(all(is.finite(fit$alpha)) && all(is.finite(fit$pip)), "Finite posterior in each mode")
@@ -120,7 +120,7 @@ test_that("Fixed parameters, purity references, normal limits, and diagnostics",
   # AIW retains infinite concentration, with free or fixed lambda.
   for (settings in list(list(eta0_fixed = Inf),
                        list(lambda_fixed = .03, eta0_fixed = Inf))) {
-    fit <- do.call(susie_aiw, c(list(v = v, R0 = R0, N = N, L = 1:2,
+    fit <- do.call(susie_piw, c(list(v = v, R0 = R0, N = N, L = 1:2,
                                     max_iter = 500), settings))
     check(identical(fit$eta0, Inf) && !fit$eta0_estimated,
           "AIW retains fixed infinite eta0")
@@ -161,7 +161,7 @@ test_that("Fixed parameters, purity references, normal limits, and diagnostics",
   check(close(fits[[3L]]$purity_R, cov2cor(100 * (.8 * R0 + .2 * diag(J)) + N * tcrossprod(v))),
         "Rhat purity uses the fitted surrogate")
   for (choice in c("R0", "Rbar", "Rrss")) {
-    aiw <- susie_aiw(v = v, R0 = R0, N = N, L = 1:2,
+    aiw <- susie_piw(v = v, R0 = R0, N = N, L = 1:2,
       lambda_fixed = .2, eta0_fixed = 100, purity_matrix = choice, max_iter = 500)
     expected <- switch(choice, R0 = R0, Rbar = .8 * R0 + .2 * diag(J),
                        Rrss = (1 - 1e-4) * R0 + 1e-4 * diag(J))
@@ -175,7 +175,7 @@ test_that("Fixed parameters, purity references, normal limits, and diagnostics",
   large_R[1, -1] <- large_R[-1, 1] <- 0
   set.seed(721)
   before <- .Random.seed
-  diffuse <- susie_aiw(v = rep(0, 200), R0 = large_R, N = N, L = 1,
+  diffuse <- susie_piw(v = rep(0, 200), R0 = large_R, N = N, L = 1,
     estimate_prior_variance = FALSE, lambda_fixed = .01, eta0_fixed = Inf)
   check(identical(before, .Random.seed), "Purity filtering is deterministic without sampling")
   check(diffuse$reported_L == 0L, "Exact purity removes a large set containing an isolated variant")
@@ -187,14 +187,14 @@ test_that("Fixed parameters, purity references, normal limits, and diagnostics",
     method = "test", subclass = "susie_iw", max_iter = 500)
   check(!fallback$converged && !fallback$diagnostics$posterior$converged &&
           fallback$diagnostics$fallback$converged, "Core failure survives successful SER fallback")
-  incomplete_aiw <- suppressWarnings(susie_aiw(v = v, R0 = R0, N = N,
-    L = 1:2, max_iter = 1))
-  check(inherits(incomplete_aiw, "susie_aiw") && !incomplete_aiw$converged &&
+  incomplete_aiw <- suppressWarnings(susie_piw(v = v, R0 = R0, N = N,
+    L = 1:2, max_iter = 1, selection = "all"))
+  check(inherits(incomplete_aiw, "susie_piw") && !incomplete_aiw$converged &&
           nrow(incomplete_aiw$scores) == 2L,
         "Unconverged candidates are scored and a flagged result is returned")
   check(identical(incomplete_aiw$diagnostics$selection$rss_nonconverged_L, 1:2),
         "Every unconverged RSS candidate is listed")
-  incomplete_aiw <- suppressWarnings(susie_aiw(v = v, R0 = R0, N = N,
+  incomplete_aiw <- suppressWarnings(susie_piw(v = v, R0 = R0, N = N,
     L = 1:2, max_iter = 2))
   check(nrow(incomplete_aiw$scores) == 2L &&
           identical(incomplete_aiw$scores$rss_converged, c(TRUE, FALSE)),
@@ -211,7 +211,7 @@ test_that("Fixed parameters, purity references, normal limits, and diagnostics",
 
   # Fixed values take precedence over starts and search bounds; invalid model
   # values and singular unregularized references are rejected before inference.
-  for (fitter in list(susie_iw, susie_aiw)) {
+  for (fitter in list(susie_iw, susie_piw)) {
     for (lambda in list(-.1, 1.1, Inf, NA_real_, "0.1")) {
       expect_error(fitter(v = v, R0 = R0, N = N, L = 1, lambda_fixed = lambda), "lambda_fixed")
     }

@@ -1,4 +1,4 @@
-# AIW parameter-method dispatch, followed by the normal and joint t searches.
+# PIW parameter-method dispatch, followed by the normal and joint t searches.
 # Both methods evaluate the final candidate using the inactive Student-t density.
 
 aiw_optimize_parameters <- function(

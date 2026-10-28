@@ -1,4 +1,4 @@
-# SuSiE-AIW candidate fitting, selection, result assembly, and diagnostics.
+# SuSiE-PIW candidate fitting, selection, result assembly, and diagnostics.
 # See aiw-optimization.R for parameter search and aiw-likelihood.R for scoring.
 
 aiw_fit <- function(inputs, supplied_call) {
@@ -30,7 +30,10 @@ aiw_fit <- function(inputs, supplied_call) {
     if (!isTRUE(fit$converged)) {
       warning("SuSiE-RSS did not converge for L = ", L_candidates[i],
         " within max_iter = ", inputs$max_iter,
-        "; AIW will score and retain its final iterate. Inspect candidate diagnostics.",
+        "; PIW will score and retain its final iterate",
+        if (inputs$selection == "converged") " but exclude it from selection." else
+          " and include it in selection.",
+        " Inspect candidate diagnostics.",
         call. = FALSE)
     }
     configuration <- aiw_dominant_configuration(fit$alpha, fit$V)
@@ -53,7 +56,7 @@ aiw_fit <- function(inputs, supplied_call) {
     # add the frozen active expectation and full original RSS KL penalty.
     inactive_loglik <- optimized$inactive_loglik
     objective <- fixed$active_loglik + inactive_loglik - fixed$KL
-    if (!is.finite(objective)) stop("Non-finite AIW score for L = ", L_candidates[i])
+    if (!is.finite(objective)) stop("Non-finite PIW score for L = ", L_candidates[i])
 
     scores[[i]] <- aiw_candidate_diagnostics(
       L_candidates[i], fit, configuration, fixed, optimized, inactive_loglik, objective)
@@ -61,18 +64,25 @@ aiw_fit <- function(inputs, supplied_call) {
     configurations[[i]] <- configuration
     optimizations[[i]] <- optimized
     if (inputs$verbose) message(sprintf(
-      "L=%d lambda=%.6g eta0=%.6g AIW score=%.6f (%s)",
+      "L=%d lambda=%.6g eta0=%.6g PIW score=%.6f (%s)",
       L_candidates[i], optimized$lambda, optimized$eta0, objective, optimized$boundary))
   }
 
   # 5. Select a candidate, favoring the smaller count within the score tolerance.
   scores <- do.call(rbind, scores)
-  eligible <- which(scores$objective >= max(scores$objective) - inputs$selection_tolerance)
-  selected <- eligible[which.min(scores$L[eligible])]
+  scores$eligible <- if (inputs$selection == "converged") scores$rss_converged else
+    rep(TRUE, nrow(scores))
+  pool <- which(scores$eligible)
+  if (!length(pool)) stop(
+    'No RSS-converged candidate is available. Increase max_iter, include L = 1 ',
+    '(with at least two iterations), or use selection = "all".', call. = FALSE)
+  near_best <- pool[scores$objective[pool] >=
+    max(scores$objective[pool]) - inputs$selection_tolerance]
+  selected <- near_best[which.min(scores$L[near_best])]
   scores$selected <- seq_len(nrow(scores)) == selected
 
   if (!scores$rss_converged[selected] || !scores$parameter_converged[selected]) {
-    warning("Selected AIW candidate L = ", L_candidates[selected],
+    warning("Selected PIW candidate L = ", L_candidates[selected],
       " has incomplete RSS or parameter convergence; returning the fit with converged = FALSE.",
       call. = FALSE)
   }
@@ -112,6 +122,8 @@ aiw_build_result <- function(
     converged = converged,
     all_candidates_converged = all_candidates_converged,
     selection = list(L = L[selected], converged = converged,
+      rule = inputs$selection, eligible_L = scores$L[scores$eligible],
+      excluded_L = scores$L[!scores$eligible],
       rss_nonconverged_L = scores$L[!scores$rss_converged],
       parameter_nonconverged_L = scores$L[!scores$parameter_converged]),
     posterior = list(converged = scores$rss_converged[selected],
@@ -160,6 +172,7 @@ aiw_build_result <- function(
     rss_fit_count = length(L),
     prior_weights = prior_weights,
     selection_tolerance = selection_tolerance,
+    selection = inputs$selection,
     converged = converged,
     call = supplied_call), class = "aiw_fit")
 }
@@ -193,7 +206,7 @@ aiw_candidate_diagnostics <- function(
     objective_evaluations = optimized$evaluations,
     rss_converged = isTRUE(fit$converged),
     rss_iterations = fit$niter,
-    rss_last_elbo_change = if (length(fit$elbo) > 1L) tail(diff(fit$elbo), 1L) else NA_real_,
+    rss_last_elbo_change = if (length(fit$elbo) > 1L) utils::tail(diff(fit$elbo), 1L) else NA_real_,
     configuration_log_probability = configuration$log_probability,
     gamma = paste(configuration$gamma, collapse = ","),
     component_gamma = paste(configuration$component_gamma, collapse = ","))

@@ -17,8 +17,8 @@ print.susie_iw <- function(x, ...) {
 
 #' @export
 #' @noRd
-print.susie_aiw <- function(x, ...) {
-  print(x$aiw)
+print.susie_piw <- function(x, ...) {
+  print(if (!is.null(x$piw)) x$piw else x$aiw)
   cat("  Reported credible sets:", length(x$sets$cs), "\n")
   invisible(x)
 }
@@ -38,14 +38,15 @@ print.collapsed_r_fit <- function(x, ...) {
 #' @export
 #' @noRd
 print.aiw_fit <- function(x, ...) {
-  cat("SuSiE-AIW: reported L =", x$reported_L, " lambda =", format(x$selected_lambda),
+  cat("SuSiE-PIW: reported L =", x$reported_L, " lambda =", format(x$selected_lambda),
       " eta0 =", format(x$eta0), "\n")
   cat("  Selected candidate components (fitting diagnostic):", x$selected_L, "\n")
   if (!is.null(x$parameter_method)) cat("  Parameter method:", x$parameter_method, "\n")
+  if (!is.null(x$selection)) cat("  Selection rule:", x$selection, "\n")
   cat("  Purity matrix:", x$purity_matrix, "\n")
   cat("  Parameter status: lambda", x$diagnostics$parameters$status[1L],
       "; eta0", x$diagnostics$parameters$status[2L], "\n")
-  cat("  AIW score:", format(x$objective),
+  cat("  PIW score:", format(x$objective),
       " RSS fits:", x$rss_fit_count, " selected converged:", x$converged, "\n")
   if (!is.null(x$diagnostics$all_candidates_converged)) {
     cat("  All candidates converged:", x$diagnostics$all_candidates_converged, "\n")
@@ -73,7 +74,7 @@ summary.susie_iw <- function(object, ...) {
 
 #' @rdname fit-methods
 #' @export
-summary.susie_aiw <- function(object, ...) {
+summary.susie_piw <- function(object, ...) {
   summarize_fit(object, ...)
 }
 
@@ -86,7 +87,20 @@ plot.susie_iw <- function(x, y = NULL, ...) {
 
 #' @rdname fit-methods
 #' @export
-plot.susie_aiw <- function(x, y = NULL, ...) {
+plot.susie_piw <- function(x, y = NULL, ...) {
   if (!is.null(y)) stop("y is not used when plotting a fitted model")
   plot_pip(x, ...)
 }
+
+# Methods for objects saved under the former class name.
+#' @export
+#' @noRd
+print.susie_aiw <- print.susie_piw
+
+#' @export
+#' @noRd
+summary.susie_aiw <- summary.susie_piw
+
+#' @export
+#' @noRd
+plot.susie_aiw <- plot.susie_piw

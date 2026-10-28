@@ -1,4 +1,4 @@
-# Shared IW/AIW summary-statistic conversion and basic validators.
+# Shared IW/PIW summary-statistic conversion and basic validators.
 # The z interface follows the known-sample-size Wald convention of susie_rss.
 
 # The v interface uses N directly. The z interface uses working cross-products

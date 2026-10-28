@@ -1,3 +1,16 @@
+# susieRobust (development)
+
+- Rename the public fitting function to `susie_piw()` (SuSiE-PIW), with
+  print, summary, and plot methods for `susie_piw` objects. Retain
+  `susie_aiw()` and the `$aiw` field as compatibility aliases; `$piw` is
+  the new candidate-detail field.
+- Add `selection = "converged"` (the new default for both names) and
+  `selection = "all"` (the previous rule). Eligibility depends on RSS
+  convergence only; parameter convergence remains a separate diagnostic.
+  Retain every candidate score and fit, expose eligibility in the score
+  table and selection diagnostics, and error if the eligible pool is empty.
+  Apply the existing score tolerance within the eligible pool.
+
 # susieRobust 0.0.0.9001
 
 - Change the default `susie_iw()` initialization from `eta0_init = 100` to

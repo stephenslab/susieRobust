@@ -1,14 +1,14 @@
-# Public SuSiE-AIW interface. Read aiw-fit.R for candidate fitting and selection.
+# Public SuSiE-PIW interface. Read aiw-fit.R for candidate fitting and selection.
 
 # The public result preserves the selected RSS posterior. The chosen purity
 # matrix affects reporting only. The z conversion matches the finite-
 # sample RSS convention; v = X'y/N is accepted without that conversion.
-#' Fine-map with RSS-guided SuSiE-AIW
+#' Fine-map with RSS-guided SuSiE-PIW
 #'
 #' Fit RSS once per candidate component count, aggregate repeated active
 #' locations, and estimate mismatch parameters using a normal profile by
 #' default, or joint Student-t optimization. Both methods compare candidate
-#' scores using the inactive AIW Student-t likelihood at the fitted parameters.
+#' scores using the inactive PIW Student-t likelihood at the fitted parameters.
 #'
 #' @param v Numeric length-J vector of marginal associations, `X'y/N`, with
 #'   standardized genotypes and phenotype variance one. Supply exactly one of
@@ -54,13 +54,16 @@
 #' @param prior_weights Nonnegative variant weights, normalized internally;
 #'   `NULL` uses uniform weights. Weights are passed to `susieR`.
 #' @param max_iter,tol RSS iteration limit and absolute ELBO tolerance.
-#' @param selection_tolerance Choose the smallest candidate L whose AIW score
+#' @param selection Candidate eligibility: `"converged"` (default) selects only
+#'   RSS fits with `rss_converged = TRUE`; `"all"` also allows their final
+#'   nonconverged iterates. Parameter convergence does not filter candidates.
+#' @param selection_tolerance Choose the smallest candidate L whose PIW score
 #'   is within this nonnegative distance of the maximum. Default `1e-3`.
 #' @param purity_matrix Reference for exact purity filtering: `"R0"` (default),
 #'   `"Rbar"`, or `"Rrss"`. Rrss includes the fixed RSS ridge. Rhat is an IW
-#'   surrogate and is not available for AIW.
-#' @param keep_fits Whether to retain all candidate RSS fits under `aiw$fits`.
-#' @return An object of classes `susie_aiw` and `susie`, containing:
+#'   surrogate and is not available for PIW.
+#' @param keep_fits Whether to retain all candidate RSS fits under `piw$fits`.
+#' @return An object of classes `susie_piw` and `susie`, containing:
 #'   * `alpha`, `mu`, `mu2`, `V`, and `pip`: the selected RSS posterior.
 #'   * `sets`, `reported_L`: final credible sets and their count after purity
 #'     filtering. The count can be zero.
@@ -75,7 +78,10 @@
 #'   * `selected_Rbar`, `R_rss`, `purity_matrix`, `purity_R`: reference matrices.
 #'   * `scores`: one row per candidate, including active and inactive
 #'     likelihoods, KL, total score, parameters, and convergence diagnostics.
-#'   * `aiw`: candidate fits, optimizer attempts, and `rss_fit_count`.
+#'   * `piw`: candidate fits, optimizer attempts, and `rss_fit_count`. The `aiw`
+#'     field is retained as a compatibility alias.
+#'   * `selection`: the candidate eligibility rule. `scores$eligible` records
+#'     which candidates were allowed to compete.
 #'   * `converged`: RSS and parameter convergence of the selected candidate.
 #'   * `diagnostics`: selected and all-candidate convergence, candidate failure
 #'     lists, and posterior, optimizer, parameter, fallback, and purity details.
@@ -109,22 +115,28 @@
 #' a global optimum. The dominant-configuration approximation is not itself
 #' guaranteed to be a variational lower bound.
 #'
-#' RSS nonconvergence produces a warning, but the final iterate is retained,
-#' scored, and included in selection. No candidate is silently skipped or
-#' retried with a different ridge. Invalid fits or non-finite scores still
-#' raise errors. The small fixed ridge does not guarantee RSS convergence.
+#' RSS nonconvergence produces a warning; the final iterate is retained and
+#' scored for diagnostics. By default only RSS-converged candidates compete.
+#' Set `selection = "all"` to reproduce the previous all-fit selection rule.
+#' The score tolerance is applied within the eligible pool. If no candidate
+#' is eligible, an error asks you to increase `max_iter`, include `L = 1`, or
+#' explicitly choose `"all"`. Even a single-effect fit can be flagged incomplete
+#' by the upstream ELBO check if `max_iter = 1`; allow at least two iterations.
+#' No candidate is retried with a different ridge. Invalid fits or non-finite
+#' scores still raise errors. The small ridge does not guarantee convergence.
 #'
 #' `converged` and `diagnostics$converged` require RSS and parameter convergence
 #' of the selected candidate only. An unconverged winner is returned with
 #' `converged = FALSE` and a warning. `diagnostics$all_candidates_converged`
 #' separately checks every candidate; `diagnostics$selection` lists the
-#' selected L and all nonconverged RSS and parameter candidates. The posterior
+#' selected L, eligibility rule, eligible/excluded L values, and all
+#' nonconverged RSS and parameter candidates. The posterior
 #' and optimizer diagnostic blocks each contain selected-candidate convergence,
 #' an `all_candidates_converged` flag, and a full candidate table. `scores`
 #' includes `rss_converged`, `rss_iterations`, and `rss_last_elbo_change` (NA
 #' when fewer than two ELBO values are available). Full candidate objects,
 #' including unconverged posteriors and ELBO traces, are retained under
-#' `aiw$fits` when `keep_fits = TRUE`.
+#' `piw$fits` when `keep_fits = TRUE`.
 #'
 #' Parameter stationarity failure also produces a warning. Checks refer to
 #' the selected estimation criterion: normal profile stationarity with an
@@ -133,18 +145,18 @@
 #' Selection compares finite-iteration scores; an incompletely optimized
 #' competitor's score can change with a larger iteration budget even when
 #' the selected candidate converges. Every final set undergoes exact purity
-#' filtering; there is no SER fallback for AIW.
+#' filtering; there is no SER fallback for PIW.
 #' @seealso [susie_iw()], [credible_sets()], [summarize_fit()], [plot_pip()]
 #' @export
 #' @examples
 #' R0 <- toeplitz(0.7^(0:11))
 #' v <- 0.15 * R0[, 3] - 0.10 * R0[, 10]
-#' fit <- susie_aiw(v = v, R0 = R0, N = 2000, L = 1:3,
+#' fit <- susie_piw(v = v, R0 = R0, N = 2000, L = 1:3,
 #'                    lambda_fixed = 0.001, eta0_fixed = 200)
 #' summary(fit)
 #' credible_sets(fit)
 #' fit$diagnostics$parameters
-susie_aiw <- function(
+susie_piw <- function(
     v = NULL, R0, N, z = NULL, L = seq_len(min(5L, ncol(R0) - 1L)),
     lambda_min = 1e-5, lambda_max = 0.2, lambda_init = NULL,
     rss_ridge = 1e-4, scaled_prior_variance = 0.2,
@@ -154,9 +166,11 @@ susie_aiw <- function(
     optimizer_starts = 5L, optimizer_control = list(),
     keep_fits = TRUE, verbose = FALSE,
     lambda_fixed = NULL, eta0_fixed = NULL, purity_matrix = "R0",
-    eta0_min = 1e-6, parameter_method = c("normal", "joint_t")) {
+    eta0_min = 1e-6, parameter_method = c("normal", "joint_t"),
+    selection = c("converged", "all")) {
   supplied_call <- match.call()
   parameter_method <- match.arg(parameter_method)
+  selection <- match.arg(selection)
   summary_data <- iw_aiw_prepare_summary_inputs(v = v, R0 = R0, N = N, z = z)
   inputs <- aiw_validate_options(list(
     v = summary_data$v, R0 = summary_data$R0, N = summary_data$effective_N,
@@ -171,6 +185,7 @@ susie_aiw <- function(
     max_iter = max_iter,
     tol = tol,
     selection_tolerance = selection_tolerance,
+    selection = selection,
     coverage = coverage,
     min_abs_corr = min_abs_corr,
     optimizer_starts = optimizer_starts,
@@ -183,12 +198,14 @@ susie_aiw <- function(
     parameter_method = parameter_method))
   method_fit <- aiw_fit(inputs, supplied_call)
   result <- method_fit$selected_fit
-  result$method <- "SuSiE-AIW"
+  result$method <- "SuSiE-PIW"
   fields <- c("selected_L", "reported_L", "selected_lambda", "eta0", "selected_eta0",
     "selected_gamma", "selected_component_gamma", "selected_active_L", "eta0_min",
     "parameter_method", "selected_Rbar", "selected_Rtilde", "R_rss", "scores")
   for (field in fields) result[[field]] <- method_fit[[field]]
-  result$aiw <- method_fit
+  result$piw <- method_fit
+  result$aiw <- method_fit # Compatibility with existing analysis scripts.
+  result$selection <- selection
   result$input <- summary_data$input
   result$supplied_N <- summary_data$supplied_N
   result$effective_N <- summary_data$effective_N
@@ -196,11 +213,11 @@ susie_aiw <- function(
     "lambda_fixed", "eta0_fixed", "lambda_estimated", "eta0_estimated")
   for (field in fields) result[[field]] <- method_fit[[field]]
   result$call <- supplied_call
-  class(result) <- unique(c("susie_aiw", class(result)))
+  class(result) <- unique(c("susie_piw", "susie_aiw", class(result)))
   result
 }
 
-# Data validation and z conversion are shared with IW. Validate only AIW
+# Data validation and z conversion are shared with IW. Validate only PIW
 # options here, returning the same named list with normalized settings.
 aiw_validate_options <- function(inputs) {
   J <- length(inputs$v)
@@ -255,3 +272,14 @@ aiw_validate_options <- function(inputs) {
   inputs$prior_weights <- weights / sum(weights)
   inputs
 }
+
+#' Compatibility alias for SuSiE-PIW
+#'
+#' `susie_aiw()` is the former name of [susie_piw()]. It accepts the same
+#' arguments and now defaults to RSS-converged candidates. Use
+#' `selection = "all"` to recover the previous all-fit selection rule.
+#' @inheritParams susie_piw
+#' @return A `susie_piw` fit, also inheriting from `susie_aiw` for compatibility.
+#' @seealso [susie_piw()]
+#' @export
+susie_aiw <- susie_piw

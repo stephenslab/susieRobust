@@ -6,14 +6,15 @@
 \alias{susieRobust-package}
 \title{Fine-mapping with uncertain linkage disequilibrium}
 \description{
-SuSiE-IW and SuSiE-AIW account for mismatch between reference linkage
+SuSiE-IW and SuSiE-PIW account for mismatch between reference linkage
 disequilibrium and GWAS summary statistics. Start with \code{\link[=susie_iw]{susie_iw()}} or
-\code{\link[=susie_aiw]{susie_aiw()}}; inspect convergence and reported credible sets before use.
+\code{\link[=susie_piw]{susie_piw()}}; inspect convergence and reported credible sets before use.
 }
 \seealso{
 Useful links:
 \itemize{
   \item \url{https://github.com/stephenslab/susieRobust}
+  \item \url{https://stephenslab.github.io/susieRobust/}
   \item Report bugs at \url{https://github.com/stephenslab/susieRobust/issues}
 }
 

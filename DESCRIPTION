@@ -6,10 +6,10 @@ Authors@R: c(
            comment = c(GitHub = "dodat-stats")),
     person("Peter", "Carbonetto", role = "aut"),
     person("Matthew", "Stephens", role = "aut"))
-Description: Implements SuSiE-IW and SuSiE-AIW for genetic fine-mapping
+Description: Implements SuSiE-IW and SuSiE-PIW for genetic fine-mapping
     with uncertainty in linkage disequilibrium (LD) reference matrices.
     SuSiE-IW uses a collapsed variational approximation to an inverse-Wishart
-    model. SuSiE-AIW compares candidate sum-of-single-effects fits using an
+    model. SuSiE-PIW compares candidate sum-of-single-effects fits using an
     approximate inverse-Wishart likelihood with normal-profile or joint
     Student-t estimation of mismatch parameters. Both methods support
     continuous bounded shrinkage estimation,
@@ -20,7 +20,6 @@ Encoding: UTF-8
 LazyData: true
 LazyDataCompression: xz
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 8.0.0
 Suggests: 
     knitr,
     rmarkdown,
@@ -35,3 +34,4 @@ Imports:
 URL: https://github.com/stephenslab/susieRobust, https://stephenslab.github.io/susieRobust/
 BugReports: https://github.com/stephenslab/susieRobust/issues
 VignetteBuilder: knitr
+Config/roxygen2/version: 8.1.0
