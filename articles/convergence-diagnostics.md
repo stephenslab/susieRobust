@@ -440,9 +440,9 @@ fits. The score tolerance is applied within this eligible pool;
 `scores$eligible` records membership. Parameter convergence is reported
 separately and does not filter eligibility. No candidate is given a
 different ridge. If no RSS fit converges, the default rule errors;
-increase `max_iter`, include `L = 1` with at least two iterations, or
-explicitly use `"all"`. Invalid fits and non-finite scores remain
-errors.
+increase `max_iter`, include `L = 1` (validated as an exact
+single-effect posterior), or explicitly use `"all"`. Invalid fits and
+non-finite scores remain errors.
 
 ``` r
 

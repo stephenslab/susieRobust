@@ -73,7 +73,7 @@ scores using the inactive PIW Student-t likelihood at the fitted parameters.</p>
 <span>  scaled_prior_variance <span class="op">=</span> <span class="fl">0.2</span>,</span>
 <span>  estimate_prior_variance <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  prior_weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  max_iter <span class="op">=</span> <span class="fl">200L</span>,</span>
+<span>  max_iter <span class="op">=</span> <span class="fl">100L</span>,</span>
 <span>  tol <span class="op">=</span> <span class="fl">0.001</span>,</span>
 <span>  selection_tolerance <span class="op">=</span> <span class="fl">0.001</span>,</span>
 <span>  coverage <span class="op">=</span> <span class="fl">0.95</span>,</span>
@@ -154,7 +154,7 @@ to the working phenotype variance, as interpreted by <code>susieR</code>.</p></d
 
 
 <dt id="arg-max-iter-tol">max_iter, tol<a class="anchor" aria-label="anchor" href="#arg-max-iter-tol"></a></dt>
-<dd><p>RSS iteration limit and absolute ELBO tolerance.</p></dd>
+<dd><p>RSS iteration limit (default 100) and absolute ELBO tolerance.</p></dd>
 
 
 <dt id="arg-selection-tolerance">selection_tolerance<a class="anchor" aria-label="anchor" href="#arg-selection-tolerance"></a></dt>
@@ -276,8 +276,17 @@ scored for diagnostics. By default only RSS-converged candidates compete.
 Set <code>selection = "all"</code> to reproduce the previous all-fit selection rule.
 The score tolerance is applied within the eligible pool. If no candidate
 is eligible, an error asks you to increase <code>max_iter</code>, include <code>L = 1</code>, or
-explicitly choose <code>"all"</code>. Even a single-effect fit can be flagged incomplete
-by the upstream ELBO check if <code>max_iter = 1</code>; allow at least two iterations.
+explicitly choose <code>"all"</code>. For <code>L = 1</code>, the single-effect posterior is exact
+conditional on the upstream fitted prior variance and fixed residual variance.
+PIW validates finite posterior output, normalized nonnegative probabilities,
+and the closed-form conditional means and second moments, then marks RSS
+convergence as true even when <code>max_iter = 1</code>. Invalid output raises an error.
+This certifies the conditional posterior, not global prior-variance optimality.
+The original flag remains in <code>rss_converged_upstream</code>; the reason is
+<code>rss_convergence_reason = "single_effect_exact"</code> and
+<code>ser_posterior_verified = TRUE</code>. Parameter convergence is still checked
+separately. These fields are stored in <code>scores</code>, candidate fits, and the
+posterior diagnostics table.
 No candidate is retried with a different ridge. Invalid fits or non-finite
 scores still raise errors. The small ridge does not guarantee convergence.</p>
 <p><code>converged</code> and <code>diagnostics$converged</code> require RSS and parameter convergence

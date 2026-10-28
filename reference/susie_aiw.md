@@ -22,7 +22,7 @@ susie_aiw(
   scaled_prior_variance = 0.2,
   estimate_prior_variance = TRUE,
   prior_weights = NULL,
-  max_iter = 200L,
+  max_iter = 100L,
   tol = 0.001,
   selection_tolerance = 0.001,
   coverage = 0.95,
@@ -103,7 +103,7 @@ susie_aiw(
 
 - max_iter, tol:
 
-  RSS iteration limit and absolute ELBO tolerance.
+  RSS iteration limit (default 100) and absolute ELBO tolerance.
 
 - selection_tolerance:
 
