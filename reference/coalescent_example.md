@@ -63,7 +63,7 @@ minor allele frequency at least 1% and are polymorphic in both cohorts.
 Effects are scaled so that \\\beta^T R\beta = h^2/(1-h^2)\\.
 `sqrt(N) * v` gives Gaussian working z-scores, rather than separately
 simulated marginal Wald statistics. Use the `v` interface in
-[`susie_aiw()`](https://stephenslab.github.io/susieRobust/reference/susie_aiw.md)
+[`susie_piw()`](https://stephenslab.github.io/susieRobust/reference/susie_piw.md)
 and
 [`susie_iw()`](https://stephenslab.github.io/susieRobust/reference/susie_iw.md),
 or omit `n` when passing these working z-scores to

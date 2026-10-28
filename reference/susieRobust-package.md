@@ -1,10 +1,10 @@
 # Fine-mapping with uncertain linkage disequilibrium
 
-SuSiE-IW and SuSiE-AIW account for mismatch between reference linkage
+SuSiE-IW and SuSiE-PIW account for mismatch between reference linkage
 disequilibrium and GWAS summary statistics. Start with
 [`susie_iw()`](https://stephenslab.github.io/susieRobust/reference/susie_iw.md)
 or
-[`susie_aiw()`](https://stephenslab.github.io/susieRobust/reference/susie_aiw.md);
+[`susie_piw()`](https://stephenslab.github.io/susieRobust/reference/susie_piw.md);
 inspect convergence and reported credible sets before use.
 
 ## See also
@@ -12,6 +12,8 @@ inspect convergence and reported credible sets before use.
 Useful links:
 
 - <https://github.com/stephenslab/susieRobust>
+
+- <https://stephenslab.github.io/susieRobust/>
 
 - Report bugs at <https://github.com/stephenslab/susieRobust/issues>
 

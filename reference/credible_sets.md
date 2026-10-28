@@ -13,7 +13,7 @@ credible_sets(fit)
 
 - fit:
 
-  A fitted `susie_iw`, `susie_aiw`, or compatible `susie` object.
+  A fitted `susie_iw`, `susie_piw`, or compatible `susie` object.
 
 ## Value
 
@@ -23,4 +23,4 @@ sets were retained. Full purity and coverage metadata are in `fit$sets`.
 ## See also
 
 [`susie_iw()`](https://stephenslab.github.io/susieRobust/reference/susie_iw.md),
-[`susie_aiw()`](https://stephenslab.github.io/susieRobust/reference/susie_aiw.md)
+[`susie_piw()`](https://stephenslab.github.io/susieRobust/reference/susie_piw.md)

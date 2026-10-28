@@ -1,7 +1,7 @@
 # Convergence and diagnostics
 
 This guide covers purity filtering, parameter options, convergence
-checks, and interpretation of SuSiE-IW and SuSiE-AIW results. For
+checks, and interpretation of SuSiE-IW and SuSiE-PIW results. For
 simulation and an end-to-end fitting example, see [Getting
 started](https://stephenslab.github.io/susieRobust/articles/getting-started.md).
 
@@ -42,7 +42,7 @@ v <- 0.10 * R0[, 10] - 0.07 * R0[, 30] +
 
 iw <- susie_iw(v = v, R0 = R0, N = N, L = 3,
                max_iter = 500, track_fit = TRUE)
-aiw <- susie_aiw(v = v, R0 = R0, N = N, L = 1:3,
+piw <- susie_piw(v = v, R0 = R0, N = N, L = 1:3,
                  max_iter = 500, keep_fits = TRUE)
 ```
 
@@ -50,7 +50,7 @@ aiw <- susie_aiw(v = v, R0 = R0, N = N, L = 1:3,
 
 Both methods default to `purity_matrix = "R0"`. The alternatives are:
 
-| Choice | SuSiE-IW | SuSiE-AIW | Matrix used for purity |
+| Choice | SuSiE-IW | SuSiE-PIW | Matrix used for purity |
 |----|----|----|----|
 | `"R0"` | Yes | Yes | Original reference LD |
 | `"Rbar"` | Yes | Yes | `(1 - lambda) * R0 + lambda * I` at the fitted lambda |
@@ -65,7 +65,7 @@ iw_Rhat <- susie_iw(
   v = v, R0 = R0, N = N, L = 3,
   purity_matrix = "Rhat", max_iter = 500
 )
-aiw_Rbar <- susie_aiw(
+piw_Rbar <- susie_piw(
   v = v, R0 = R0, N = N, L = 1:3,
   purity_matrix = "Rbar", max_iter = 500
 )
@@ -77,7 +77,7 @@ set is checked using all its variants, including when there is only one
 set. Singletons have purity one. The actual matrix is stored in
 `fit$purity_R`.
 
-For AIW, the choice affects credible-set reporting while preserving the
+For PIW, the choice affects credible-set reporting while preserving the
 selected posterior and PIPs. For IW, it also controls whether
 single-effect fallback is triggered, so changing the matrix can change
 the reported PIPs. With `ser_fallback = FALSE`, IW retains the core
@@ -93,10 +93,10 @@ sets.
 | Quantity | Meaning |
 |----|----|
 | IW input `L` | Number of fitted single-effect components |
-| AIW input `L` | Candidate component counts to compare, such as `1:5` |
-| AIW `selected_L` | Candidate selected by approximate evidence |
+| PIW input `L` | Candidate component counts to compare, such as `1:5` |
+| PIW `selected_L` | Candidate selected by approximate evidence |
 | `reported_L` | Number of final credible sets after purity filtering |
-| AIW `selected_active_L` | Number of distinct positive-variance active locations in the selected approximation |
+| PIW `selected_active_L` | Number of distinct positive-variance active locations in the selected approximation |
 
 Use **`reported_L`** when reporting credible-set counts. It can be
 smaller than the fitted component count, including zero. A successful
@@ -104,16 +104,16 @@ fit reporting zero sets is different from a failed fit.
 
 ``` r
 
-summary(aiw)[, c("reported_L", "eta0", "lambda", "converged")]
+summary(piw)[, c("reported_L", "eta0", "lambda", "converged")]
 #>   reported_L eta0 lambda converged
 #> 1          2  Inf  1e-05      TRUE
-credible_sets(aiw)
+credible_sets(piw)
 #> [[1]]
 #> [1] 10
 #> 
 #> [[2]]
 #> [1] 30
-aiw$sets$purity
+piw$sets$purity
 #>    min.abs.corr mean.abs.corr median.abs.corr
 #> L1            1             1               1
 #> L2            1             1               1
@@ -124,22 +124,22 @@ aiw$sets$purity
 ``` r
 
 knitr::kable(data.frame(
-  method = c("SuSiE-IW", "SuSiE-AIW"),
-  converged = c(iw$converged, aiw$converged),
-  reported_L = c(iw$reported_L, aiw$reported_L)
+  method = c("SuSiE-IW", "SuSiE-PIW"),
+  converged = c(iw$converged, piw$converged),
+  reported_L = c(iw$reported_L, piw$reported_L)
 ))
 ```
 
 | method    | converged | reported_L |
 |:----------|:----------|-----------:|
 | SuSiE-IW  | TRUE      |          2 |
-| SuSiE-AIW | TRUE      |          2 |
+| SuSiE-PIW | TRUE      |          2 |
 
 For IW, `converged` combines the core posterior stopping rule, final
 parameter stationarity, and convergence of any single-effect fallback.
-For AIW, it requires RSS and parameter convergence of the **selected
-candidate**. `aiw$diagnostics$all_candidates_converged` separately
-checks every candidate, including those not selected. In AIW’s posterior
+For PIW, it requires RSS and parameter convergence of the **selected
+candidate**. `piw$diagnostics$all_candidates_converged` separately
+checks every candidate, including those not selected. In PIW’s posterior
 and optimizer blocks, `converged` describes the selected candidate and
 `all_candidates_converged` summarizes all candidates. These checks do
 not certify a global optimum.
@@ -185,7 +185,7 @@ iw$diagnostics$posterior
 #> [1] 1e-04
 #> 
 #> $relative_change
-#> [1] 1.940875e-05
+#> [1] 1.940874e-05
 #> 
 #> $elbo_decreases
 #> [1] 0
@@ -205,10 +205,10 @@ head(iw$iw$optimization_trace[, c(
   "iteration", "elbo", "eta0", "lambda", "optimizer_converged"
 )])
 #>   iteration     elbo     eta0 lambda optimizer_converged
-#> 1         1 129.4342 99644785  1e-05                TRUE
-#> 2         2 130.4058 99644785  1e-05                TRUE
-#> 3         3 130.4348 99644785  1e-05                TRUE
-#> 4         4 130.4373 99644785  1e-05                TRUE
+#> 1         1 129.4342 99038555  1e-05                TRUE
+#> 2         2 130.4058 99072553  1e-05                TRUE
+#> 3         3 130.4348 99072553  1e-05                TRUE
+#> 4         4 130.4373 99072553  1e-05                TRUE
 iw$diagnostics$optimizer[c("converged", "status", "stationarity_error",
                            "stationarity_tolerance")]
 #> $converged
@@ -218,21 +218,21 @@ iw$diagnostics$optimizer[c("converged", "status", "stationarity_error",
 #> [1] "converged"
 #> 
 #> $stationarity_error
-#> [1] 0.0002419679
+#> [1] 0.0003541686
 #> 
 #> $stationarity_tolerance
 #> [1] 0.003643175
 ```
 
-## Inspect every AIW candidate
+## Inspect every PIW candidate
 
-AIW’s approximate evidence score compares candidates; it is not an
+PIW’s approximate evidence score compares candidates; it is not an
 iteration trace or a guaranteed variational lower bound. Check the RSS
 and parameter flags separately for each candidate:
 
 ``` r
 
-knitr::kable(aiw$scores[, c(
+knitr::kable(piw$scores[, c(
   "L", "objective", "rss_iterations", "rss_converged", "parameter_converged"
 )], digits = 4)
 ```
@@ -249,20 +249,21 @@ selected candidate’s **RSS ELBO**:
 
 ``` r
 
-candidate <- aiw$aiw$fits[[as.character(aiw$selected_L)]]
+candidate <- piw$piw$fits[[as.character(piw$selected_L)]]
 plot(seq_along(candidate$elbo), candidate$elbo, type = "b", pch = 16,
      xlab = "Iteration", ylab = "RSS ELBO",
-     main = paste("AIW candidate: L =", aiw$selected_L))
+     main = paste("PIW candidate: L =", piw$selected_L))
 ```
 
-![](convergence-diagnostics_files/figure-html/aiw-rss-elbo-1.png)
+![](convergence-diagnostics_files/figure-html/piw-rss-elbo-1.png)
 
-AIW selects the smallest candidate within `selection_tolerance` of the
-maximum score (default `1e-3`). Thus a numerical tie need not select the
-literal maximizer. If the selected candidate is the largest count tried,
-consider whether the candidate range is broad enough for the locus.
+PIW selects the smallest candidate within `selection_tolerance` of the
+maximum eligible score (default `1e-3`). Thus a numerical tie need not
+select the literal maximizer. If the selected candidate is the largest
+count tried, consider whether the candidate range is broad enough for
+the locus.
 
-Repeated component modes are aggregated when constructing the AIW active
+Repeated component modes are aggregated when constructing the PIW active
 block. Exactly zero prior variances are excluded from that block; small
 positive variances remain. `selected_gamma` contains the distinct active
 locations, while `selected_component_gamma` retains all component modes.
@@ -281,11 +282,11 @@ fixed_lambda <- susie_iw(
   v = v, R0 = R0, N = N, L = 3,
   lambda_fixed = 0.001, max_iter = 500
 )
-fixed_eta <- susie_aiw(
+fixed_eta <- susie_piw(
   v = v, R0 = R0, N = N, L = 1:3,
   eta0_fixed = 200, max_iter = 500
 )
-fixed_both <- susie_aiw(
+fixed_both <- susie_piw(
   v = v, R0 = R0, N = N, L = 1:3,
   lambda_fixed = 0.001, eta0_fixed = 200, max_iter = 500
 )
@@ -302,10 +303,10 @@ matrices. For estimation, `lambda_min` and `lambda_max` default to
 
 IW requires positive finite eta0 and estimates it within `eta0_bounds`,
 default `c(1, 1e8)`. To fit the infinite-concentration IW limit, use
-ordinary SuSiE-RSS with the desired regularized reference. AIW accepts
+ordinary SuSiE-RSS with the desired regularized reference. PIW accepts
 `eta0_fixed = Inf`.
 
-### AIW parameter estimation methods
+### PIW parameter estimation methods
 
 The default `parameter_method = "normal"` profiles eta0 analytically and
 optimizes lambda using a normal working likelihood. It then evaluates
@@ -317,11 +318,11 @@ Student-t likelihood instead:
 
 ``` r
 
-aiw_joint <- susie_aiw(
+piw_joint <- susie_piw(
   v = v, R0 = R0, N = N, L = 1:3,
   parameter_method = "joint_t", max_iter = 500
 )
-aiw_joint$parameter_method
+piw_joint$parameter_method
 #> [1] "joint_t"
 ```
 
@@ -333,9 +334,9 @@ explicitly. The normal profile has no imposed positive lower bound.
 
 ### RSS ridge versus estimated shrinkage
 
-AIW uses `rss_ridge = 1e-4` for all RSS candidate fits and the active
+PIW uses `rss_ridge = 1e-4` for all RSS candidate fits and the active
 likelihood. The estimated lambda regularizes the inactive reference in
-the AIW score. These are separate parameters with different roles;
+the PIW score. These are separate parameters with different roles;
 estimating lambda does not refit the RSS candidates.
 
 ## Interpret boundary and fixed parameter estimates
@@ -345,8 +346,8 @@ estimating lambda does not refit the RSS candidates.
 iw$diagnostics$parameters
 #>   parameter        value estimated   status
 #> 1    lambda 1.000000e-05      TRUE    lower
-#> 2      eta0 9.964479e+07      TRUE interior
-knitr::kable(aiw$scores[, c(
+#> 2      eta0 9.907255e+07      TRUE interior
+knitr::kable(piw$scores[, c(
   "L", "lambda", "lambda_boundary", "eta0", "eta0_status", "eta0_identifiable"
 )], digits = 6)
 ```
@@ -361,7 +362,7 @@ An estimate at an allowed boundary can be a converged constrained
 solution. A parameter supplied through `lambda_fixed` or `eta0_fixed` is
 recorded as fixed. Neither condition is itself an optimization failure.
 
-Under AIW’s default normal profile, `eta0 = Inf` can arise at the
+Under PIW’s default normal profile, `eta0 = Inf` can arise at the
 sampling-variance floor. It is also used by convention when the active
 quadratic is zero and eta0 is unidentified. Use `eta0_status` and
 `eta0_identifiable` to distinguish these cases. IW estimates eta0 within
@@ -384,7 +385,7 @@ iw$diagnostics$fallback
 #> 
 #> $iterations
 #> [1] NA
-aiw$diagnostics$purity
+piw$diagnostics$purity
 #> $matrix
 #> [1] "R0"
 #> 
@@ -399,7 +400,7 @@ aiw$diagnostics$purity
 #> 
 #> $reported_L
 #> [1] 2
-credible_sets(aiw)
+credible_sets(piw)
 #> [[1]]
 #> [1] 10
 #> 
@@ -407,14 +408,14 @@ credible_sets(aiw)
 #> [1] 30
 ```
 
-AIW retains the selected candidate’s PIPs when filtering its credible
-sets. Extracting another candidate with `L = aiw$reported_L` instead
+PIW retains the selected candidate’s PIPs when filtering its credible
+sets. Extracting another candidate with `L = piw$reported_L` instead
 gives a different fitted posterior, and that candidate needs its own
-purity filtering. That alternative exists in `aiw$aiw$fits` only if it
+purity filtering. That alternative exists in `piw$piw$fits` only if it
 was included in the candidate grid and `keep_fits = TRUE`. When
 `reported_L = 0`, there is no zero-component candidate to extract.
 Parameters for an alternative candidate come from its own row of
-`aiw$scores`.
+`piw$scores`.
 
 IW defaults to `ser_fallback = TRUE`: it replaces its reported posterior
 with a single-effect RSS fit when the core solution has at most one pure
@@ -423,7 +424,7 @@ filtering. The core solution remains in `raw_fit`, `raw_alpha`, and
 `raw_pip`. The aggregate convergence flag still checks the core fit even
 when fallback succeeds.
 
-Set `ser_fallback = FALSE` to report the core IW posterior directly. AIW
+Set `ser_fallback = FALSE` to report the core IW posterior directly. PIW
 has no such replacement. Optional IW SER partitioning is experimental
 and off by default; its child groups do not individually inherit the
 parent’s requested coverage. Inspect their actual probabilities in
@@ -431,22 +432,29 @@ parent’s requested coverage. Inspect their actual probabilities in
 
 ## Handle a fit that does not converge
 
-An AIW RSS iteration-limit warning does not abort candidate selection.
-AIW scores and retains the final iterate, including it in the same
-comparison as converged fits. No candidate is silently omitted or given
-a different ridge. Invalid fits and non-finite scores remain errors.
+A PIW RSS iteration-limit warning does not abort candidate selection.
+PIW scores and retains the final iterate for diagnostics, but the
+default `selection = "converged"` excludes it from selection. Set
+`selection = "all"` to include it in the same comparison as converged
+fits. The score tolerance is applied within this eligible pool;
+`scores$eligible` records membership. Parameter convergence is reported
+separately and does not filter eligibility. No candidate is given a
+different ridge. If no RSS fit converges, the default rule errors;
+increase `max_iter`, include `L = 1` with at least two iterations, or
+explicitly use `"all"`. Invalid fits and non-finite scores remain
+errors.
 
 ``` r
 
-result <- susie_aiw(v = v, R0 = R0, N = N, L = 1:3, max_iter = 500)
-result$scores[, c("L", "selected", "objective", "rss_converged",
+result <- susie_piw(v = v, R0 = R0, N = N, L = 1:3, max_iter = 500)
+result$scores[, c("L", "selected", "eligible", "objective", "rss_converged",
                   "rss_iterations", "rss_last_elbo_change", "parameter_converged")]
 result$converged                          # Selected RSS and parameter convergence
 result$diagnostics$all_candidates_converged
 result$diagnostics$selection              # Selected L and nonconverged candidate lists
 # With keep_fits = TRUE (the default), inspect an incomplete candidate's trace:
 for (L in result$diagnostics$selection$rss_nonconverged_L) {
-  print(tail(result$aiw$fits[[as.character(L)]]$elbo))
+  print(tail(result$piw$fits[[as.character(L)]]$elbo))
 }
 ```
 
@@ -458,8 +466,8 @@ even with `keep_fits = FALSE`. The final ELBO change is NA if fewer than
 two ELBO values are available.
 
 Consider a larger `max_iter` for an incomplete fit, especially an
-unconverged winner or close competitor. RSS ELBO and AIW score are
-different quantities: a rising RSS ELBO does not imply a monotone AIW
+unconverged winner or close competitor. RSS ELBO and PIW score are
+different quantities: a rising RSS ELBO does not imply a monotone PIW
 score. A large current score gap is not a bound on a competitor’s
 eventual score. For parameter stationarity failures, inspect
 `diagnostics$optimizer` and the parameter statuses. Also check that
@@ -490,7 +498,7 @@ susieRobust itself requires no compiled code or Python runtime.
 For complete argument definitions, use
 [`?susie_iw`](https://stephenslab.github.io/susieRobust/reference/susie_iw.md)
 and
-[`?susie_aiw`](https://stephenslab.github.io/susieRobust/reference/susie_aiw.md).
+[`?susie_piw`](https://stephenslab.github.io/susieRobust/reference/susie_piw.md).
 The [development
 guide](https://github.com/stephenslab/susieRobust/blob/main/DEVELOPMENT.md)
 describes the algorithms, source organization, and local development

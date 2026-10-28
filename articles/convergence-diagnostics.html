@@ -74,7 +74,7 @@
     
     
 <p>This guide covers purity filtering, parameter options, convergence
-checks, and interpretation of SuSiE-IW and SuSiE-AIW results. For
+checks, and interpretation of SuSiE-IW and SuSiE-PIW results. For
 simulation and an end-to-end fitting example, see <a href="getting-started.html">Getting started</a>.</p>
 <div class="section level2">
 <h2 id="inputs-and-scaling">Inputs and scaling<a class="anchor" aria-label="anchor" href="#inputs-and-scaling"></a>
@@ -114,7 +114,7 @@ diagnostic fields rather than compare method performance.</p>
 <span></span>
 <span><span class="va">iw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_iw.html">susie_iw</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>               max_iter <span class="op">=</span> <span class="fl">500</span>, track_fit <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="va">aiw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_aiw.html">susie_aiw</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,</span>
+<span><span class="va">piw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_piw.html">susie_piw</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,</span>
 <span>                 max_iter <span class="op">=</span> <span class="fl">500</span>, keep_fits <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -132,7 +132,7 @@ alternatives are:</p>
 <thead><tr class="header">
 <th>Choice</th>
 <th>SuSiE-IW</th>
-<th>SuSiE-AIW</th>
+<th>SuSiE-PIW</th>
 <th>Matrix used for purity</th>
 </tr></thead>
 <tbody>
@@ -170,7 +170,7 @@ lambda</td>
 <span>  v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>  purity_matrix <span class="op">=</span> <span class="st">"Rhat"</span>, max_iter <span class="op">=</span> <span class="fl">500</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">aiw_Rbar</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_aiw.html">susie_aiw</a></span><span class="op">(</span></span>
+<span><span class="va">piw_Rbar</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_piw.html">susie_piw</a></span><span class="op">(</span></span>
 <span>  v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,</span>
 <span>  purity_matrix <span class="op">=</span> <span class="st">"Rbar"</span>, max_iter <span class="op">=</span> <span class="fl">500</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -179,7 +179,7 @@ correlation of 0.5, controlled by <code>coverage</code> and
 <code>min_abs_corr</code>. Every set is checked using all its variants,
 including when there is only one set. Singletons have purity one. The
 actual matrix is stored in <code>fit$purity_R</code>.</p>
-<p>For AIW, the choice affects credible-set reporting while preserving
+<p>For PIW, the choice affects credible-set reporting while preserving
 the selected posterior and PIPs. For IW, it also controls whether
 single-effect fallback is triggered, so changing the matrix can change
 the reported PIPs. With <code>ser_fallback = FALSE</code>, IW retains
@@ -208,13 +208,13 @@ purity values; it does not recompute or filter the sets.</p>
 <td>Number of fitted single-effect components</td>
 </tr>
 <tr class="even">
-<td>AIW input <code>L</code>
+<td>PIW input <code>L</code>
 </td>
 <td>Candidate component counts to compare, such as <code>1:5</code>
 </td>
 </tr>
 <tr class="odd">
-<td>AIW <code>selected_L</code>
+<td>PIW <code>selected_L</code>
 </td>
 <td>Candidate selected by approximate evidence</td>
 </tr>
@@ -223,7 +223,7 @@ purity values; it does not recompute or filter the sets.</p>
 <td>Number of final credible sets after purity filtering</td>
 </tr>
 <tr class="odd">
-<td>AIW <code>selected_active_L</code>
+<td>PIW <code>selected_active_L</code>
 </td>
 <td>Number of distinct positive-variance active locations in the
 selected approximation</td>
@@ -235,16 +235,16 @@ credible-set counts. It can be smaller than the fitted component count,
 including zero. A successful fit reporting zero sets is different from a
 failed fit.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">aiw</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"reported_L"</span>, <span class="st">"eta0"</span>, <span class="st">"lambda"</span>, <span class="st">"converged"</span><span class="op">)</span><span class="op">]</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">piw</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"reported_L"</span>, <span class="st">"eta0"</span>, <span class="st">"lambda"</span>, <span class="st">"converged"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;   reported_L eta0 lambda converged</span></span>
 <span><span class="co">#&gt; 1          2  Inf  1e-05      TRUE</span></span>
-<span><span class="fu"><a href="../reference/credible_sets.html">credible_sets</a></span><span class="op">(</span><span class="va">aiw</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/credible_sets.html">credible_sets</a></span><span class="op">(</span><span class="va">piw</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [[1]]</span></span>
 <span><span class="co">#&gt; [1] 10</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; [[2]]</span></span>
 <span><span class="co">#&gt; [1] 30</span></span>
-<span><span class="va">aiw</span><span class="op">$</span><span class="va">sets</span><span class="op">$</span><span class="va">purity</span></span>
+<span><span class="va">piw</span><span class="op">$</span><span class="va">sets</span><span class="op">$</span><span class="va">purity</span></span>
 <span><span class="co">#&gt;    min.abs.corr mean.abs.corr median.abs.corr</span></span>
 <span><span class="co">#&gt; L1            1             1               1</span></span>
 <span><span class="co">#&gt; L2            1             1               1</span></span></code></pre></div>
@@ -254,9 +254,9 @@ failed fit.</p>
 </h2>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"SuSiE-IW"</span>, <span class="st">"SuSiE-AIW"</span><span class="op">)</span>,</span>
-<span>  converged <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">iw</span><span class="op">$</span><span class="va">converged</span>, <span class="va">aiw</span><span class="op">$</span><span class="va">converged</span><span class="op">)</span>,</span>
-<span>  reported_L <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">iw</span><span class="op">$</span><span class="va">reported_L</span>, <span class="va">aiw</span><span class="op">$</span><span class="va">reported_L</span><span class="op">)</span></span>
+<span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"SuSiE-IW"</span>, <span class="st">"SuSiE-PIW"</span><span class="op">)</span>,</span>
+<span>  converged <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">iw</span><span class="op">$</span><span class="va">converged</span>, <span class="va">piw</span><span class="op">$</span><span class="va">converged</span><span class="op">)</span>,</span>
+<span>  reported_L <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">iw</span><span class="op">$</span><span class="va">reported_L</span>, <span class="va">piw</span><span class="op">$</span><span class="va">reported_L</span><span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
@@ -271,7 +271,7 @@ failed fit.</p>
 <td align="right">2</td>
 </tr>
 <tr class="even">
-<td align="left">SuSiE-AIW</td>
+<td align="left">SuSiE-PIW</td>
 <td align="left">TRUE</td>
 <td align="right">2</td>
 </tr>
@@ -279,10 +279,10 @@ failed fit.</p>
 </table>
 <p>For IW, <code>converged</code> combines the core posterior stopping
 rule, final parameter stationarity, and convergence of any single-effect
-fallback. For AIW, it requires RSS and parameter convergence of the
+fallback. For PIW, it requires RSS and parameter convergence of the
 <strong>selected candidate</strong>.
-<code>aiw$diagnostics$all_candidates_converged</code> separately checks
-every candidate, including those not selected. In AIW’s posterior and
+<code>piw$diagnostics$all_candidates_converged</code> separately checks
+every candidate, including those not selected. In PIW’s posterior and
 optimizer blocks, <code>converged</code> describes the selected
 candidate and <code>all_candidates_converged</code> summarizes all
 candidates. These checks do not certify a global optimum.</p>
@@ -347,7 +347,7 @@ the IW ELBO even when a fallback supplies the reported posterior.</p>
 <span><span class="co">#&gt; [1] 1e-04</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $relative_change</span></span>
-<span><span class="co">#&gt; [1] 1.940875e-05</span></span>
+<span><span class="co">#&gt; [1] 1.940874e-05</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $elbo_decreases</span></span>
 <span><span class="co">#&gt; [1] 0</span></span></code></pre></div>
@@ -363,10 +363,10 @@ optimizer status alongside the ELBO:</p>
 <span>  <span class="st">"iteration"</span>, <span class="st">"elbo"</span>, <span class="st">"eta0"</span>, <span class="st">"lambda"</span>, <span class="st">"optimizer_converged"</span></span>
 <span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   iteration     elbo     eta0 lambda optimizer_converged</span></span>
-<span><span class="co">#&gt; 1         1 129.4342 99644785  1e-05                TRUE</span></span>
-<span><span class="co">#&gt; 2         2 130.4058 99644785  1e-05                TRUE</span></span>
-<span><span class="co">#&gt; 3         3 130.4348 99644785  1e-05                TRUE</span></span>
-<span><span class="co">#&gt; 4         4 130.4373 99644785  1e-05                TRUE</span></span>
+<span><span class="co">#&gt; 1         1 129.4342 99038555  1e-05                TRUE</span></span>
+<span><span class="co">#&gt; 2         2 130.4058 99072553  1e-05                TRUE</span></span>
+<span><span class="co">#&gt; 3         3 130.4348 99072553  1e-05                TRUE</span></span>
+<span><span class="co">#&gt; 4         4 130.4373 99072553  1e-05                TRUE</span></span>
 <span><span class="va">iw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">optimizer</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"converged"</span>, <span class="st">"status"</span>, <span class="st">"stationarity_error"</span>,</span>
 <span>                           <span class="st">"stationarity_tolerance"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; $converged</span></span>
@@ -376,19 +376,19 @@ optimizer status alongside the ELBO:</p>
 <span><span class="co">#&gt; [1] "converged"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $stationarity_error</span></span>
-<span><span class="co">#&gt; [1] 0.0002419679</span></span>
+<span><span class="co">#&gt; [1] 0.0003541686</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $stationarity_tolerance</span></span>
 <span><span class="co">#&gt; [1] 0.003643175</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="inspect-every-aiw-candidate">Inspect every AIW candidate<a class="anchor" aria-label="anchor" href="#inspect-every-aiw-candidate"></a>
+<h2 id="inspect-every-piw-candidate">Inspect every PIW candidate<a class="anchor" aria-label="anchor" href="#inspect-every-piw-candidate"></a>
 </h2>
-<p>AIW’s approximate evidence score compares candidates; it is not an
+<p>PIW’s approximate evidence score compares candidates; it is not an
 iteration trace or a guaranteed variational lower bound. Check the RSS
 and parameter flags separately for each candidate:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">aiw</span><span class="op">$</span><span class="va">scores</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">piw</span><span class="op">$</span><span class="va">scores</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"L"</span>, <span class="st">"objective"</span>, <span class="st">"rss_iterations"</span>, <span class="st">"rss_converged"</span>, <span class="st">"parameter_converged"</span></span>
 <span><span class="op">)</span><span class="op">]</span>, digits <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -428,17 +428,17 @@ stored under character names such as <code>"1"</code>, <code>"2"</code>,
 and <code>"3"</code>. For example, plot the selected candidate’s
 <strong>RSS ELBO</strong>:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">candidate</span> <span class="op">&lt;-</span> <span class="va">aiw</span><span class="op">$</span><span class="va">aiw</span><span class="op">$</span><span class="va">fits</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">aiw</span><span class="op">$</span><span class="va">selected_L</span><span class="op">)</span><span class="op">]</span><span class="op">]</span></span>
+<code class="sourceCode R"><span><span class="va">candidate</span> <span class="op">&lt;-</span> <span class="va">piw</span><span class="op">$</span><span class="va">piw</span><span class="op">$</span><span class="va">fits</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">piw</span><span class="op">$</span><span class="va">selected_L</span><span class="op">)</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">candidate</span><span class="op">$</span><span class="va">elbo</span><span class="op">)</span>, <span class="va">candidate</span><span class="op">$</span><span class="va">elbo</span>, type <span class="op">=</span> <span class="st">"b"</span>, pch <span class="op">=</span> <span class="fl">16</span>,</span>
 <span>     xlab <span class="op">=</span> <span class="st">"Iteration"</span>, ylab <span class="op">=</span> <span class="st">"RSS ELBO"</span>,</span>
-<span>     main <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"AIW candidate: L ="</span>, <span class="va">aiw</span><span class="op">$</span><span class="va">selected_L</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="convergence-diagnostics_files/figure-html/aiw-rss-elbo-1.png" class="r-plt" alt="" width="100%"></p>
-<p>AIW selects the smallest candidate within
-<code>selection_tolerance</code> of the maximum score (default
+<span>     main <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"PIW candidate: L ="</span>, <span class="va">piw</span><span class="op">$</span><span class="va">selected_L</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="convergence-diagnostics_files/figure-html/piw-rss-elbo-1.png" class="r-plt" alt="" width="100%"></p>
+<p>PIW selects the smallest candidate within
+<code>selection_tolerance</code> of the maximum eligible score (default
 <code>1e-3</code>). Thus a numerical tie need not select the literal
 maximizer. If the selected candidate is the largest count tried,
 consider whether the candidate range is broad enough for the locus.</p>
-<p>Repeated component modes are aggregated when constructing the AIW
+<p>Repeated component modes are aggregated when constructing the PIW
 active block. Exactly zero prior variances are excluded from that block;
 small positive variances remain. <code>selected_gamma</code> contains
 the distinct active locations, while
@@ -457,11 +457,11 @@ parameter, or supply both to fix both:</p>
 <span>  v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>  lambda_fixed <span class="op">=</span> <span class="fl">0.001</span>, max_iter <span class="op">=</span> <span class="fl">500</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">fixed_eta</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_aiw.html">susie_aiw</a></span><span class="op">(</span></span>
+<span><span class="va">fixed_eta</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_piw.html">susie_piw</a></span><span class="op">(</span></span>
 <span>  v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,</span>
 <span>  eta0_fixed <span class="op">=</span> <span class="fl">200</span>, max_iter <span class="op">=</span> <span class="fl">500</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">fixed_both</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_aiw.html">susie_aiw</a></span><span class="op">(</span></span>
+<span><span class="va">fixed_both</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_piw.html">susie_piw</a></span><span class="op">(</span></span>
 <span>  v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,</span>
 <span>  lambda_fixed <span class="op">=</span> <span class="fl">0.001</span>, eta0_fixed <span class="op">=</span> <span class="fl">200</span>, max_iter <span class="op">=</span> <span class="fl">500</span></span>
 <span><span class="op">)</span></span>
@@ -477,9 +477,9 @@ the required matrices. For estimation, <code>lambda_min</code> and
 <p>IW requires positive finite eta0 and estimates it within
 <code>eta0_bounds</code>, default <code>c(1, 1e8)</code>. To fit the
 infinite-concentration IW limit, use ordinary SuSiE-RSS with the desired
-regularized reference. AIW accepts <code>eta0_fixed = Inf</code>.</p>
+regularized reference. PIW accepts <code>eta0_fixed = Inf</code>.</p>
 <div class="section level3">
-<h3 id="aiw-parameter-estimation-methods">AIW parameter estimation methods<a class="anchor" aria-label="anchor" href="#aiw-parameter-estimation-methods"></a>
+<h3 id="piw-parameter-estimation-methods">PIW parameter estimation methods<a class="anchor" aria-label="anchor" href="#piw-parameter-estimation-methods"></a>
 </h3>
 <p>The default <code>parameter_method = "normal"</code> profiles eta0
 analytically and optimizes lambda using a normal working likelihood. It
@@ -488,11 +488,11 @@ parameter estimates</strong> for the final candidate score.</p>
 <p>Use <code>parameter_method = "joint_t"</code> to jointly optimize the
 inactive Student-t likelihood instead:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">aiw_joint</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_aiw.html">susie_aiw</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="va">piw_joint</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_piw.html">susie_piw</a></span><span class="op">(</span></span>
 <span>  v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,</span>
 <span>  parameter_method <span class="op">=</span> <span class="st">"joint_t"</span>, max_iter <span class="op">=</span> <span class="fl">500</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">aiw_joint</span><span class="op">$</span><span class="va">parameter_method</span></span>
+<span><span class="va">piw_joint</span><span class="op">$</span><span class="va">parameter_method</span></span>
 <span><span class="co">#&gt; [1] "joint_t"</span></span></code></pre></div>
 <p>Both methods preserve the frozen RSS candidate posterior, active
 likelihood term, and full KL penalty. Both respect fixed parameters and
@@ -504,9 +504,9 @@ has no imposed positive lower bound.</p>
 <div class="section level3">
 <h3 id="rss-ridge-versus-estimated-shrinkage">RSS ridge versus estimated shrinkage<a class="anchor" aria-label="anchor" href="#rss-ridge-versus-estimated-shrinkage"></a>
 </h3>
-<p>AIW uses <code>rss_ridge = 1e-4</code> for all RSS candidate fits and
+<p>PIW uses <code>rss_ridge = 1e-4</code> for all RSS candidate fits and
 the active likelihood. The estimated lambda regularizes the inactive
-reference in the AIW score. These are separate parameters with different
+reference in the PIW score. These are separate parameters with different
 roles; estimating lambda does not refit the RSS candidates.</p>
 </div>
 </div>
@@ -517,8 +517,8 @@ roles; estimating lambda does not refit the RSS candidates.</p>
 <code class="sourceCode R"><span><span class="va">iw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">parameters</span></span>
 <span><span class="co">#&gt;   parameter        value estimated   status</span></span>
 <span><span class="co">#&gt; 1    lambda 1.000000e-05      TRUE    lower</span></span>
-<span><span class="co">#&gt; 2      eta0 9.964479e+07      TRUE interior</span></span>
-<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">aiw</span><span class="op">$</span><span class="va">scores</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span><span class="co">#&gt; 2      eta0 9.907255e+07      TRUE interior</span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">piw</span><span class="op">$</span><span class="va">scores</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"L"</span>, <span class="st">"lambda"</span>, <span class="st">"lambda_boundary"</span>, <span class="st">"eta0"</span>, <span class="st">"eta0_status"</span>, <span class="st">"eta0_identifiable"</span></span>
 <span><span class="op">)</span><span class="op">]</span>, digits <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -569,7 +569,7 @@ roles; estimating lambda does not refit the RSS candidates.</p>
 solution. A parameter supplied through <code>lambda_fixed</code> or
 <code>eta0_fixed</code> is recorded as fixed. Neither condition is
 itself an optimization failure.</p>
-<p>Under AIW’s default normal profile, <code>eta0 = Inf</code> can arise
+<p>Under PIW’s default normal profile, <code>eta0 = Inf</code> can arise
 at the sampling-variance floor. It is also used by convention when the
 active quadratic is zero and eta0 is unidentified. Use
 <code>eta0_status</code> and <code>eta0_identifiable</code> to
@@ -593,7 +593,7 @@ than infinity.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $iterations</span></span>
 <span><span class="co">#&gt; [1] NA</span></span>
-<span><span class="va">aiw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">purity</span></span>
+<span><span class="va">piw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">purity</span></span>
 <span><span class="co">#&gt; $matrix</span></span>
 <span><span class="co">#&gt; [1] "R0"</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -608,21 +608,21 @@ than infinity.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $reported_L</span></span>
 <span><span class="co">#&gt; [1] 2</span></span>
-<span><span class="fu"><a href="../reference/credible_sets.html">credible_sets</a></span><span class="op">(</span><span class="va">aiw</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/credible_sets.html">credible_sets</a></span><span class="op">(</span><span class="va">piw</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [[1]]</span></span>
 <span><span class="co">#&gt; [1] 10</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; [[2]]</span></span>
 <span><span class="co">#&gt; [1] 30</span></span></code></pre></div>
-<p>AIW retains the selected candidate’s PIPs when filtering its credible
-sets. Extracting another candidate with <code>L = aiw$reported_L</code>
+<p>PIW retains the selected candidate’s PIPs when filtering its credible
+sets. Extracting another candidate with <code>L = piw$reported_L</code>
 instead gives a different fitted posterior, and that candidate needs its
 own purity filtering. That alternative exists in
-<code>aiw$aiw$fits</code> only if it was included in the candidate grid
+<code>piw$piw$fits</code> only if it was included in the candidate grid
 and <code>keep_fits = TRUE</code>. When <code>reported_L = 0</code>,
 there is no zero-component candidate to extract. Parameters for an
 alternative candidate come from its own row of
-<code>aiw$scores</code>.</p>
+<code>piw$scores</code>.</p>
 <p>IW defaults to <code>ser_fallback = TRUE</code>: it replaces its
 reported posterior with a single-effect RSS fit when the core solution
 has at most one pure set. The chosen purity matrix controls the trigger
@@ -631,7 +631,7 @@ and the final filtering. The core solution remains in
 The aggregate convergence flag still checks the core fit even when
 fallback succeeds.</p>
 <p>Set <code>ser_fallback = FALSE</code> to report the core IW posterior
-directly. AIW has no such replacement. Optional IW SER partitioning is
+directly. PIW has no such replacement. Optional IW SER partitioning is
 experimental and off by default; its child groups do not individually
 inherit the parent’s requested coverage. Inspect their actual
 probabilities in <code>sets$coverage</code>.</p>
@@ -639,21 +639,28 @@ probabilities in <code>sets$coverage</code>.</p>
 <div class="section level2">
 <h2 id="handle-a-fit-that-does-not-converge">Handle a fit that does not converge<a class="anchor" aria-label="anchor" href="#handle-a-fit-that-does-not-converge"></a>
 </h2>
-<p>An AIW RSS iteration-limit warning does not abort candidate
-selection. AIW scores and retains the final iterate, including it in the
-same comparison as converged fits. No candidate is silently omitted or
-given a different ridge. Invalid fits and non-finite scores remain
+<p>A PIW RSS iteration-limit warning does not abort candidate selection.
+PIW scores and retains the final iterate for diagnostics, but the
+default <code>selection = "converged"</code> excludes it from selection.
+Set <code>selection = "all"</code> to include it in the same comparison
+as converged fits. The score tolerance is applied within this eligible
+pool; <code>scores$eligible</code> records membership. Parameter
+convergence is reported separately and does not filter eligibility. No
+candidate is given a different ridge. If no RSS fit converges, the
+default rule errors; increase <code>max_iter</code>, include
+<code>L = 1</code> with at least two iterations, or explicitly use
+<code>"all"</code>. Invalid fits and non-finite scores remain
 errors.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_aiw.html">susie_aiw</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, max_iter <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
-<span><span class="va">result</span><span class="op">$</span><span class="va">scores</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"L"</span>, <span class="st">"selected"</span>, <span class="st">"objective"</span>, <span class="st">"rss_converged"</span>,</span>
+<code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_piw.html">susie_piw</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, max_iter <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
+<span><span class="va">result</span><span class="op">$</span><span class="va">scores</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"L"</span>, <span class="st">"selected"</span>, <span class="st">"eligible"</span>, <span class="st">"objective"</span>, <span class="st">"rss_converged"</span>,</span>
 <span>                  <span class="st">"rss_iterations"</span>, <span class="st">"rss_last_elbo_change"</span>, <span class="st">"parameter_converged"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">result</span><span class="op">$</span><span class="va">converged</span>                          <span class="co"># Selected RSS and parameter convergence</span></span>
 <span><span class="va">result</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">all_candidates_converged</span></span>
 <span><span class="va">result</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">selection</span>              <span class="co"># Selected L and nonconverged candidate lists</span></span>
 <span><span class="co"># With keep_fits = TRUE (the default), inspect an incomplete candidate's trace:</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">L</span> <span class="kw">in</span> <span class="va">result</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">selection</span><span class="op">$</span><span class="va">rss_nonconverged_L</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">aiw</span><span class="op">$</span><span class="va">fits</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">L</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">elbo</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">piw</span><span class="op">$</span><span class="va">fits</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">L</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">elbo</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <p>An unconverged selected RSS fit or parameter search produces a
 warning and <code>converged = FALSE</code>, but the selected posterior
@@ -662,9 +669,9 @@ incompletely optimized competitors; those warnings and candidate flags
 remain visible even with <code>keep_fits = FALSE</code>. The final ELBO
 change is NA if fewer than two ELBO values are available.</p>
 <p>Consider a larger <code>max_iter</code> for an incomplete fit,
-especially an unconverged winner or close competitor. RSS ELBO and AIW
+especially an unconverged winner or close competitor. RSS ELBO and PIW
 score are different quantities: a rising RSS ELBO does not imply a
-monotone AIW score. A large current score gap is not a bound on a
+monotone PIW score. A large current score gap is not a bound on a
 competitor’s eventual score. For parameter stationarity failures,
 inspect <code>diagnostics$optimizer</code> and the parameter statuses.
 Also check that summary statistics and LD have consistent variant
@@ -689,7 +696,7 @@ the tutorials for offline use:</p>
 release of susieR is sufficient. susieRobust itself requires no compiled
 code or Python runtime.</p>
 <p>For complete argument definitions, use <code><a href="../reference/susie_iw.html">?susie_iw</a></code> and
-<code><a href="../reference/susie_aiw.html">?susie_aiw</a></code>. The <a href="https://github.com/stephenslab/susieRobust/blob/main/DEVELOPMENT.md" class="external-link">development
+<code><a href="../reference/susie_piw.html">?susie_piw</a></code>. The <a href="https://github.com/stephenslab/susieRobust/blob/main/DEVELOPMENT.md" class="external-link">development
 guide</a> describes the algorithms, source organization, and local
 development workflow. The <a href="https://github.com/stephenslab/susieRobust/tree/main/validation" class="external-link">validation
 records</a> document numerical and compatibility checks.</p>

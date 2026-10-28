@@ -46,29 +46,29 @@
 
 <div id="code-architecture-and-development" class="section level1">
 
-<p>susieRobust implements SuSiE-IW and SuSiE-AIW through two public fitting functions, method-specific inference modules, and shared input and reporting infrastructure. Mathematical likelihoods, numerical optimizers, and result assembly have separate responsibilities. R loads the package namespace as a unit; alphabetical file order does not determine execution order.</p>
+<p>susieRobust implements SuSiE-IW and SuSiE-PIW through two public fitting functions, method-specific inference modules, and shared input and reporting infrastructure. Mathematical likelihoods, numerical optimizers, and result assembly have separate responsibilities. R loads the package namespace as a unit; alphabetical file order does not determine execution order.</p>
 <div class="section level2">
 <h2 id="architecture">Architecture<a class="anchor" aria-label="anchor" href="#architecture"></a></h2>
 <p>The public interfaces define the user-facing contract: argument defaults, input conventions, return values, and documentation. The fitting cores control inference. Likelihood modules evaluate mathematical quantities, optimizer modules select parameter values, and result modules assemble diagnostics and stored output without performing posterior updates.</p>
 <pre class="mermaid"><code>flowchart TD
-    API["Public interfaces: susie_iw and susie_aiw"] --&gt; Inputs["Summary conversion and input validation"]
+    API["Public interfaces: susie_iw and susie_piw"] --&gt; Inputs["Summary conversion and input validation"]
     Inputs --&gt; IW["iw_fit: coordinate ascent"]
-    Inputs --&gt; AIW["aiw_fit: RSS candidates and model selection"]
+    Inputs --&gt; PIW["aiw_fit: RSS candidates and model selection"]
     IW -.-&gt; Math["Likelihood calculations and constrained optimization"]
-    AIW -.-&gt; Math
+    PIW -.-&gt; Math
     IW --&gt; IWOutput["IW result assembly, optional SER fallback, and purity filtering"]
-    AIW --&gt; AIWOutput["Selected RSS posterior, purity filtering, and AIW result assembly"]
+    PIW --&gt; AIWOutput["Selected RSS posterior, purity filtering, and PIW result assembly"]
     IWOutput --&gt; Result["Returned posterior, credible sets, and diagnostics"]
     AIWOutput --&gt; Result</code></pre>
-<p>Shared summary conversion normalizes either <code>v</code> or <code>z</code> and records the input convention. Method-specific validators enforce parameter domains and controls. IW alternates posterior and parameter updates. AIW freezes one RSS posterior per candidate L, estimates mismatch parameters, and compares candidate scores. The reported number of effects is the final credible-set count after filtering. The plotting and summary layers consume the returned objects without rerunning inference or silently recomputing credible sets.</p>
+<p>Shared summary conversion normalizes either <code>v</code> or <code>z</code> and records the input convention. Method-specific validators enforce parameter domains and controls. IW alternates posterior and parameter updates. PIW freezes one RSS posterior per candidate L, estimates mismatch parameters, and compares candidate scores. The reported number of effects is the final credible-set count after filtering. The plotting and summary layers consume the returned objects without rerunning inference or silently recomputing credible sets.</p>
 <div class="section level3">
 <h3 id="public-api">Public API<a class="anchor" aria-label="anchor" href="#public-api"></a></h3>
 <table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Export</th>
 <th>Contract</th>
 </tr></thead><tbody><tr><td><code><a href="reference/susie_iw.html">susie_iw()</a></code></td>
 <td>Fit IW and apply its reporting policy; return a <code>susie_iw</code>/<code>susie</code> object</td>
-</tr><tr><td><code><a href="reference/susie_aiw.html">susie_aiw()</a></code></td>
-<td>Compare AIW candidates and retain the selected RSS posterior; return a <code>susie_aiw</code>/<code>susie</code> object</td>
+</tr><tr><td><code><a href="reference/susie_piw.html">susie_piw()</a></code></td>
+<td>Compare PIW candidates and retain the selected RSS posterior; return a <code>susie_piw</code>/<code>susie</code> object</td>
 </tr><tr><td><code><a href="reference/credible_sets.html">credible_sets()</a></code></td>
 <td>Extract the stored credible-set membership vectors</td>
 </tr><tr><td><code><a href="reference/summarize_fit.html">summarize_fit()</a></code></td>
@@ -103,18 +103,18 @@
 <td>Optional single-effect replacement and experimental set partitioning</td>
 </tr></tbody></table></div>
 <div class="section level3">
-<h3 id="aiw-modules">AIW modules<a class="anchor" aria-label="anchor" href="#aiw-modules"></a></h3>
+<h3 id="piw-modules">PIW modules<a class="anchor" aria-label="anchor" href="#piw-modules"></a></h3>
 <table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>File</th>
 <th>Responsibility</th>
-</tr></thead><tbody><tr><td><a href="R/susie-aiw.R">susie-aiw.R</a></td>
-<td>Public interface, documentation, AIW-specific option validation, and public-result projection</td>
+</tr></thead><tbody><tr><td><a href="R/susie-piw.R">susie-piw.R</a></td>
+<td>Public interface, documentation, PIW-specific option validation, and public-result projection</td>
 </tr><tr><td><a href="R/aiw-fit.R">aiw-fit.R</a></td>
 <td>Candidate loop, selection, purity filtering, result assembly, and diagnostics</td>
 </tr><tr><td><a href="R/aiw-likelihood.R">aiw-likelihood.R</a></td>
 <td>Component modes, duplicate aggregation, active score, inactive t density, normal profile, and cached spectra</td>
 </tr><tr><td><a href="R/aiw-optimization.R">aiw-optimization.R</a></td>
 <td>Method dispatch, normal-profile search, and optional joint t search</td>
-</tr></tbody></table><p>Read these in that order. The public function calls shared data validation once, normalizes AIW options with <code>aiw_validate_options()</code>, then passes one named <code>inputs</code> list to <code>aiw_fit(inputs, supplied_call)</code>. Defaults live in the public signature. No internal fitting or validation function repeats that signature. The nested <code>aiw$call</code> records the original public invocation.</p>
+</tr></tbody></table><p>Read these in that order. The public function calls shared data validation once, normalizes PIW options with <code>aiw_validate_options()</code>, then passes one named <code>inputs</code> list to <code>aiw_fit(inputs, supplied_call)</code>. Defaults live in the public signature. No internal fitting or validation function repeats that signature. The nested <code>piw$call</code> (also available as <code>aiw$call</code>) records the original public invocation.</p>
 </div>
 <div class="section level3">
 <h3 id="shared-infrastructure">Shared infrastructure<a class="anchor" aria-label="anchor" href="#shared-infrastructure"></a></h3>
@@ -148,7 +148,7 @@
 <p>The package adapters pass the working size <code>N - 1</code> as <code>n</code>; upstream RSS retains the supplied sample size <code>N</code>. The cross-product conversion agrees, while the fitting settings also include each method’s model, prior, and LD conventions.</p>
 <p>The regularized reference is</p>
 <p>[ R() = (1-)R_0 + I. ]</p>
-<p>For either parameter, <code>NULL</code> means estimate and a scalar means fix exactly. Fixed values take precedence over estimation bounds and starting values. Lambda is always in <code>[0, 1]</code>; free lambda is constrained to the supplied subinterval. IW requires positive finite eta0; its infinite-concentration limit can be fitted directly with SuSiE-RSS using the same regularized LD. AIW retains an explicit calculation for fixed or estimated infinite eta0. Equal lambda bounds also represent a fixed parameter. Fixing parameters does not freeze the posterior updates.</p>
+<p>For either parameter, <code>NULL</code> means estimate and a scalar means fix exactly. Fixed values take precedence over estimation bounds and starting values. Lambda is always in <code>[0, 1]</code>; free lambda is constrained to the supplied subinterval. IW requires positive finite eta0; its infinite-concentration limit can be fitted directly with SuSiE-RSS using the same regularized LD. PIW retains an explicit calculation for fixed or estimated infinite eta0. Equal lambda bounds also represent a fixed parameter. Fixing parameters does not freeze the posterior updates.</p>
 </div>
 <div class="section level2">
 <h2 id="iw-inference">IW inference<a class="anchor" aria-label="anchor" href="#iw-inference"></a></h2>
@@ -191,13 +191,13 @@
 </div>
 </div>
 <div class="section level2">
-<h2 id="aiw-inference">AIW inference<a class="anchor" aria-label="anchor" href="#aiw-inference"></a></h2>
+<h2 id="piw-inference">PIW inference<a class="anchor" aria-label="anchor" href="#piw-inference"></a></h2>
 <div class="section level3">
 <h3 id="id_1-fit-rss-once-for-each-candidate-l">1. Fit RSS once for each candidate L<a class="anchor" aria-label="anchor" href="#id_1-fit-rss-once-for-each-candidate-l"></a></h3>
 <p><code>aiw_fit()</code> forms the fixed RSS reference</p>
 <p>[ R_{}=(1-)R_0+ ,I. ]</p>
 <p>The default ridge is <code>1e-4</code>. RSS uses residual variance one and does not estimate it. After each candidate fit, its final posterior, prior variances, and KL terms stay fixed during mismatch-parameter estimation. The active likelihood uses the same Rrss. The estimated lambda never changes these RSS fits.</p>
-<p>An RSS iteration-limit failure produces a warning; its final iterate is scored and retained. The candidate table records RSS convergence, iteration count and final ELBO change. Invalid fits and non-finite scores remain errors. The code does not discard candidates or automatically adjust the ridge.</p>
+<p>An RSS iteration-limit failure produces a warning; its final iterate is scored and retained. The candidate table records RSS convergence, iteration count and final ELBO change. Invalid fits and non-finite scores remain errors. The code retains all candidates for diagnostics and does not automatically adjust the ridge. By default, only RSS-converged fits are eligible for selection; <code>selection = "all"</code> also admits nonconverged final iterates. If no candidate is eligible, selection errors. Parameter stationarity does not filter the pool.</p>
 </div>
 <div class="section level3">
 <h3 id="id_2-select-component-modes-and-aggregate-positive-variance-effects">2. Select component modes and aggregate positive-variance effects<a class="anchor" aria-label="anchor" href="#id_2-select-component-modes-and-aggregate-positive-variance-effects"></a></h3>
@@ -226,7 +226,7 @@
 <h3 id="id_5-score-and-select-the-candidate">5. Score and select the candidate<a class="anchor" aria-label="anchor" href="#id_5-score-and-select-the-candidate"></a></h3>
 <p>The full comparison remains</p>
 <pre class="text"><code><span><span class="va">objective</span> <span class="op">=</span> <span class="va">active_loglik</span> <span class="op">+</span> <span class="va">inactive_loglik</span> <span class="op">-</span> <span class="va">KL</span></span></code></pre>
-<p>The inactive density has dimension J - selected_active_L and degrees of freedom eta0 + selected_active_L + 2. The selected RSS posterior is retained. <code>selection_tolerance</code> defaults to <code>1e-3</code>; the smallest original candidate L within that distance of the highest score wins. Its credible sets are filtered using the requested purity matrix, including when only one set is formed. The reported count can be zero.</p>
+<p>The inactive density has dimension J - selected_active_L and degrees of freedom eta0 + selected_active_L + 2. The selected RSS posterior is retained. <code>selection_tolerance</code> defaults to <code>1e-3</code>; the smallest original candidate L within that distance of the highest eligible score wins. Its credible sets are filtered using the requested purity matrix, including when only one set is formed. The reported count can be zero.</p>
 <p>The frozen-RSS posterior and dominant-configuration approximations remain; the score is not guaranteed to be a variational lower bound. The normal working log likelihood remains available as a diagnostic at the fitted parameters. The joint search additionally retains its normal initialization. <code>aiw$parameter_optimizations</code> contains the full searches; the earlier <code>aiw$lambda_optimizations</code> name is retained as an alias.</p>
 </div>
 </div>
@@ -239,10 +239,10 @@
 <table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Field</th>
 <th>Meaning</th>
 </tr></thead><tbody><tr><td>
-<code>selection</code> (AIW)</td>
+<code>selection</code> (PIW)</td>
 <td>Selected L, selected convergence, and nonconverged RSS/parameter candidate lists</td>
 </tr><tr><td><code>posterior</code></td>
-<td>IW ELBO stopping behavior; for AIW, selected/all-candidate RSS convergence and the candidate table</td>
+<td>IW ELBO stopping behavior; for PIW, selected/all-candidate RSS convergence and the candidate table</td>
 </tr><tr><td><code>optimizer</code></td>
 <td>Stationarity, search status, and attempts/candidate diagnostics</td>
 </tr><tr><td><code>parameters</code></td>
@@ -251,7 +251,7 @@
 <td>Whether SER was used and whether it converged</td>
 </tr><tr><td><code>purity</code></td>
 <td>Matrix choice, coverage, threshold, exact filtering, and reported count</td>
-</tr></tbody></table><p>The aggregate <code>converged</code> field is deliberately stricter than the underlying RSS flag or ELBO stopping flag alone. For AIW it combines the selected RSS and parameter convergence; <code>diagnostics$all_candidates_converged</code> checks the whole comparison. An unconverged winner is returned with <code>converged = FALSE</code>. For IW a successful fallback cannot hide an unconverged core approximation.</p>
+</tr></tbody></table><p>The aggregate <code>converged</code> field is deliberately stricter than the underlying RSS flag or ELBO stopping flag alone. For PIW it combines the selected RSS and parameter convergence; <code>diagnostics$all_candidates_converged</code> checks the whole comparison. An unconverged winner is returned with <code>converged = FALSE</code>. For IW a successful fallback cannot hide an unconverged core approximation.</p>
 </div>
 <div class="section level2">
 <h2 id="dependency-boundary">Dependency boundary<a class="anchor" aria-label="anchor" href="#dependency-boundary"></a></h2>
@@ -278,7 +278,7 @@
 </td>
 <td>First-sweep initialization and objectives against saved reference values; spectral moments; continuous optimization against saved dense benchmarks; independent GIG quadrature</td>
 </tr><tr><td><code>test-iw-aiw-options.R</code></td>
-<td>Free/fixed modes, independent fixed-eta likelihoods, AIW’s normal limit, large finite IW concentration, purity choices, deterministic filtering, and failure diagnostics</td>
+<td>Free/fixed modes, independent fixed-eta likelihoods, PIW’s normal limit, large finite IW concentration, purity choices, deterministic filtering, and failure diagnostics</td>
 </tr><tr><td><code>test-iw-aiw-susier.R</code></td>
 <td>The shared upstream adapter retains posterior fields and PIPs, and avoid preliminary purity subsampling on large diffuse sets</td>
 </tr><tr><td><code>test-iw-aiw-reporting.R</code></td>

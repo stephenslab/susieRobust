@@ -1,7 +1,7 @@
 # Getting started with susieRobust
 
 **susieRobust** fine-maps genetic associations when reference LD differs
-from study LD. **AIW** selects the number of SuSiE-RSS components using
+from study LD. **PIW** selects the number of SuSiE-RSS components using
 an approximate evidence score. **IW** fits a model with an uncertain LD
 matrix.
 
@@ -31,14 +31,14 @@ points(coalescent_example$causal, v[coalescent_example$causal],
 
 ![](getting-started_files/figure-html/marginal-associations-1.png)
 
-## Fit AIW, RSS, and IW
+## Fit PIW, RSS, and IW
 
-AIW compares component counts from 1 to 10. RSS and IW use 10
+PIW compares component counts from 1 to 10. RSS and IW use 10
 components. All three fits below use the same reference LD.
 
 ``` r
 
-aiw <- susie_aiw(v = v, R0 = R0, N = N, L = 1:10, max_iter = 1000)
+piw <- susie_piw(v = v, R0 = R0, N = N, L = 1:10, max_iter = 1000)
 rss <- susieR::susie_rss(z = sqrt(N) * v, R = R0, L = 10, max_iter = 1000)
 iw <- susie_iw(v = v, R0 = R0, N = N, L = 10,
                max_iter = 1000, tol = 1e-6)
@@ -46,7 +46,7 @@ iw <- susie_iw(v = v, R0 = R0, N = N, L = 10,
 
 Here `sqrt(N) * v` contains Gaussian working z-scores. We omit `n` in
 `susie_rss()` to keep the same Gaussian summary-statistic convention as
-the `v` interface in AIW and IW.
+the `v` interface in PIW and IW.
 
 ## Compare posterior inclusion probabilities
 
@@ -66,7 +66,7 @@ sets.
 ``` r
 
 plot_comparison(
-  list("AIW: reference LD" = aiw, "RSS: reference LD" = rss,
+  list("PIW: reference LD" = piw, "RSS: reference LD" = rss,
        "IW: reference LD" = iw, "RSS: study LD (benchmark)" = rss_study),
   causal = coalescent_example$causal, ncol = 2
 )
@@ -76,17 +76,18 @@ plot_comparison(
 
 ## Inspect scores and convergence
 
-AIW selects the component count with the highest score (within its
-numerical tolerance). The RSS and IW traces show their optimization
-progress; their ELBO values are on different scales and should be read
-separately.
+PIW selects among RSS-converged fits by default, choosing the component
+count with the highest eligible score (within its numerical tolerance).
+Use `selection = "all"` to also allow nonconverged final iterates. The
+RSS and IW traces show their optimization progress; their ELBO values
+are on different scales and should be read separately.
 
 ``` r
 
 par(mfrow = c(1, 3), mar = c(4, 4, 2, 1))
-plot(aiw$scores$L, aiw$scores$objective, type = "b", pch = 16,
-     xlab = "Component count L", ylab = "AIW score", main = "AIW model selection")
-abline(v = aiw$selected_L, col = "firebrick", lty = 2)
+plot(piw$scores$L, piw$scores$objective, type = "b", pch = 16,
+     xlab = "Component count L", ylab = "PIW score", main = "PIW model selection")
+abline(v = piw$selected_L, col = "firebrick", lty = 2)
 plot(rss$elbo, type = "l", xlab = "Iteration", ylab = "ELBO",
      main = "RSS: reference LD")
 plot(iw$raw_fit$elbo, type = "l", xlab = "Iteration", ylab = "ELBO",

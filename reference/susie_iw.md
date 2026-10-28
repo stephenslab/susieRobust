@@ -210,7 +210,7 @@ interpreting a fit.
 
 ## See also
 
-[`susie_aiw()`](https://stephenslab.github.io/susieRobust/reference/susie_aiw.md),
+[`susie_piw()`](https://stephenslab.github.io/susieRobust/reference/susie_piw.md),
 [`credible_sets()`](https://stephenslab.github.io/susieRobust/reference/credible_sets.md),
 [`summarize_fit()`](https://stephenslab.github.io/susieRobust/reference/summarize_fit.md),
 [`plot_pip()`](https://stephenslab.github.io/susieRobust/reference/plot_pip.md)

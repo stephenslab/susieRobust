@@ -8,13 +8,13 @@ Summary and plot methods for robust SuSiE fits
 # S3 method for class 'susie_iw'
 summary(object, ...)
 
-# S3 method for class 'susie_aiw'
+# S3 method for class 'susie_piw'
 summary(object, ...)
 
 # S3 method for class 'susie_iw'
 plot(x, y = NULL, ...)
 
-# S3 method for class 'susie_aiw'
+# S3 method for class 'susie_piw'
 plot(x, y = NULL, ...)
 ```
 
