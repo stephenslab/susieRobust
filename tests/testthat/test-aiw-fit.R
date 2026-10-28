@@ -211,12 +211,15 @@ test_that("AIW assignment, spectral likelihoods, derivatives, and candidate sele
   check(incomplete$calls == 3L && nrow(incomplete$result$scores) == 3L,
         "RSS nonconvergence does not skip, retry, or abort later candidates")
   check(all(is.finite(incomplete$result$scores$objective)) &&
-          !any(incomplete$result$scores$rss_converged),
-        "Final unconverged iterates receive finite scores and keep their status")
+          identical(incomplete$result$scores$rss_converged, c(TRUE, FALSE, FALSE)),
+        "SER is recognized while incomplete multi-effect fits keep their status")
   check(all(is.na(incomplete$result$scores$rss_last_elbo_change)),
         "One RSS iteration has no finite ELBO increment to report")
-  check(!incomplete$result$converged && !incomplete$result$diagnostics$all_candidates_converged,
-        "An unconverged winner is returned with false convergence")
+  chosen <- incomplete$result$scores[incomplete$result$scores$selected, ]
+  check(identical(incomplete$result$converged,
+                  chosen$rss_converged && chosen$parameter_converged) &&
+          !incomplete$result$diagnostics$all_candidates_converged,
+        "Selected convergence accounts for exact SER and incomplete competitors")
 
   # Validation and fixed-reference stabilization.
   expect_error(fit_aiw_details(v, R0, N, L = 1.5), "distinct integer")

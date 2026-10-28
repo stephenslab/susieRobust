@@ -277,6 +277,13 @@ By default, only RSS-converged fits are eligible for selection;
 `selection = "all"` also admits nonconverged final iterates. If no candidate
 is eligible, selection errors. Parameter stationarity does not filter the pool.
 
+For `L = 1`, `aiw_validate_ser()` checks finite output, normalized probabilities,
+and exact Gaussian conditional moments at the upstream fitted prior variance.
+It marks the posterior converged, preserving `rss_converged_upstream` and
+recording `rss_convergence_reason = "single_effect_exact"`. This does not
+certify a global prior-variance optimum or override PIW parameter convergence.
+The public RSS iteration default is 100; the shared RSS adapter and IW are unchanged.
+
 ### 2. Select component modes and aggregate positive-variance effects
 
 `aiw_dominant_configuration()` takes each row's first maximum. The ordered

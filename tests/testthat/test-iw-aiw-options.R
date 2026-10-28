@@ -189,11 +189,12 @@ test_that("Fixed parameters, purity references, normal limits, and diagnostics",
           fallback$diagnostics$fallback$converged, "Core failure survives successful SER fallback")
   incomplete_aiw <- suppressWarnings(susie_piw(v = v, R0 = R0, N = N,
     L = 1:2, max_iter = 1, selection = "all"))
-  check(inherits(incomplete_aiw, "susie_piw") && !incomplete_aiw$converged &&
-          nrow(incomplete_aiw$scores) == 2L,
-        "Unconverged candidates are scored and a flagged result is returned")
-  check(identical(incomplete_aiw$diagnostics$selection$rss_nonconverged_L, 1:2),
-        "Every unconverged RSS candidate is listed")
+  check(inherits(incomplete_aiw, "susie_piw") &&
+          nrow(incomplete_aiw$scores) == 2L &&
+          !incomplete_aiw$diagnostics$all_candidates_converged,
+        "All candidates are scored and incomplete competitors remain visible")
+  check(identical(incomplete_aiw$diagnostics$selection$rss_nonconverged_L, 2L),
+        "Only the unfinished multi-effect candidate is listed")
   incomplete_aiw <- suppressWarnings(susie_piw(v = v, R0 = R0, N = N,
     L = 1:2, max_iter = 2))
   check(nrow(incomplete_aiw$scores) == 2L &&

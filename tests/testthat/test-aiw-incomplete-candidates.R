@@ -7,7 +7,7 @@ test_that("AIW distinguishes selected from all-candidate RSS convergence", {
   baseline <- do.call(susie_piw, args)
   expect_true(baseline$diagnostics$all_candidates_converged)
   winner <- baseline$selected_L
-  loser <- setdiff(args$L, winner)[1L]
+  loser <- setdiff(args$L[args$L > 1], winner)[1L]
   upstream <- iw_aiw_susie_ss_function()
   # Hold the numerical posterior fixed while varying only upstream status.
   # This tests that incomplete competitors are neither skipped nor penalized.

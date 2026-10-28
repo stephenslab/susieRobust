@@ -17,7 +17,7 @@ susie_piw(
   scaled_prior_variance = 0.2,
   estimate_prior_variance = TRUE,
   prior_weights = NULL,
-  max_iter = 200L,
+  max_iter = 100L,
   tol = 0.001,
   selection_tolerance = 0.001,
   coverage = 0.95,
@@ -71,7 +71,7 @@ to the working phenotype variance, as interpreted by \code{susieR}.}
 \item{prior_weights}{Nonnegative variant weights, normalized internally;
 \code{NULL} uses uniform weights. Weights are passed to \code{susieR}.}
 
-\item{max_iter, tol}{RSS iteration limit and absolute ELBO tolerance.}
+\item{max_iter, tol}{RSS iteration limit (default 100) and absolute ELBO tolerance.}
 
 \item{selection_tolerance}{Choose the smallest candidate L whose PIW score
 is within this nonnegative distance of the maximum. Default \code{1e-3}.}
@@ -179,8 +179,17 @@ scored for diagnostics. By default only RSS-converged candidates compete.
 Set \code{selection = "all"} to reproduce the previous all-fit selection rule.
 The score tolerance is applied within the eligible pool. If no candidate
 is eligible, an error asks you to increase \code{max_iter}, include \code{L = 1}, or
-explicitly choose \code{"all"}. Even a single-effect fit can be flagged incomplete
-by the upstream ELBO check if \code{max_iter = 1}; allow at least two iterations.
+explicitly choose \code{"all"}. For \code{L = 1}, the single-effect posterior is exact
+conditional on the upstream fitted prior variance and fixed residual variance.
+PIW validates finite posterior output, normalized nonnegative probabilities,
+and the closed-form conditional means and second moments, then marks RSS
+convergence as true even when \code{max_iter = 1}. Invalid output raises an error.
+This certifies the conditional posterior, not global prior-variance optimality.
+The original flag remains in \code{rss_converged_upstream}; the reason is
+\code{rss_convergence_reason = "single_effect_exact"} and
+\code{ser_posterior_verified = TRUE}. Parameter convergence is still checked
+separately. These fields are stored in \code{scores}, candidate fits, and the
+posterior diagnostics table.
 No candidate is retried with a different ridge. Invalid fits or non-finite
 scores still raise errors. The small ridge does not guarantee convergence.
 

@@ -1,5 +1,10 @@
 # susieRobust (development)
 
+- Default PIW RSS candidates to 100 iterations. Validate exact single-effect
+  posterior moments for L = 1 and recognize RSS convergence even after one
+  iteration, retaining the upstream convergence flag and verification reason.
+  PIW parameter-convergence checks remain separate.
+
 - Rename the public fitting function to `susie_piw()` (SuSiE-PIW), with
   print, summary, and plot methods for `susie_piw` objects. Retain
   `susie_aiw()` and the `$aiw` field as compatibility aliases; `$piw` is

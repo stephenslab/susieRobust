@@ -23,10 +23,30 @@ aiw_fit <- function(inputs, supplied_call) {
 
   for (i in seq_along(L_candidates)) {
     # 2. Fit RSS once for this candidate and freeze its posterior and priors.
-    fit <- fit_rss(v, R_rss, N, L_candidates[i],
-      scaled_prior_variance = inputs$scaled_prior_variance,
-      estimate_prior_variance = inputs$estimate_prior_variance,
-      prior_weights = inputs$prior_weights, max_iter = inputs$max_iter, tol = inputs$tol)
+    fit <- withCallingHandlers(
+      fit_rss(v, R_rss, N, L_candidates[i],
+        scaled_prior_variance = inputs$scaled_prior_variance,
+        estimate_prior_variance = inputs$estimate_prior_variance,
+        prior_weights = inputs$prior_weights, max_iter = inputs$max_iter, tol = inputs$tol),
+      warning = function(w) {
+        # Suppress only the upstream iteration-limit warning for SER; validate
+        # the returned posterior below. Other numerical warnings remain visible.
+        if (L_candidates[i] == 1L &&
+            grepl("^IBSS algorithm did not converge", conditionMessage(w))) {
+          invokeRestart("muffleWarning")
+        }
+      },
+      message = function(m) {
+        # Recent susieR also emits a message for the same iteration-limit event.
+        if (L_candidates[i] == 1L &&
+            grepl("IBSS algorithm did not converge", conditionMessage(m), fixed = TRUE)) {
+          invokeRestart("muffleMessage")
+        }
+      })
+    fit$rss_converged_upstream <- isTRUE(fit$converged)
+    fit$rss_convergence_reason <- "rss_elbo"
+    fit$ser_posterior_verified <- FALSE
+    if (L_candidates[i] == 1L) fit <- aiw_validate_ser(fit, v, R_rss, N)
     if (!isTRUE(fit$converged)) {
       warning("SuSiE-RSS did not converge for L = ", L_candidates[i],
         " within max_iter = ", inputs$max_iter,
@@ -75,7 +95,7 @@ aiw_fit <- function(inputs, supplied_call) {
   pool <- which(scores$eligible)
   if (!length(pool)) stop(
     'No RSS-converged candidate is available. Increase max_iter, include L = 1 ',
-    '(with at least two iterations), or use selection = "all".', call. = FALSE)
+    'or use selection = "all".', call. = FALSE)
   near_best <- pool[scores$objective[pool] >=
     max(scores$objective[pool]) - inputs$selection_tolerance]
   selected <- near_best[which.min(scores$L[near_best])]
@@ -128,8 +148,10 @@ aiw_build_result <- function(
       parameter_nonconverged_L = scores$L[!scores$parameter_converged]),
     posterior = list(converged = scores$rss_converged[selected],
       all_candidates_converged = all(scores$rss_converged),
-      criterion = "rss_elbo", max_iter = inputs$max_iter, tolerance = inputs$tol,
-      candidates = scores[, c("L", "rss_converged", "rss_iterations", "rss_last_elbo_change")]),
+      criterion = scores$rss_convergence_reason[selected],
+      max_iter = inputs$max_iter, tolerance = inputs$tol,
+      candidates = scores[, c("L", "rss_converged", "rss_converged_upstream",
+        "rss_convergence_reason", "ser_posterior_verified", "rss_iterations", "rss_last_elbo_change")]),
     optimizer = list(converged = scores$parameter_converged[selected],
       all_candidates_converged = all(scores$parameter_converged),
       criterion = if (inputs$parameter_method == "normal") "normal_profile" else
@@ -205,6 +227,9 @@ aiw_candidate_diagnostics <- function(
     parameter_stationarity_error = optimized$scaled_stationarity_error,
     objective_evaluations = optimized$evaluations,
     rss_converged = isTRUE(fit$converged),
+    rss_converged_upstream = fit$rss_converged_upstream,
+    rss_convergence_reason = fit$rss_convergence_reason,
+    ser_posterior_verified = fit$ser_posterior_verified,
     rss_iterations = fit$niter,
     rss_last_elbo_change = if (length(fit$elbo) > 1L) utils::tail(diff(fit$elbo), 1L) else NA_real_,
     configuration_log_probability = configuration$log_probability,

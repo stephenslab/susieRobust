@@ -53,7 +53,7 @@
 #'   to the working phenotype variance, as interpreted by `susieR`.
 #' @param prior_weights Nonnegative variant weights, normalized internally;
 #'   `NULL` uses uniform weights. Weights are passed to `susieR`.
-#' @param max_iter,tol RSS iteration limit and absolute ELBO tolerance.
+#' @param max_iter,tol RSS iteration limit (default 100) and absolute ELBO tolerance.
 #' @param selection Candidate eligibility: `"converged"` (default) selects only
 #'   RSS fits with `rss_converged = TRUE`; `"all"` also allows their final
 #'   nonconverged iterates. Parameter convergence does not filter candidates.
@@ -120,8 +120,17 @@
 #' Set `selection = "all"` to reproduce the previous all-fit selection rule.
 #' The score tolerance is applied within the eligible pool. If no candidate
 #' is eligible, an error asks you to increase `max_iter`, include `L = 1`, or
-#' explicitly choose `"all"`. Even a single-effect fit can be flagged incomplete
-#' by the upstream ELBO check if `max_iter = 1`; allow at least two iterations.
+#' explicitly choose `"all"`. For `L = 1`, the single-effect posterior is exact
+#' conditional on the upstream fitted prior variance and fixed residual variance.
+#' PIW validates finite posterior output, normalized nonnegative probabilities,
+#' and the closed-form conditional means and second moments, then marks RSS
+#' convergence as true even when `max_iter = 1`. Invalid output raises an error.
+#' This certifies the conditional posterior, not global prior-variance optimality.
+#' The original flag remains in `rss_converged_upstream`; the reason is
+#' `rss_convergence_reason = "single_effect_exact"` and
+#' `ser_posterior_verified = TRUE`. Parameter convergence is still checked
+#' separately. These fields are stored in `scores`, candidate fits, and the
+#' posterior diagnostics table.
 #' No candidate is retried with a different ridge. Invalid fits or non-finite
 #' scores still raise errors. The small ridge does not guarantee convergence.
 #'
@@ -161,7 +170,7 @@ susie_piw <- function(
     lambda_min = 1e-5, lambda_max = 0.2, lambda_init = NULL,
     rss_ridge = 1e-4, scaled_prior_variance = 0.2,
     estimate_prior_variance = TRUE, prior_weights = NULL,
-    max_iter = 200L, tol = 1e-3, selection_tolerance = 1e-3,
+    max_iter = 100L, tol = 1e-3, selection_tolerance = 1e-3,
     coverage = 0.95, min_abs_corr = 0.5,
     optimizer_starts = 5L, optimizer_control = list(),
     keep_fits = TRUE, verbose = FALSE,

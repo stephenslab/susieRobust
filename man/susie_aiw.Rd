@@ -17,7 +17,7 @@ susie_aiw(
   scaled_prior_variance = 0.2,
   estimate_prior_variance = TRUE,
   prior_weights = NULL,
-  max_iter = 200L,
+  max_iter = 100L,
   tol = 0.001,
   selection_tolerance = 0.001,
   coverage = 0.95,
@@ -71,7 +71,7 @@ to the working phenotype variance, as interpreted by \code{susieR}.}
 \item{prior_weights}{Nonnegative variant weights, normalized internally;
 \code{NULL} uses uniform weights. Weights are passed to \code{susieR}.}
 
-\item{max_iter, tol}{RSS iteration limit and absolute ELBO tolerance.}
+\item{max_iter, tol}{RSS iteration limit (default 100) and absolute ELBO tolerance.}
 
 \item{selection_tolerance}{Choose the smallest candidate L whose PIW score
 is within this nonnegative distance of the maximum. Default \code{1e-3}.}

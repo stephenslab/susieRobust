@@ -63,7 +63,7 @@ test_that("PIW applies score tolerance within the eligible pool only", {
 
 test_that("PIW has explicit handling of an empty eligible pool", {
   args <- list(v = c(.15, -.1, .01, 0, .02), R0 = diag(5), N = 2000,
-               L = 1:2, max_iter = 1, lambda_fixed = .01, eta0_fixed = 200)
+               L = 2:3, max_iter = 1, lambda_fixed = .01, eta0_fixed = 200)
   expect_error(suppressWarnings(do.call(susie_piw, args)), "No RSS-converged candidate")
   fit <- suppressWarnings(do.call(susie_piw, c(args, list(selection = "all"))))
   expect_false(fit$converged)

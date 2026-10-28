@@ -54,6 +54,12 @@ piw_all <- susie_piw(v = v, R0 = R0, N = N, L = 1:5,
 piw$scores[, c("L", "objective", "rss_converged", "eligible", "selected")]
 ```
 
+The default RSS iteration limit is 100. For `L = 1`, PIW verifies the
+single-effect posterior's finite output and closed-form conditional moments,
+then marks it RSS-converged even after one iteration. Inspect
+`scores$rss_converged_upstream` for the original flag and
+`scores$rss_convergence_reason` for `"single_effect_exact"`.
+
 Both rules retain all candidate scores. Parameter convergence is reported
 separately and does not determine eligibility. If no RSS candidate converges,
 the default rule errors; increase the iteration budget or explicitly use
