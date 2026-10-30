@@ -13,7 +13,7 @@ susie_iw(
   lambda_min = 1e-05,
   lambda_max = 0.2,
   lambda_init = NULL,
-  eta0_init = 1000,
+  eta0_init = 10000,
   eta0_bounds = c(1, 1e+08),
   scaled_prior_variance = 0.2,
   estimate_prior_variance = TRUE,
@@ -25,7 +25,7 @@ susie_iw(
   max_partition_sets = 3L,
   min_partition_probability = 0.1,
   max_iter = 200L,
-  tol = 1e-04,
+  tol = 1e-06,
   optimizer_starts = 3L,
   optimizer_control = list(),
   verbose = FALSE,
@@ -62,7 +62,8 @@ reference requires positive shrinkage. Ignored when \code{lambda_fixed} is set.}
 for an automatically chosen start. Ignored when \code{lambda_fixed} is set.}
 
 \item{eta0_init, eta0_bounds}{Initial concentration and two increasing positive
-finite bounds for estimating eta0. Ignored when \code{eta0_fixed} is set.}
+finite bounds for estimating eta0. The initial concentration defaults to
+10000. Ignored when \code{eta0_fixed} is set.}
 
 \item{scaled_prior_variance}{Initial effect variance, positive and either
 scalar or length L. The phenotype variance is one.}
@@ -90,7 +91,8 @@ groups need not have the requested \code{coverage}; inspect \code{sets$coverage}
 
 \item{min_partition_probability}{Minimum SER posterior mass per group.}
 
-\item{max_iter, tol}{CAVI iteration limit and relative ELBO tolerance.}
+\item{max_iter, tol}{CAVI iteration limit and relative ELBO tolerance,
+defaulting to 200 and 1e-6, respectively.}
 
 \item{optimizer_starts}{Number of initial points for the bounded searches.}
 

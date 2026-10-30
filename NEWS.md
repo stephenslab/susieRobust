@@ -1,5 +1,9 @@
 # susieRobust (development)
 
+- Initialize SuSiE-IW at `eta0_init = 10000` and tighten its relative ELBO
+  tolerance to `tol = 1e-6`. Keep the public interface, fitting core, and input
+  helper defaults consistent. Explicit parameter settings remain supported.
+
 - Default PIW RSS candidates to 100 iterations. Validate exact single-effect
   posterior moments for L = 1 and recognize RSS convergence even after one
   iteration, retaining the upstream convergence flag and verification reason.

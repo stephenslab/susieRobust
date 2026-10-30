@@ -38,7 +38,8 @@
 #' @param L Number of fitted components; one integer in `1:(J - 1)`.
 #'   Defaults to `min(10, J - 1)`. This is not the reported credible-set count.
 #' @param eta0_init,eta0_bounds Initial concentration and two increasing positive
-#'   finite bounds for estimating eta0. Ignored when `eta0_fixed` is set.
+#'   finite bounds for estimating eta0. The initial concentration defaults to
+#'   10000. Ignored when `eta0_fixed` is set.
 #' @param scaled_prior_variance Initial effect variance, positive and either
 #'   scalar or length L. The phenotype variance is one.
 #' @param prior_weights Positive variant prior weights, normalized internally;
@@ -54,7 +55,8 @@
 #'   groups need not have the requested `coverage`; inspect `sets$coverage`.
 #' @param max_partition_sets Maximum number of groups for optional partitioning.
 #' @param min_partition_probability Minimum SER posterior mass per group.
-#' @param max_iter,tol CAVI iteration limit and relative ELBO tolerance.
+#' @param max_iter,tol CAVI iteration limit and relative ELBO tolerance,
+#'   defaulting to 200 and 1e-6, respectively.
 #' @param track_fit Whether to retain the full iteration trace in the core fit
 #'   and public `iw$optimization_trace` field.
 #' @return An object of classes `susie_iw` and `susie`, containing:
@@ -102,7 +104,7 @@ susie_iw <- function(
     lambda_min = 1e-5,
     lambda_max = 0.2,
     lambda_init = NULL,
-    eta0_init = 1000,
+    eta0_init = 10000,
     eta0_bounds = c(1, 1e8),
     scaled_prior_variance = 0.2,
     estimate_prior_variance = TRUE,
@@ -114,7 +116,7 @@ susie_iw <- function(
     max_partition_sets = 3L,
     min_partition_probability = 0.1,
     max_iter = 200L,
-    tol = 1e-4,
+    tol = 1e-6,
     optimizer_starts = 3L,
     optimizer_control = list(),
     verbose = FALSE,

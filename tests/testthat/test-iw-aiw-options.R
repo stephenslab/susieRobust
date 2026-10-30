@@ -200,8 +200,10 @@ test_that("Fixed parameters, purity references, normal limits, and diagnostics",
   check(nrow(incomplete_aiw$scores) == 2L &&
           identical(incomplete_aiw$scores$rss_converged, c(TRUE, FALSE)),
         "A later incomplete fit retains earlier and later candidate scores")
+  # Keep this deliberate optimizer-failure fixture independent of fit defaults.
   incomplete <- iw_fit(v, R0, N, L = 2, max_iter = 50,
-                                  optimizer_control = list(maxit = 0))
+                       eta0_init = 1000, tol = 1e-4,
+                       optimizer_control = list(maxit = 0))
   check(incomplete$diagnostics$posterior$converged &&
           !incomplete$diagnostics$optimizer$converged && !incomplete$converged,
         "Stable posterior ELBO cannot hide a failed parameter search")
