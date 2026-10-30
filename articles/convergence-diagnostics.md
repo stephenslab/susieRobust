@@ -182,10 +182,10 @@ iw$diagnostics$posterior
 #> [1] 500
 #> 
 #> $tolerance
-#> [1] 1e-04
+#> [1] 1e-06
 #> 
 #> $relative_change
-#> [1] 1.940874e-05
+#> [1] 1.946825e-07
 #> 
 #> $elbo_decreases
 #> [1] 0
@@ -205,10 +205,10 @@ head(iw$iw$optimization_trace[, c(
   "iteration", "elbo", "eta0", "lambda", "optimizer_converged"
 )])
 #>   iteration     elbo     eta0 lambda optimizer_converged
-#> 1         1 129.4342 99038555  1e-05                TRUE
-#> 2         2 130.4058 99072553  1e-05                TRUE
-#> 3         3 130.4348 99072553  1e-05                TRUE
-#> 4         4 130.4373 99072553  1e-05                TRUE
+#> 1         1 130.1894 99221081  1e-05                TRUE
+#> 2         2 130.4360 99221081  1e-05                TRUE
+#> 3         3 130.4375 99221081  1e-05                TRUE
+#> 4         4 130.4375 99221081  1e-05                TRUE
 iw$diagnostics$optimizer[c("converged", "status", "stationarity_error",
                            "stationarity_tolerance")]
 #> $converged
@@ -218,10 +218,10 @@ iw$diagnostics$optimizer[c("converged", "status", "stationarity_error",
 #> [1] "converged"
 #> 
 #> $stationarity_error
-#> [1] 0.0003541686
+#> [1] 0.0003541636
 #> 
 #> $stationarity_tolerance
-#> [1] 0.003643175
+#> [1] 0.003638636
 ```
 
 ## Inspect every PIW candidate
@@ -346,7 +346,7 @@ estimating lambda does not refit the RSS candidates.
 iw$diagnostics$parameters
 #>   parameter        value estimated   status
 #> 1    lambda 1.000000e-05      TRUE    lower
-#> 2      eta0 9.907255e+07      TRUE interior
+#> 2      eta0 9.922108e+07      TRUE interior
 knitr::kable(piw$scores[, c(
   "L", "lambda", "lambda_boundary", "eta0", "eta0_status", "eta0_identifiable"
 )], digits = 6)

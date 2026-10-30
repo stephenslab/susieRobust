@@ -66,7 +66,7 @@ and continuous estimation of the free mismatch parameters.</p>
 <span>  lambda_min <span class="op">=</span> <span class="fl">1e-05</span>,</span>
 <span>  lambda_max <span class="op">=</span> <span class="fl">0.2</span>,</span>
 <span>  lambda_init <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  eta0_init <span class="op">=</span> <span class="fl">1000</span>,</span>
+<span>  eta0_init <span class="op">=</span> <span class="fl">10000</span>,</span>
 <span>  eta0_bounds <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1e+08</span><span class="op">)</span>,</span>
 <span>  scaled_prior_variance <span class="op">=</span> <span class="fl">0.2</span>,</span>
 <span>  estimate_prior_variance <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -78,7 +78,7 @@ and continuous estimation of the free mismatch parameters.</p>
 <span>  max_partition_sets <span class="op">=</span> <span class="fl">3L</span>,</span>
 <span>  min_partition_probability <span class="op">=</span> <span class="fl">0.1</span>,</span>
 <span>  max_iter <span class="op">=</span> <span class="fl">200L</span>,</span>
-<span>  tol <span class="op">=</span> <span class="fl">1e-04</span>,</span>
+<span>  tol <span class="op">=</span> <span class="fl">1e-06</span>,</span>
 <span>  optimizer_starts <span class="op">=</span> <span class="fl">3L</span>,</span>
 <span>  optimizer_control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -134,7 +134,8 @@ for an automatically chosen start. Ignored when <code>lambda_fixed</code> is set
 
 <dt id="arg-eta-init-eta-bounds">eta0_init, eta0_bounds<a class="anchor" aria-label="anchor" href="#arg-eta-init-eta-bounds"></a></dt>
 <dd><p>Initial concentration and two increasing positive
-finite bounds for estimating eta0. Ignored when <code>eta0_fixed</code> is set.</p></dd>
+finite bounds for estimating eta0. The initial concentration defaults to
+10000. Ignored when <code>eta0_fixed</code> is set.</p></dd>
 
 
 <dt id="arg-scaled-prior-variance">scaled_prior_variance<a class="anchor" aria-label="anchor" href="#arg-scaled-prior-variance"></a></dt>
@@ -182,7 +183,8 @@ groups need not have the requested <code>coverage</code>; inspect <code>sets$cov
 
 
 <dt id="arg-max-iter-tol">max_iter, tol<a class="anchor" aria-label="anchor" href="#arg-max-iter-tol"></a></dt>
-<dd><p>CAVI iteration limit and relative ELBO tolerance.</p></dd>
+<dd><p>CAVI iteration limit and relative ELBO tolerance,
+defaulting to 200 and 1e-6, respectively.</p></dd>
 
 
 <dt id="arg-optimizer-starts">optimizer_starts<a class="anchor" aria-label="anchor" href="#arg-optimizer-starts"></a></dt>

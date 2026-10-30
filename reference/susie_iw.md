@@ -17,7 +17,7 @@ susie_iw(
   lambda_min = 1e-05,
   lambda_max = 0.2,
   lambda_init = NULL,
-  eta0_init = 1000,
+  eta0_init = 10000,
   eta0_bounds = c(1, 1e+08),
   scaled_prior_variance = 0.2,
   estimate_prior_variance = TRUE,
@@ -29,7 +29,7 @@ susie_iw(
   max_partition_sets = 3L,
   min_partition_probability = 0.1,
   max_iter = 200L,
-  tol = 1e-04,
+  tol = 1e-06,
   optimizer_starts = 3L,
   optimizer_control = list(),
   verbose = FALSE,
@@ -85,7 +85,8 @@ susie_iw(
 - eta0_init, eta0_bounds:
 
   Initial concentration and two increasing positive finite bounds for
-  estimating eta0. Ignored when `eta0_fixed` is set.
+  estimating eta0. The initial concentration defaults to 10000. Ignored
+  when `eta0_fixed` is set.
 
 - scaled_prior_variance:
 
@@ -133,7 +134,8 @@ susie_iw(
 
 - max_iter, tol:
 
-  CAVI iteration limit and relative ELBO tolerance.
+  CAVI iteration limit and relative ELBO tolerance, defaulting to 200
+  and 1e-6, respectively.
 
 - optimizer_starts:
 
