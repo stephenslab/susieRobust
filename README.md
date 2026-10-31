@@ -40,6 +40,24 @@ Supply reference LD `R0`, GWAS sample size `N`, and marginal associations
 `v = X'y/N` for standardized genotypes and phenotype variance one.
 Wald z-scores can alternatively be supplied through `z`.
 
+## IW restarts
+
+`susie_iw()` starts at `eta0_init = 10000` and allows `max_iter = 200`
+iterations per attempt. By default, `restart_on_nonconvergence = TRUE` permits
+up to `max_restarts = 5` fresh attempts with smaller initial concentrations.
+The next start is half the smaller of the previous starting and fitted eta0,
+bounded below by `eta0_bounds[1]` (1 by default). The first converged core fit
+is accepted, then the usual credible-set reporting and SER fallback are applied.
+If all attempts fail, the last fit retains `converged = FALSE`. Fixed eta0
+values are never changed.
+
+```r
+iw <- susie_iw(v = v, R0 = R0, N = N, L = 3)
+iw$diagnostics$restart$history
+iw_single <- susie_iw(v = v, R0 = R0, N = N, L = 3,
+                      restart_on_nonconvergence = FALSE)
+```
+
 ## Candidate selection
 
 `susie_piw()` defaults to `selection = "converged"`, choosing among

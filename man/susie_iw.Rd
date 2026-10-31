@@ -32,7 +32,9 @@ susie_iw(
   track_fit = FALSE,
   lambda_fixed = NULL,
   eta0_fixed = NULL,
-  purity_matrix = "R0"
+  purity_matrix = "R0",
+  restart_on_nonconvergence = TRUE,
+  max_restarts = 5L
 )
 }
 \arguments{
@@ -92,7 +94,7 @@ groups need not have the requested \code{coverage}; inspect \code{sets$coverage}
 \item{min_partition_probability}{Minimum SER posterior mass per group.}
 
 \item{max_iter, tol}{CAVI iteration limit and relative ELBO tolerance,
-defaulting to 200 and 1e-6, respectively.}
+defaulting to 200 per attempt and 1e-6, respectively.}
 
 \item{optimizer_starts}{Number of initial points for the bounded searches.}
 
@@ -110,6 +112,13 @@ Fixed lambda is in \verb{[0, 1]}; fixed eta0 must be positive and finite.}
 \item{purity_matrix}{Reference for purity: \code{"R0"} (default), \code{"Rbar"}, or
 \code{"Rhat"}. Rbar is \code{(1 - lambda) * R0 + lambda * I}; Rhat is the
 correlation-normalized fitted IW surrogate.}
+
+\item{restart_on_nonconvergence}{Restart a nonconverged IW core fit from
+scratch with a smaller initial concentration. Defaults to \code{TRUE}.
+Set to \code{FALSE} for a single attempt. Ignored when \code{eta0_fixed} is supplied.}
+
+\item{max_restarts}{Maximum number of additional attempts, a nonnegative
+integer. Defaults to 5, allowing at most six attempts in total.}
 }
 \value{
 An object of classes \code{susie_iw} and \code{susie}, containing:
@@ -124,7 +133,11 @@ the selected purity rule and correlation matrix.
 \item \code{raw_fit}, \code{raw_alpha}, \code{raw_pip}, \code{raw_sets}, \code{postprocess}: core
 results and any fallback processing.
 \item \code{converged}, \code{diagnostics}: aggregate status and separate posterior,
-optimizer, parameter, fallback, and purity diagnostics.
+optimizer, parameter, fallback, purity, and restart diagnostics.
+\code{diagnostics$restart} includes the attempt history, restart count,
+total IW iterations, stopping reason, and (with \code{track_fit = TRUE})
+a trace for every attempt. Other posterior fields and traces describe
+the final attempt or its reported SER fallback.
 \item \code{iw}: input convention, effective sample size, and optional trace.
 }
 }
@@ -144,6 +157,17 @@ L-BFGS-B searches in log coordinates. Estimated eta0 has the finite bounds
 in \code{eta0_bounds}. For the infinite-concentration limit, fit SuSiE-RSS
 directly with the desired regularized reference; \code{eta0_fixed = Inf} is
 not supported by this function.
+
+A restart is triggered when the IW core fails either its relative ELBO
+criterion or its final parameter-stationarity check. The next initial eta0
+is \code{max(eta0_bounds[1], 0.5 * min(previous_init, previous_final_eta0))};
+the default lower bound is 1. All effect factors, effect prior variances,
+and lambda are reinitialized using the original arguments. Accept the first
+converged attempt, without comparing ELBOs across attempts. If the restart
+budget is exhausted, return the last attempt with its nonconvergence flag.
+Stop earlier if eta0 is fixed or the initial concentration cannot decrease
+further. Credible-set reporting and optional SER fallback occur only after
+the restart procedure, using the original reporting settings.
 
 \code{converged} requires the relative ELBO criterion, final feasible parameter
 stationarity, and convergence of any SER fallback. A successful fallback
