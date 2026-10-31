@@ -36,7 +36,9 @@ susie_iw(
   track_fit = FALSE,
   lambda_fixed = NULL,
   eta0_fixed = NULL,
-  purity_matrix = "R0"
+  purity_matrix = "R0",
+  restart_on_nonconvergence = TRUE,
+  max_restarts = 5L
 )
 ```
 
@@ -135,7 +137,7 @@ susie_iw(
 - max_iter, tol:
 
   CAVI iteration limit and relative ELBO tolerance, defaulting to 200
-  and 1e-6, respectively.
+  per attempt and 1e-6, respectively.
 
 - optimizer_starts:
 
@@ -166,6 +168,17 @@ susie_iw(
   `(1 - lambda) * R0 + lambda * I`; Rhat is the correlation-normalized
   fitted IW surrogate.
 
+- restart_on_nonconvergence:
+
+  Restart a nonconverged IW core fit from scratch with a smaller initial
+  concentration. Defaults to `TRUE`. Set to `FALSE` for a single
+  attempt. Ignored when `eta0_fixed` is supplied.
+
+- max_restarts:
+
+  Maximum number of additional attempts, a nonnegative integer. Defaults
+  to 5, allowing at most six attempts in total.
+
 ## Value
 
 An object of classes `susie_iw` and `susie`, containing:
@@ -187,7 +200,11 @@ An object of classes `susie_iw` and `susie`, containing:
   results and any fallback processing.
 
 - `converged`, `diagnostics`: aggregate status and separate posterior,
-  optimizer, parameter, fallback, and purity diagnostics.
+  optimizer, parameter, fallback, purity, and restart diagnostics.
+  `diagnostics$restart` includes the attempt history, restart count,
+  total IW iterations, stopping reason, and (with `track_fit = TRUE`) a
+  trace for every attempt. Other posterior fields and traces describe
+  the final attempt or its reported SER fallback.
 
 - `iw`: input convention, effective sample size, and optional trace.
 
@@ -203,6 +220,19 @@ L-BFGS-B searches in log coordinates. Estimated eta0 has the finite
 bounds in `eta0_bounds`. For the infinite-concentration limit, fit
 SuSiE-RSS directly with the desired regularized reference;
 `eta0_fixed = Inf` is not supported by this function.
+
+A restart is triggered when the IW core fails either its relative ELBO
+criterion or its final parameter-stationarity check. The next initial
+eta0 is
+`max(eta0_bounds[1], 0.5 * min(previous_init, previous_final_eta0))`;
+the default lower bound is 1. All effect factors, effect prior
+variances, and lambda are reinitialized using the original arguments.
+Accept the first converged attempt, without comparing ELBOs across
+attempts. If the restart budget is exhausted, return the last attempt
+with its nonconvergence flag. Stop earlier if eta0 is fixed or the
+initial concentration cannot decrease further. Credible-set reporting
+and optional SER fallback occur only after the restart procedure, using
+the original reporting settings.
 
 `converged` requires the relative ELBO criterion, final feasible
 parameter stationarity, and convergence of any SER fallback. A

@@ -1,5 +1,41 @@
 # Changelog
 
+## susieRobust 0.0.0.9002
+
+- Enable `restart_on_nonconvergence = TRUE` for SuSiE-IW, with
+  `max_restarts = 5`. Keep `max_iter = 200` per attempt and
+  `eta0_init = 10000`. Fresh attempts decrease the initial
+  concentration, respecting `eta0_bounds`, and accept the first
+  converged IW fit before reporting or SER fallback. Preserve all
+  attempt summaries in `diagnostics$restart`; fixed eta0 values are
+  never changed.
+
+- Initialize SuSiE-IW at `eta0_init = 10000` and tighten its relative
+  ELBO tolerance to `tol = 1e-6`. Keep the public interface, fitting
+  core, and input helper defaults consistent. Explicit parameter
+  settings remain supported.
+
+- Default PIW RSS candidates to 100 iterations. Validate exact
+  single-effect posterior moments for L = 1 and recognize RSS
+  convergence even after one iteration, retaining the upstream
+  convergence flag and verification reason. PIW parameter-convergence
+  checks remain separate.
+
+- Rename the public fitting function to
+  [`susie_piw()`](https://stephenslab.github.io/susieRobust/reference/susie_piw.md)
+  (SuSiE-PIW), with print, summary, and plot methods for `susie_piw`
+  objects. Retain
+  [`susie_aiw()`](https://stephenslab.github.io/susieRobust/reference/susie_aiw.md)
+  and the `$aiw` field as compatibility aliases; `$piw` is the new
+  candidate-detail field.
+
+- Add `selection = "converged"` (the new default for both names) and
+  `selection = "all"` (the previous rule). Eligibility depends on RSS
+  convergence only; parameter convergence remains a separate diagnostic.
+  Retain every candidate score and fit, expose eligibility in the score
+  table and selection diagnostics, and error if the eligible pool is
+  empty. Apply the existing score tolerance within the eligible pool.
+
 ## susieRobust 0.0.0.9001
 
 - Change the default

@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="index.html">susieRobust</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9001</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9002</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -100,10 +100,20 @@
 <p>Supply reference LD <code>R0</code>, GWAS sample size <code>N</code>, and marginal associations <code>v = X'y/N</code> for standardized genotypes and phenotype variance one. Wald z-scores can alternatively be supplied through <code>z</code>.</p>
 </div>
 <div class="section level2">
+<h2 id="iw-restarts">IW restarts<a class="anchor" aria-label="anchor" href="#iw-restarts"></a>
+</h2>
+<p><code><a href="reference/susie_iw.html">susie_iw()</a></code> starts at <code>eta0_init = 10000</code> and allows <code>max_iter = 200</code> iterations per attempt. By default, <code>restart_on_nonconvergence = TRUE</code> permits up to <code>max_restarts = 5</code> fresh attempts with smaller initial concentrations. The next start is half the smaller of the previous starting and fitted eta0, bounded below by <code>eta0_bounds[1]</code> (1 by default). The first converged core fit is accepted, then the usual credible-set reporting and SER fallback are applied. If all attempts fail, the last fit retains <code>converged = FALSE</code>. Fixed eta0 values are never changed.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">iw</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/susie_iw.html">susie_iw</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">iw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">restart</span><span class="op">$</span><span class="va">history</span></span>
+<span><span class="va">iw_single</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/susie_iw.html">susie_iw</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>                      restart_on_nonconvergence <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
 <h2 id="candidate-selection">Candidate selection<a class="anchor" aria-label="anchor" href="#candidate-selection"></a>
 </h2>
 <p><code><a href="reference/susie_piw.html">susie_piw()</a></code> defaults to <code>selection = "converged"</code>, choosing among RSS-converged candidates. Use <code>selection = "all"</code> to include nonconverged final iterates, as in the previous <code><a href="reference/susie_aiw.html">susie_aiw()</a></code> implementation:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">piw</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/susie_piw.html">susie_piw</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span>,</span>
 <span>                 max_iter <span class="op">=</span> <span class="fl">100</span>, selection <span class="op">=</span> <span class="st">"converged"</span><span class="op">)</span></span>
 <span><span class="va">piw_all</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/susie_piw.html">susie_piw</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span>,</span>

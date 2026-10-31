@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">susieRobust</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9001</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9002</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,6 +44,14 @@
       <small>Source: <a href="https://github.com/stephenslab/susieRobust/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9002" id="susierobust-0009002">susieRobust 0.0.0.9002<a class="anchor" aria-label="anchor" href="#susierobust-0009002"></a></h2>
+<ul><li><p>Enable <code>restart_on_nonconvergence = TRUE</code> for SuSiE-IW, with <code>max_restarts = 5</code>. Keep <code>max_iter = 200</code> per attempt and <code>eta0_init = 10000</code>. Fresh attempts decrease the initial concentration, respecting <code>eta0_bounds</code>, and accept the first converged IW fit before reporting or SER fallback. Preserve all attempt summaries in <code>diagnostics$restart</code>; fixed eta0 values are never changed.</p></li>
+<li><p>Initialize SuSiE-IW at <code>eta0_init = 10000</code> and tighten its relative ELBO tolerance to <code>tol = 1e-6</code>. Keep the public interface, fitting core, and input helper defaults consistent. Explicit parameter settings remain supported.</p></li>
+<li><p>Default PIW RSS candidates to 100 iterations. Validate exact single-effect posterior moments for L = 1 and recognize RSS convergence even after one iteration, retaining the upstream convergence flag and verification reason. PIW parameter-convergence checks remain separate.</p></li>
+<li><p>Rename the public fitting function to <code><a href="../reference/susie_piw.html">susie_piw()</a></code> (SuSiE-PIW), with print, summary, and plot methods for <code>susie_piw</code> objects. Retain <code><a href="../reference/susie_aiw.html">susie_aiw()</a></code> and the <code>$aiw</code> field as compatibility aliases; <code>$piw</code> is the new candidate-detail field.</p></li>
+<li><p>Add <code>selection = "converged"</code> (the new default for both names) and <code>selection = "all"</code> (the previous rule). Eligibility depends on RSS convergence only; parameter convergence remains a separate diagnostic. Retain every candidate score and fit, expose eligibility in the score table and selection diagnostics, and error if the eligible pool is empty. Apply the existing score tolerance within the eligible pool.</p></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9001" id="susierobust-0009001">susieRobust 0.0.0.9001<a class="anchor" aria-label="anchor" href="#susierobust-0009001"></a></h2>
 <ul><li>Change the default <code><a href="../reference/susie_iw.html">susie_iw()</a></code> initialization from <code>eta0_init = 100</code> to <code>eta0_init = 1000</code>. Explicit starting values and fixed eta0 values are unchanged.</li>
