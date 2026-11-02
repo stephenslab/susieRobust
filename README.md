@@ -40,22 +40,26 @@ Supply reference LD `R0`, GWAS sample size `N`, and marginal associations
 `v = X'y/N` for standardized genotypes and phenotype variance one.
 Wald z-scores can alternatively be supplied through `z`.
 
-## IW restarts
+## Multiple IW initializations
 
-`susie_iw()` starts at `eta0_init = 10000` and allows `max_iter = 200`
-iterations per attempt. By default, `restart_on_nonconvergence = TRUE` permits
-up to `max_restarts = 5` fresh attempts with smaller initial concentrations.
-The next start is half the smaller of the previous starting and fitted eta0,
-bounded below by `eta0_bounds[1]` (1 by default). The first converged core fit
-is accepted, then the usual credible-set reporting and SER fallback are applied.
-If all attempts fail, the last fit retains `converged = FALSE`. Fixed eta0
-values are never changed.
+`susie_iw()` independently fits starts `eta0_init = c(50, 1000, 5000, 10000)`
+with relative ELBO tolerance `tol = 1e-4` and up to `max_iter = 200`
+iterations each. All starts run. The highest-ELBO converged core fit is
+selected, requiring both posterior and parameter-optimizer convergence.
+Exact ties choose the first supplied start. If none converges, the function
+warns and returns the finite fit with the highest ELBO and `converged = FALSE`.
+Candidate errors are recorded and excluded; no finite candidate is an error.
+Credible-set reporting and SER fallback are applied after selection.
+
+A scalar `eta0_init` runs once and returns its usual convergence flag.
+Fixed eta0 also runs once. The candidate history is always retained; use
+`track_fit = TRUE` to retain every initialization's trajectory.
 
 ```r
 iw <- susie_iw(v = v, R0 = R0, N = N, L = 3)
-iw$diagnostics$restart$history
+iw$diagnostics$multistart$history
 iw_single <- susie_iw(v = v, R0 = R0, N = N, L = 3,
-                      restart_on_nonconvergence = FALSE)
+                      eta0_init = 1000)
 ```
 
 ## Candidate selection

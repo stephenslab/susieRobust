@@ -1,5 +1,8 @@
 # Package validation
 
+The [IW initialization audit](iw-multistart/README.md) records the multi-start
+selection tests and replay of the workflowr example for version 0.0.0.9003.
+
 The current AIW default is the normal profile, with joint Student-t optimization
 available through `parameter_method = "joint_t"`. Both methods retain duplicate
 aggregation and zero-variance exclusion and use t densities for final scoring.

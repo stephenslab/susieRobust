@@ -60,9 +60,11 @@ test_that("Public reporting preserves posteriors, filters sets, and supports plo
     small_R0 <- toeplitz(.7^(0:(small_J - 1L)))
     small_v <- .04 * small_R0[, 1L]
     default_fit <- susie_iw(v = small_v, R0 = small_R0, N = N,
+                               eta0_init = 10000,
                                ser_fallback = FALSE, max_iter = 1)
     explicit_fit <- susie_iw(v = small_v, R0 = small_R0, N = N,
                                 L = min(10L, small_J - 1L),
+                                eta0_init = 10000,
                                 ser_fallback = FALSE, max_iter = 1)
     check(nrow(default_fit$alpha) == min(10L, small_J - 1L) &&
             identical(default_fit$alpha, explicit_fit$alpha),

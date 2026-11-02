@@ -12,7 +12,7 @@ iw_prepare_inputs <- function(
     estimate_prior_variance = TRUE,
     prior_weights = NULL,
     max_iter = 200L,
-    tol = 1e-6,
+    tol = 1e-4,
     optimizer_starts = 3L,
     optimizer_control = list(),
     verbose = FALSE,

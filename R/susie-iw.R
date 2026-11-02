@@ -37,9 +37,11 @@
 #' @param verbose Whether to print iteration or candidate diagnostics.
 #' @param L Number of fitted components; one integer in `1:(J - 1)`.
 #'   Defaults to `min(10, J - 1)`. This is not the reported credible-set count.
-#' @param eta0_init,eta0_bounds Initial concentration and two increasing positive
-#'   finite bounds for estimating eta0. The initial concentration defaults to
-#'   10000. Ignored when `eta0_fixed` is set.
+#' @param eta0_init Positive finite initial concentration or vector of independent
+#'   starts, defaulting to `c(50, 1000, 5000, 10000)`. A scalar runs one fit.
+#'   Starts are clipped to `eta0_bounds`. Ignored when `eta0_fixed` is set.
+#' @param eta0_bounds Two increasing positive finite bounds for estimating eta0.
+#'   Ignored when `eta0_fixed` is set.
 #' @param scaled_prior_variance Initial effect variance, positive and either
 #'   scalar or length L. The phenotype variance is one.
 #' @param prior_weights Positive variant prior weights, normalized internally;
@@ -56,14 +58,10 @@
 #' @param max_partition_sets Maximum number of groups for optional partitioning.
 #' @param min_partition_probability Minimum SER posterior mass per group.
 #' @param max_iter,tol CAVI iteration limit and relative ELBO tolerance,
-#'   defaulting to 200 per attempt and 1e-6, respectively.
-#' @param restart_on_nonconvergence Restart a nonconverged IW core fit from
-#'   scratch with a smaller initial concentration. Defaults to `TRUE`.
-#'   Set to `FALSE` for a single attempt. Ignored when `eta0_fixed` is supplied.
-#' @param max_restarts Maximum number of additional attempts, a nonnegative
-#'   integer. Defaults to 5, allowing at most six attempts in total.
+#'   defaulting to 200 per initialization and 1e-4, respectively.
 #' @param track_fit Whether to retain the full iteration trace in the core fit
-#'   and public `iw$optimization_trace` field.
+#'   and public `iw$optimization_trace` field, and every initialization's trace
+#'   in `diagnostics$multistart$traces`.
 #' @return An object of classes `susie_iw` and `susie`, containing:
 #'   * `alpha`, `mu`, `mu2`, `V`, and `pip`: final reported posterior.
 #'   * `sets`: credible sets with purity, component indices, and coverage.
@@ -75,11 +73,13 @@
 #'   * `raw_fit`, `raw_alpha`, `raw_pip`, `raw_sets`, `postprocess`: core
 #'     results and any fallback processing.
 #'   * `converged`, `diagnostics`: aggregate status and separate posterior,
-#'     optimizer, parameter, fallback, purity, and restart diagnostics.
-#'     `diagnostics$restart` includes the attempt history, restart count,
-#'     total IW iterations, stopping reason, and (with `track_fit = TRUE`)
-#'     a trace for every attempt. Other posterior fields and traces describe
-#'     the final attempt or its reported SER fallback.
+#'     optimizer, parameter, fallback, purity, and initialization diagnostics.
+#'     `diagnostics$multistart` includes the candidate history, selected start,
+#'     selection pool, total IW iterations, runtime, and (with `track_fit = TRUE`)
+#'     a trace for every initialization. History records requested and bounded
+#'     initial eta0, final eta0/lambda, ELBO, iterations, runtime, convergence,
+#'     eligibility, errors, warnings, and selection. Other posterior fields and
+#'     traces describe the selected core or its reported SER fallback.
 #'   * `iw`: input convention, effective sample size, and optional trace.
 #' @details
 #' Every credible set, including a sole fallback set, is checked using all
@@ -93,16 +93,16 @@
 #' directly with the desired regularized reference; `eta0_fixed = Inf` is
 #' not supported by this function.
 #'
-#' A restart is triggered when the IW core fails either its relative ELBO
-#' criterion or its final parameter-stationarity check. The next initial eta0
-#' is `max(eta0_bounds[1], 0.5 * min(previous_init, previous_final_eta0))`;
-#' the default lower bound is 1. All effect factors, effect prior variances,
-#' and lambda are reinitialized using the original arguments. Accept the first
-#' converged attempt, without comparing ELBOs across attempts. If the restart
-#' budget is exhausted, return the last attempt with its nonconvergence flag.
-#' Stop earlier if eta0 is fixed or the initial concentration cannot decrease
-#' further. Credible-set reporting and optional SER fallback occur only after
-#' the restart procedure, using the original reporting settings.
+#' With multiple initializations, all starts run independently from the supplied
+#' effect priors and lambda initialization. Select the largest finite core ELBO
+#' among fits passing both posterior convergence and parameter stationarity.
+#' Exact ties select the first supplied start. If no fit converges, warn and
+#' select the largest finite ELBO across all returned fits, retaining
+#' `converged = FALSE`. Candidate errors are recorded and excluded; if none has
+#' a finite ELBO, the function errors. Invalid shared inputs fail immediately.
+#' A scalar initialization or fixed eta0 runs once and returns the usual fit
+#' with its convergence flag. Credible-set reporting and optional SER fallback
+#' occur only after selection, so fallback does not determine the winning start.
 #'
 #' `converged` requires the relative ELBO criterion, final feasible parameter
 #' stationarity, and convergence of any SER fallback. A successful fallback
@@ -124,7 +124,7 @@ susie_iw <- function(
     lambda_min = 1e-5,
     lambda_max = 0.2,
     lambda_init = NULL,
-    eta0_init = 10000,
+    eta0_init = c(50, 1000, 5000, 10000),
     eta0_bounds = c(1, 1e8),
     scaled_prior_variance = 0.2,
     estimate_prior_variance = TRUE,
@@ -136,15 +136,13 @@ susie_iw <- function(
     max_partition_sets = 3L,
     min_partition_probability = 0.1,
     max_iter = 200L,
-    tol = 1e-6,
+    tol = 1e-4,
     optimizer_starts = 3L,
     optimizer_control = list(),
     verbose = FALSE,
     track_fit = FALSE,
     lambda_fixed = NULL, eta0_fixed = NULL,
-    purity_matrix = "R0",
-    restart_on_nonconvergence = TRUE,
-    max_restarts = 5L) {
+    purity_matrix = "R0") {
   supplied_call <- match.call()
   purity_matrix <- match.arg(purity_matrix, c("R0", "Rbar", "Rhat"))
   iw_aiw_validate_scalar(coverage, "coverage", .Machine$double.eps, 1 - .Machine$double.eps)
@@ -156,7 +154,7 @@ susie_iw <- function(
   summary_data <- iw_aiw_prepare_summary_inputs(
     v = v, R0 = R0, N = N, z = z
   )
-  method_fit <- iw_fit_with_restarts(list(
+  method_fit <- iw_fit_multistart(list(
     v = summary_data$v,
     R0 = summary_data$R0,
     N = summary_data$effective_N,
@@ -176,7 +174,7 @@ susie_iw <- function(
     verbose = verbose,
     track_fit = track_fit,
     lambda_fixed = lambda_fixed, eta0_fixed = eta0_fixed
-  ), restart_on_nonconvergence, max_restarts)
+  ))
 
   diagnostics <- list(
     approximation = "collapsed-R",

@@ -1,0 +1,103 @@
+# Independent IW cores; select before credible-set reporting or SER fallback.
+iw_fit_multistart <- function(fit_args) {
+  fixed <- !is.null(fit_args$eta0_fixed)
+  starts <- if (fixed) fit_args$eta0_fixed else fit_args$eta0_init
+  if (!fixed && (!is.numeric(starts) || is.complex(starts) ||
+      !is.null(dim(starts)) || !length(starts) ||
+      any(!is.finite(starts)) || any(starts <= 0))) {
+    stop("eta0_init must be a nonempty numeric vector of positive finite numbers")
+  }
+  # Fail on invalid shared arguments before attempting any candidate. Each core
+  # still performs its usual normalization and starts from the original priors.
+  args <- fit_args
+  args$eta0_init <- starts[1L]
+  bounds <- do.call(iw_prepare_inputs, args)$eta0_bounds
+  initial <- if (fixed) starts else pmin(pmax(starts, bounds[1L]), bounds[2L])
+  n <- length(starts)
+  history <- vector("list", n)
+  traces <- if (isTRUE(fit_args$track_fit)) vector("list", n) else NULL
+  best_any <- best_converged <- NULL
+  best_any_elbo <- best_converged_elbo <- -Inf
+
+  for (i in seq_along(starts)) {
+    args <- fit_args
+    args$eta0_init <- starts[i]
+    if (isTRUE(fit_args$verbose)) {
+      message(sprintf("IW initialization %d/%d: eta0_init=%.6g", i, n, initial[i]))
+    }
+    warnings <- character()
+    started <- proc.time()[3L]
+    core <- tryCatch(withCallingHandlers(do.call(iw_fit, args),
+      warning = function(w) warnings <<- c(warnings, conditionMessage(w))),
+      error = function(e) {
+        if (n == 1L) stop(e)
+        e
+      })
+    elapsed <- unname(proc.time()[3L] - started)
+    failed <- inherits(core, "error")
+    elbo <- if (failed) NA_real_ else core$lower_bound
+    finite <- length(elbo) == 1L && is.finite(elbo)
+    if (!finite) elbo <- NA_real_
+    posterior_converged <- !failed && isTRUE(core$diagnostics$posterior$converged)
+    optimizer_converged <- !failed && isTRUE(core$diagnostics$optimizer$converged)
+    converged <- !failed && isTRUE(core$converged) &&
+      posterior_converged && optimizer_converged
+    eligible <- finite && converged
+    history[[i]] <- data.frame(
+      initialization = i, requested_eta0 = starts[i], initial_eta0 = initial[i],
+      final_eta0 = if (failed) NA_real_ else core$eta0,
+      lambda = if (failed) NA_real_ else core$selected_lambda, elbo = elbo,
+      iterations = if (failed) NA_integer_ else length(core$fit$elbo),
+      elapsed_seconds = elapsed, converged = converged,
+      posterior_converged = posterior_converged,
+      optimizer_converged = optimizer_converged, eligible = eligible,
+      selected = FALSE,
+      error = if (failed) conditionMessage(core) else if (!finite)
+        "Non-finite final ELBO" else "",
+      warnings = paste(unique(warnings), collapse = " | "))
+    if (!is.null(traces)) {
+      traces[i] <- list(if (failed) NULL else core$optimization_trace)
+    }
+    # Strict improvements preserve the first supplied start on exact ties.
+    # Retain at most two candidate posteriors, not every dense covariance.
+    if (finite && elbo > best_any_elbo) {
+      best_any <- core
+      best_any_elbo <- elbo
+    }
+    if (eligible && elbo > best_converged_elbo) {
+      best_converged <- core
+      best_converged_elbo <- elbo
+    }
+  }
+
+  history <- do.call(rbind, history)
+  pool <- which(history$eligible)
+  any_converged <- length(pool) > 0L
+  if (!any_converged) pool <- which(is.finite(history$elbo))
+  if (!length(pool)) {
+    stop("No IW initialization produced a finite ELBO. ",
+         paste(unique(history$error[nzchar(history$error)]), collapse = "; "))
+  }
+  chosen <- pool[which.max(history$elbo[pool])]
+  history$selected[chosen] <- TRUE
+  fit <- if (any_converged) best_converged else best_any
+  fit$converged <- history$converged[chosen]
+  fit$fit$converged <- fit$converged
+  fit$diagnostics$converged <- fit$converged
+  fit$diagnostics$multistart <- list(
+    mode = if (fixed) "eta0_fixed" else if (n == 1L) "single" else "multiple",
+    status = if (any_converged) "selected_converged" else "selected_nonconverged",
+    selection_pool = if (any_converged) "converged" else "all_finite",
+    selected_initialization = chosen,
+    selected_initial_eta0 = history$initial_eta0[chosen],
+    n_initializations = n, n_converged = sum(history$eligible),
+    total_iterations = sum(history$iterations, na.rm = TRUE),
+    elapsed_seconds = sum(history$elapsed_seconds),
+    history = history, traces = traces)
+  fit$fit$diagnostics <- fit$diagnostics
+  if (n > 1L && !any_converged) {
+    warning("No IW initialization converged; returning the finite fit with ",
+            "highest ELBO (converged = FALSE).", call. = FALSE)
+  }
+  fit
+}

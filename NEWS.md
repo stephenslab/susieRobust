@@ -1,11 +1,18 @@
-# susieRobust 0.0.0.9002
+# susieRobust 0.0.0.9003
 
-- Enable `restart_on_nonconvergence = TRUE` for SuSiE-IW, with
-  `max_restarts = 5`. Keep `max_iter = 200` per attempt and
-  `eta0_init = 10000`. Fresh attempts decrease the initial concentration,
-  respecting `eta0_bounds`, and accept the first converged IW fit before
-  reporting or SER fallback. Preserve all attempt summaries in
-  `diagnostics$restart`; fixed eta0 values are never changed.
+- Default SuSiE-IW to independent initial concentrations
+  `c(50, 1000, 5000, 10000)`, relative ELBO tolerance `1e-4`, and 200
+  iterations per initialization. Select the highest finite core ELBO among
+  fits passing both convergence checks. If none converges, warn and return
+  the highest-ELBO finite fit with `converged = FALSE`.
+- A scalar initialization or fixed eta0 runs once. Reporting and SER fallback
+  occur after selection and cannot conceal core nonconvergence. Record every
+  candidate's parameters, ELBO, convergence, runtime, and selection in
+  `diagnostics$multistart`, with per-start traces when `track_fit = TRUE`.
+- Remove the restart policy, `restart_on_nonconvergence`, `max_restarts`, and
+  `diagnostics$restart`. Calls using the removed arguments must be updated.
+
+# susieRobust 0.0.0.9002
 
 - Initialize SuSiE-IW at `eta0_init = 10000` and tighten its relative ELBO
   tolerance to `tol = 1e-6`. Keep the public interface, fitting core, and input
