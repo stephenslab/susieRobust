@@ -26,7 +26,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">susieRobust</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9002</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9003</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -116,6 +116,32 @@ diagnostic fields rather than compare method performance.</p>
 <span>               max_iter <span class="op">=</span> <span class="fl">500</span>, track_fit <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">piw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_piw.html">susie_piw</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,</span>
 <span>                 max_iter <span class="op">=</span> <span class="fl">500</span>, keep_fits <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p>IW defaults to independent starts
+<code>c(50, 1000, 5000, 10000)</code> and relative ELBO tolerance
+<code>1e-4</code>. The iteration ceiling applies to each start. It
+selects the highest-ELBO converged core before reporting or SER
+fallback. If none converges, it warns and returns the highest-ELBO
+finite fit with <code>converged = FALSE</code>. A scalar
+<code>eta0_init</code> runs once. Inspect the candidate history and,
+with <code>track_fit = TRUE</code>, each initialization’s
+trajectory:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">iw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">multistart</span><span class="op">$</span><span class="va">history</span></span>
+<span><span class="co">#&gt;   initialization requested_eta0 initial_eta0 final_eta0 lambda     elbo</span></span>
+<span><span class="co">#&gt; 1              1             50           50   99679154  1e-05 130.4374</span></span>
+<span><span class="co">#&gt; 2              2           1000         1000   99644785  1e-05 130.4373</span></span>
+<span><span class="co">#&gt; 3              3           5000         5000   99783591  1e-05 130.4374</span></span>
+<span><span class="co">#&gt; 4              4          10000        10000   99221081  1e-05 130.4375</span></span>
+<span><span class="co">#&gt;   iterations elapsed_seconds converged posterior_converged optimizer_converged</span></span>
+<span><span class="co">#&gt; 1         14           3.846      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 2          4           2.822      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 3          3           2.192      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 4          3           2.540      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt;   eligible selected error warnings</span></span>
+<span><span class="co">#&gt; 1     TRUE    FALSE               </span></span>
+<span><span class="co">#&gt; 2     TRUE    FALSE               </span></span>
+<span><span class="co">#&gt; 3     TRUE    FALSE               </span></span>
+<span><span class="co">#&gt; 4     TRUE     TRUE</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="choose-the-matrix-for-purity-filtering">Choose the matrix for purity filtering<a class="anchor" aria-label="anchor" href="#choose-the-matrix-for-purity-filtering"></a>
@@ -165,7 +191,7 @@ lambda</td>
 </tbody>
 </table>
 <p>Choose the matrix when fitting, for example:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">iw_Rhat</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_iw.html">susie_iw</a></span><span class="op">(</span></span>
 <span>  v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>  purity_matrix <span class="op">=</span> <span class="st">"Rhat"</span>, max_iter <span class="op">=</span> <span class="fl">500</span></span>
@@ -234,7 +260,7 @@ selected approximation</td>
 credible-set counts. It can be smaller than the fitted component count,
 including zero. A successful fit reporting zero sets is different from a
 failed fit.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">piw</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"reported_L"</span>, <span class="st">"eta0"</span>, <span class="st">"lambda"</span>, <span class="st">"converged"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;   reported_L eta0 lambda converged</span></span>
 <span><span class="co">#&gt; 1          2  Inf  1e-05      TRUE</span></span>
@@ -252,7 +278,7 @@ failed fit.</p>
 <div class="section level2">
 <h2 id="start-with-the-aggregate-status">Start with the aggregate status<a class="anchor" aria-label="anchor" href="#start-with-the-aggregate-status"></a>
 </h2>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"SuSiE-IW"</span>, <span class="st">"SuSiE-PIW"</span><span class="op">)</span>,</span>
 <span>  converged <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">iw</span><span class="op">$</span><span class="va">converged</span>, <span class="va">piw</span><span class="op">$</span><span class="va">converged</span><span class="op">)</span>,</span>
@@ -324,12 +350,12 @@ candidates. These checks do not certify a global optimum.</p>
 </h2>
 <p>Use <code>iw$raw_fit$elbo</code> for the core IW trace. This remains
 the IW ELBO even when a fallback supplies the reported posterior.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">elbo</span> <span class="op">&lt;-</span> <span class="va">iw</span><span class="op">$</span><span class="va">raw_fit</span><span class="op">$</span><span class="va">elbo</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">elbo</span><span class="op">)</span>, <span class="va">elbo</span>, type <span class="op">=</span> <span class="st">"b"</span>, pch <span class="op">=</span> <span class="fl">16</span>,</span>
 <span>     xlab <span class="op">=</span> <span class="st">"Iteration"</span>, ylab <span class="op">=</span> <span class="st">"Core IW ELBO"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="convergence-diagnostics_files/figure-html/iw-elbo-1.png" class="r-plt" alt="" width="100%"></p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">iw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">posterior</span></span>
 <span><span class="co">#&gt; $converged</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span>
@@ -338,16 +364,16 @@ the IW ELBO even when a fallback supplies the reported posterior.</p>
 <span><span class="co">#&gt; [1] "relative_elbo"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $iterations</span></span>
-<span><span class="co">#&gt; [1] 4</span></span>
+<span><span class="co">#&gt; [1] 3</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $max_iter</span></span>
 <span><span class="co">#&gt; [1] 500</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $tolerance</span></span>
-<span><span class="co">#&gt; [1] 1e-06</span></span>
+<span><span class="co">#&gt; [1] 1e-04</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $relative_change</span></span>
-<span><span class="co">#&gt; [1] 1.955804e-07</span></span>
+<span><span class="co">#&gt; [1] 1.103494e-05</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $elbo_decreases</span></span>
 <span><span class="co">#&gt; [1] 0</span></span></code></pre></div>
@@ -358,15 +384,14 @@ also count ELBO decreases larger than the numerical reporting
 threshold.</p>
 <p>With <code>track_fit = TRUE</code>, inspect parameter estimates and
 optimizer status alongside the ELBO:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">iw</span><span class="op">$</span><span class="va">iw</span><span class="op">$</span><span class="va">optimization_trace</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"iteration"</span>, <span class="st">"elbo"</span>, <span class="st">"eta0"</span>, <span class="st">"lambda"</span>, <span class="st">"optimizer_converged"</span></span>
 <span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   iteration     elbo     eta0 lambda optimizer_converged</span></span>
-<span><span class="co">#&gt; 1         1 130.1894 90660887  1e-05                TRUE</span></span>
-<span><span class="co">#&gt; 2         2 130.4360 90660940  1e-05                TRUE</span></span>
-<span><span class="co">#&gt; 3         3 130.4375 90689260  1e-05                TRUE</span></span>
-<span><span class="co">#&gt; 4         4 130.4375 92501405  1e-05                TRUE</span></span>
+<span><span class="co">#&gt; 1         1 130.1894 99221081  1e-05                TRUE</span></span>
+<span><span class="co">#&gt; 2         2 130.4360 99221081  1e-05                TRUE</span></span>
+<span><span class="co">#&gt; 3         3 130.4375 99221081  1e-05                TRUE</span></span>
 <span><span class="va">iw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">optimizer</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"converged"</span>, <span class="st">"status"</span>, <span class="st">"stationarity_error"</span>,</span>
 <span>                           <span class="st">"stationarity_tolerance"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; $converged</span></span>
@@ -376,10 +401,10 @@ optimizer status alongside the ELBO:</p>
 <span><span class="co">#&gt; [1] "converged"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $stationarity_error</span></span>
-<span><span class="co">#&gt; [1] 0.0002407488</span></span>
+<span><span class="co">#&gt; [1] 0.0003541594</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $stationarity_tolerance</span></span>
-<span><span class="co">#&gt; [1] 0.003638633</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.003640995</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="inspect-every-piw-candidate">Inspect every PIW candidate<a class="anchor" aria-label="anchor" href="#inspect-every-piw-candidate"></a>
@@ -387,7 +412,7 @@ optimizer status alongside the ELBO:</p>
 <p>PIW’s approximate evidence score compares candidates; it is not an
 iteration trace or a guaranteed variational lower bound. Check the RSS
 and parameter flags separately for each candidate:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">piw</span><span class="op">$</span><span class="va">scores</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"L"</span>, <span class="st">"objective"</span>, <span class="st">"rss_iterations"</span>, <span class="st">"rss_converged"</span>, <span class="st">"parameter_converged"</span></span>
 <span><span class="op">)</span><span class="op">]</span>, digits <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
@@ -427,7 +452,7 @@ and parameter flags separately for each candidate:</p>
 stored under character names such as <code>"1"</code>, <code>"2"</code>,
 and <code>"3"</code>. For example, plot the selected candidate’s
 <strong>RSS ELBO</strong>:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">candidate</span> <span class="op">&lt;-</span> <span class="va">piw</span><span class="op">$</span><span class="va">piw</span><span class="op">$</span><span class="va">fits</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">piw</span><span class="op">$</span><span class="va">selected_L</span><span class="op">)</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">candidate</span><span class="op">$</span><span class="va">elbo</span><span class="op">)</span>, <span class="va">candidate</span><span class="op">$</span><span class="va">elbo</span>, type <span class="op">=</span> <span class="st">"b"</span>, pch <span class="op">=</span> <span class="fl">16</span>,</span>
 <span>     xlab <span class="op">=</span> <span class="st">"Iteration"</span>, ylab <span class="op">=</span> <span class="st">"RSS ELBO"</span>,</span>
@@ -452,7 +477,7 @@ selected RSS posterior.</p>
 <p><code>lambda_fixed = NULL</code> and <code>eta0_fixed = NULL</code>
 request estimation. Set either argument to a scalar to fix that
 parameter, or supply both to fix both:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fixed_lambda</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_iw.html">susie_iw</a></span><span class="op">(</span></span>
 <span>  v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>  lambda_fixed <span class="op">=</span> <span class="fl">0.001</span>, max_iter <span class="op">=</span> <span class="fl">500</span></span>
@@ -487,7 +512,7 @@ then evaluates the inactive <strong>Student-t likelihood at those
 parameter estimates</strong> for the final candidate score.</p>
 <p>Use <code>parameter_method = "joint_t"</code> to jointly optimize the
 inactive Student-t likelihood instead:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">piw_joint</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_piw.html">susie_piw</a></span><span class="op">(</span></span>
 <span>  v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,</span>
 <span>  parameter_method <span class="op">=</span> <span class="st">"joint_t"</span>, max_iter <span class="op">=</span> <span class="fl">500</span></span>
@@ -513,11 +538,11 @@ roles; estimating lambda does not refit the RSS candidates.</p>
 <div class="section level2">
 <h2 id="interpret-boundary-and-fixed-parameter-estimates">Interpret boundary and fixed parameter estimates<a class="anchor" aria-label="anchor" href="#interpret-boundary-and-fixed-parameter-estimates"></a>
 </h2>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">iw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">parameters</span></span>
-<span><span class="co">#&gt;   parameter       value estimated   status</span></span>
-<span><span class="co">#&gt; 1    lambda 1.00000e-05      TRUE    lower</span></span>
-<span><span class="co">#&gt; 2      eta0 9.25014e+07      TRUE interior</span></span>
+<span><span class="co">#&gt;   parameter        value estimated   status</span></span>
+<span><span class="co">#&gt; 1    lambda 1.000000e-05      TRUE    lower</span></span>
+<span><span class="co">#&gt; 2      eta0 9.922108e+07      TRUE interior</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">piw</span><span class="op">$</span><span class="va">scores</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"L"</span>, <span class="st">"lambda"</span>, <span class="st">"lambda_boundary"</span>, <span class="st">"eta0"</span>, <span class="st">"eta0_status"</span>, <span class="st">"eta0_identifiable"</span></span>
 <span><span class="op">)</span><span class="op">]</span>, digits <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span></code></pre></div>
@@ -580,7 +605,7 @@ than infinity.</p>
 <div class="section level2">
 <h2 id="interpret-the-reported-posterior-and-iw-fallback">Interpret the reported posterior and IW fallback<a class="anchor" aria-label="anchor" href="#interpret-the-reported-posterior-and-iw-fallback"></a>
 </h2>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">iw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">fallback</span></span>
 <span><span class="co">#&gt; $used</span></span>
 <span><span class="co">#&gt; [1] FALSE</span></span>
@@ -651,7 +676,7 @@ default rule errors; increase <code>max_iter</code>, include
 <code>L = 1</code> (validated as an exact single-effect posterior), or
 explicitly use <code>"all"</code>. Invalid fits and non-finite scores
 remain errors.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_piw.html">susie_piw</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, max_iter <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
 <span><span class="va">result</span><span class="op">$</span><span class="va">scores</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"L"</span>, <span class="st">"selected"</span>, <span class="st">"eligible"</span>, <span class="st">"objective"</span>, <span class="st">"rss_converged"</span>,</span>
 <span>                  <span class="st">"rss_iterations"</span>, <span class="st">"rss_last_elbo_change"</span>, <span class="st">"parameter_converged"</span><span class="op">)</span><span class="op">]</span></span>
@@ -683,7 +708,7 @@ guarantee convergence under LD mismatch.</p>
 </h2>
 <p>GitHub installation does not build vignettes by default. To install
 the tutorials for offline use:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span></span>
 <span>  <span class="st">"stephenslab/susieRobust"</span>,</span>
 <span>  build_vignettes <span class="op">=</span> <span class="cn">TRUE</span>,</span>

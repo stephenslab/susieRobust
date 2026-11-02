@@ -46,6 +46,34 @@ piw <- susie_piw(v = v, R0 = R0, N = N, L = 1:3,
                  max_iter = 500, keep_fits = TRUE)
 ```
 
+IW defaults to independent starts `c(50, 1000, 5000, 10000)` and
+relative ELBO tolerance `1e-4`. The iteration ceiling applies to each
+start. It selects the highest-ELBO converged core before reporting or
+SER fallback. If none converges, it warns and returns the highest-ELBO
+finite fit with `converged = FALSE`. A scalar `eta0_init` runs once.
+Inspect the candidate history and, with `track_fit = TRUE`, each
+initialization’s trajectory:
+
+``` r
+
+iw$diagnostics$multistart$history
+#>   initialization requested_eta0 initial_eta0 final_eta0 lambda     elbo
+#> 1              1             50           50   99679154  1e-05 130.4374
+#> 2              2           1000         1000   99644785  1e-05 130.4373
+#> 3              3           5000         5000   99783591  1e-05 130.4374
+#> 4              4          10000        10000   99221081  1e-05 130.4375
+#>   iterations elapsed_seconds converged posterior_converged optimizer_converged
+#> 1         14           3.846      TRUE                TRUE                TRUE
+#> 2          4           2.822      TRUE                TRUE                TRUE
+#> 3          3           2.192      TRUE                TRUE                TRUE
+#> 4          3           2.540      TRUE                TRUE                TRUE
+#>   eligible selected error warnings
+#> 1     TRUE    FALSE               
+#> 2     TRUE    FALSE               
+#> 3     TRUE    FALSE               
+#> 4     TRUE     TRUE
+```
+
 ## Choose the matrix for purity filtering
 
 Both methods default to `purity_matrix = "R0"`. The alternatives are:
@@ -176,16 +204,16 @@ iw$diagnostics$posterior
 #> [1] "relative_elbo"
 #> 
 #> $iterations
-#> [1] 4
+#> [1] 3
 #> 
 #> $max_iter
 #> [1] 500
 #> 
 #> $tolerance
-#> [1] 1e-06
+#> [1] 1e-04
 #> 
 #> $relative_change
-#> [1] 1.955804e-07
+#> [1] 1.103494e-05
 #> 
 #> $elbo_decreases
 #> [1] 0
@@ -205,10 +233,9 @@ head(iw$iw$optimization_trace[, c(
   "iteration", "elbo", "eta0", "lambda", "optimizer_converged"
 )])
 #>   iteration     elbo     eta0 lambda optimizer_converged
-#> 1         1 130.1894 90660887  1e-05                TRUE
-#> 2         2 130.4360 90660940  1e-05                TRUE
-#> 3         3 130.4375 90689260  1e-05                TRUE
-#> 4         4 130.4375 92501405  1e-05                TRUE
+#> 1         1 130.1894 99221081  1e-05                TRUE
+#> 2         2 130.4360 99221081  1e-05                TRUE
+#> 3         3 130.4375 99221081  1e-05                TRUE
 iw$diagnostics$optimizer[c("converged", "status", "stationarity_error",
                            "stationarity_tolerance")]
 #> $converged
@@ -218,10 +245,10 @@ iw$diagnostics$optimizer[c("converged", "status", "stationarity_error",
 #> [1] "converged"
 #> 
 #> $stationarity_error
-#> [1] 0.0002407488
+#> [1] 0.0003541594
 #> 
 #> $stationarity_tolerance
-#> [1] 0.003638633
+#> [1] 0.003640995
 ```
 
 ## Inspect every PIW candidate
@@ -344,9 +371,9 @@ estimating lambda does not refit the RSS candidates.
 ``` r
 
 iw$diagnostics$parameters
-#>   parameter       value estimated   status
-#> 1    lambda 1.00000e-05      TRUE    lower
-#> 2      eta0 9.25014e+07      TRUE interior
+#>   parameter        value estimated   status
+#> 1    lambda 1.000000e-05      TRUE    lower
+#> 2      eta0 9.922108e+07      TRUE interior
 knitr::kable(piw$scores[, c(
   "L", "lambda", "lambda_boundary", "eta0", "eta0_status", "eta0_identifiable"
 )], digits = 6)

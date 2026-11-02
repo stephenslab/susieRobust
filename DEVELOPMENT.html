@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="index.html">susieRobust</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9002</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9003</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,6 +85,8 @@
 <th>Responsibility</th>
 </tr></thead><tbody><tr><td><a href="R/susie-iw.R">susie-iw.R</a></td>
 <td>Public interface, documentation, and orchestration of fitting and reporting</td>
+</tr><tr><td><a href="R/iw-multistart.R">iw-multistart.R</a></td>
+<td>Independent concentration initializations, convergence-aware ELBO selection, and candidate diagnostics</td>
 </tr><tr><td><a href="R/iw-fit.R">iw-fit.R</a></td>
 <td>Coordinate-ascent loop, single-effect update, initialization, and effect KL</td>
 </tr><tr><td><a href="R/iw-inputs.R">iw-inputs.R</a></td>
@@ -152,6 +154,7 @@
 </div>
 <div class="section level2">
 <h2 id="iw-inference">IW inference<a class="anchor" aria-label="anchor" href="#iw-inference"></a></h2>
+<p>The public wrapper defaults to concentrations <code>c(50, 1000, 5000, 10000)</code> and calls <code>iw_fit_multistart()</code> before reporting. Each independent core uses the supplied priors and lambda initialization, up to 200 iterations and a relative ELBO tolerance of <code>1e-4</code>. All starts run. Select the highest finite core ELBO among candidates passing both convergence checks; if none converges, warn and select the highest finite ELBO while retaining <code>converged = FALSE</code>. Exact ties choose the first supplied start. A scalar or fixed eta0 runs once. Common invalid inputs fail before fitting; individual numerical errors are recorded and excluded in a multi-start run. No finite candidate is an error. Only the best finite and best converged posteriors need to be retained while fitting; summaries and optional traces do not duplicate dense LD matrices.</p>
 <div class="section level3">
 <h3 id="id_1-initialize-the-variational-factors">1. Initialize the variational factors<a class="anchor" aria-label="anchor" href="#id_1-initialize-the-variational-factors"></a></h3>
 <p><code>iw_fit()</code> validates the core inputs, initializes L single-effect factors from their priors, and decomposes R0 once. Each effect stores its assignment probabilities <code>alpha</code>, conditional means <code>mu</code>, variances, second moments, and the unconditional mean <code>alpha * mu</code>.</p>
@@ -242,6 +245,9 @@
 </tr></thead><tbody><tr><td>
 <code>selection</code> (PIW)</td>
 <td>Selected L, selected convergence, and nonconverged RSS/parameter candidate lists</td>
+</tr><tr><td>
+<code>multistart</code> (IW)</td>
+<td>Per-start history, selected initialization and pool, total iterations/runtime, and optional trajectories</td>
 </tr><tr><td><code>posterior</code></td>
 <td>IW ELBO stopping behavior; for PIW, selected/all-candidate RSS convergence and the candidate table</td>
 </tr><tr><td><code>optimizer</code></td>
@@ -278,6 +284,8 @@
 <code>test-iw-fit.R</code>, <code>test-iw-gig.R</code>
 </td>
 <td>First-sweep initialization and objectives against saved reference values; spectral moments; continuous optimization against saved dense benchmarks; independent GIG quadrature</td>
+</tr><tr><td><code>test-iw-multistart.R</code></td>
+<td>Independent starts against explicit core calls, converged selection, best nonconverged return, candidate errors, scalar/fixed behavior, and fallback ordering</td>
 </tr><tr><td><code>test-iw-aiw-options.R</code></td>
 <td>Free/fixed modes, independent fixed-eta likelihoods, PIW’s normal limit, large finite IW concentration, purity choices, deterministic filtering, and failure diagnostics</td>
 </tr><tr><td><code>test-iw-aiw-susier.R</code></td>

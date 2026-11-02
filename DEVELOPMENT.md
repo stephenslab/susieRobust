@@ -61,6 +61,7 @@ objects.
 | File | Responsibility |
 |----|----|
 | [susie-iw.R](https://stephenslab.github.io/susieRobust/R/susie-iw.R) | Public interface, documentation, and orchestration of fitting and reporting |
+| [iw-multistart.R](https://stephenslab.github.io/susieRobust/R/iw-multistart.R) | Independent concentration initializations, convergence-aware ELBO selection, and candidate diagnostics |
 | [iw-fit.R](https://stephenslab.github.io/susieRobust/R/iw-fit.R) | Coordinate-ascent loop, single-effect update, initialization, and effect KL |
 | [iw-inputs.R](https://stephenslab.github.io/susieRobust/R/iw-inputs.R) | IW input normalization, fixed-parameter precedence, and parameter domains |
 | [iw-likelihood.R](https://stephenslab.github.io/susieRobust/R/iw-likelihood.R) | Profiled objective in eta0/lambda, null t density, spectral summaries, and posterior moments |
@@ -157,6 +158,19 @@ also represent a fixed parameter. Fixing parameters does not freeze the
 posterior updates.
 
 ## IW inference
+
+The public wrapper defaults to concentrations `c(50, 1000, 5000, 10000)`
+and calls `iw_fit_multistart()` before reporting. Each independent core
+uses the supplied priors and lambda initialization, up to 200 iterations
+and a relative ELBO tolerance of `1e-4`. All starts run. Select the
+highest finite core ELBO among candidates passing both convergence
+checks; if none converges, warn and select the highest finite ELBO while
+retaining `converged = FALSE`. Exact ties choose the first supplied
+start. A scalar or fixed eta0 runs once. Common invalid inputs fail
+before fitting; individual numerical errors are recorded and excluded in
+a multi-start run. No finite candidate is an error. Only the best finite
+and best converged posteriors need to be retained while fitting;
+summaries and optional traces do not duplicate dense LD matrices.
 
 ### 1. Initialize the variational factors
 
@@ -438,6 +452,7 @@ not the nominal parent coverage.
 | Field | Meaning |
 |----|----|
 | `selection` (PIW) | Selected L, selected convergence, and nonconverged RSS/parameter candidate lists |
+| `multistart` (IW) | Per-start history, selected initialization and pool, total iterations/runtime, and optional trajectories |
 | `posterior` | IW ELBO stopping behavior; for PIW, selected/all-candidate RSS convergence and the candidate table |
 | `optimizer` | Stationarity, search status, and attempts/candidate diagnostics |
 | `parameters` | Value, estimated/fixed flag, and boundary/status for lambda and eta0 |
@@ -496,6 +511,7 @@ checked when changing supported susieR versions.
 | `test-aiw-parameter-method.R` | Default and explicit method selection, analytic profiling end to end, fixed parameters, unidentified concentration, and failure diagnostics |
 | `test-aiw-optimization.R` | Aggregated moments versus original effects; null components; joint gradients and infinity; independent dense optimizer benchmarks |
 | `test-iw-fit.R`, `test-iw-gig.R` | First-sweep initialization and objectives against saved reference values; spectral moments; continuous optimization against saved dense benchmarks; independent GIG quadrature |
+| `test-iw-multistart.R` | Independent starts against explicit core calls, converged selection, best nonconverged return, candidate errors, scalar/fixed behavior, and fallback ordering |
 | `test-iw-aiw-options.R` | Free/fixed modes, independent fixed-eta likelihoods, PIW’s normal limit, large finite IW concentration, purity choices, deterministic filtering, and failure diagnostics |
 | `test-iw-aiw-susier.R` | The shared upstream adapter retains posterior fields and PIPs, and avoid preliminary purity subsampling on large diffuse sets |
 | `test-iw-aiw-reporting.R` | Public wrappers, fallback, retained raw fits, zero final sets, plotting, and credible-set conversion |
