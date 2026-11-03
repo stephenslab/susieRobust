@@ -1,3 +1,14 @@
+# susieRobust 0.0.0.9004
+
+- Compute the reference LD eigendecomposition and projected summary statistics
+  once per `susie_iw()` call and reuse them across independent initializations.
+  Candidate optimization and selection are unchanged for explicit starts.
+  Record shared setup time in `diagnostics$multistart$spectrum_elapsed_seconds`;
+  total core runtime includes this setup, while per-start times exclude it.
+- Change the default initial concentrations to `c(100, 1000, 5000, 10000)`.
+  Keep the relative ELBO tolerance at `1e-4` and the limit at 200 iterations
+  per start. Explicit scalar initializations and fixed parameters still run once.
+
 # susieRobust 0.0.0.9003
 
 - Default SuSiE-IW to independent initial concentrations

@@ -1,6 +1,6 @@
 Package: susieRobust
 Title: Robust Fine-Mapping with Uncertain Linkage Disequilibrium
-Version: 0.0.0.9003
+Version: 0.0.0.9004
 Authors@R: c(
     person("Dat", "Do", email = "dodat.stats@gmail.com", role = c("aut", "cre"),
            comment = c(GitHub = "dodat-stats")),

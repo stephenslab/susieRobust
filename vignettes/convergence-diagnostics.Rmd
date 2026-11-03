@@ -59,7 +59,7 @@ piw <- susie_piw(v = v, R0 = R0, N = N, L = 1:3,
                  max_iter = 500, keep_fits = TRUE)
 ```
 
-IW defaults to independent starts `c(50, 1000, 5000, 10000)` and relative
+IW defaults to independent starts `c(100, 1000, 5000, 10000)` and relative
 ELBO tolerance `1e-4`. The iteration ceiling applies to each start. It selects
 the highest-ELBO converged core before reporting or SER fallback. If none
 converges, it warns and returns the highest-ELBO finite fit with

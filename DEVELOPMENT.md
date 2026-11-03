@@ -151,7 +151,7 @@ not freeze the posterior updates.
 
 ## IW inference
 
-The public wrapper defaults to concentrations `c(50, 1000, 5000, 10000)`
+The public wrapper defaults to concentrations `c(100, 1000, 5000, 10000)`
 and calls `iw_fit_multistart()` before reporting. Each independent core uses
 the supplied priors and lambda initialization, up to 200 iterations and a
 relative ELBO tolerance of `1e-4`. All starts run. Select the highest finite
@@ -165,8 +165,16 @@ fitting; summaries and optional traces do not duplicate dense LD matrices.
 
 ### 1. Initialize the variational factors
 
-`iw_fit()` validates the core inputs, initializes L single-effect
-factors from their priors, and decomposes R0 once. Each effect stores its
+The multi-start driver computes the spectrum of the normalized R0 and the
+squared projections of v once, then passes this call-local cache to every
+`iw_fit()` invocation. It is never reused for another locus or association
+vector. A direct internal core call without the cache computes its own
+spectrum. Shared setup time is recorded in `spectrum_elapsed_seconds` and
+included in the multi-start `elapsed_seconds`; individual candidate timings
+exclude the shared setup. No posterior or optimizer state is shared.
+
+`iw_fit()` validates the core inputs and initializes L single-effect
+factors from their priors. Each effect stores its
 assignment probabilities `alpha`, conditional means `mu`, variances, second
 moments, and the unconditional mean `alpha * mu`.
 
@@ -496,6 +504,7 @@ supported susieR versions.
 | `test-aiw-optimization.R` | Aggregated moments versus original effects; null components; joint gradients and infinity; independent dense optimizer benchmarks |
 | `test-iw-fit.R`, `test-iw-gig.R` | First-sweep initialization and objectives against saved reference values; spectral moments; continuous optimization against saved dense benchmarks; independent GIG quadrature |
 | `test-iw-multistart.R` | Independent starts against explicit core calls, converged selection, best nonconverged return, candidate errors, scalar/fixed behavior, and fallback ordering |
+| `test-iw-spectrum-cache.R` | One decomposition per public call; fresh caches for changed LD or associations; exact cached/uncached posterior, trace and reporting comparisons; singular and invalid reference handling |
 | `test-iw-aiw-options.R` | Free/fixed modes, independent fixed-eta likelihoods, PIW's normal limit, large finite IW concentration, purity choices, deterministic filtering, and failure diagnostics |
 | `test-iw-aiw-susier.R` | The shared upstream adapter retains posterior fields and PIPs, and avoid preliminary purity subsampling on large diffuse sets |
 | `test-iw-aiw-reporting.R` | Public wrappers, fallback, retained raw fits, zero final sets, plotting, and credible-set conversion |

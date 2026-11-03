@@ -42,7 +42,7 @@ Wald z-scores can alternatively be supplied through `z`.
 
 ## Multiple IW initializations
 
-`susie_iw()` independently fits starts `eta0_init = c(50, 1000, 5000, 10000)`
+`susie_iw()` independently fits starts `eta0_init = c(100, 1000, 5000, 10000)`
 with relative ELBO tolerance `tol = 1e-4` and up to `max_iter = 200`
 iterations each. All starts run. The highest-ELBO converged core fit is
 selected, requiring both posterior and parameter-optimizer convergence.
@@ -50,6 +50,11 @@ Exact ties choose the first supplied start. If none converges, the function
 warns and returns the finite fit with the highest ELBO and `converged = FALSE`.
 Candidate errors are recorded and excluded; no finite candidate is an error.
 Credible-set reporting and SER fallback are applied after selection.
+
+The LD eigendecomposition and projected summary statistics are computed once
+and shared across starts. Per-start times exclude this shared setup;
+`diagnostics$multistart$spectrum_elapsed_seconds` records it separately, and
+`diagnostics$multistart$elapsed_seconds` includes setup and all core fits.
 
 A scalar `eta0_init` runs once and returns its usual convergence flag.
 Fixed eta0 also runs once. The candidate history is always retained; use

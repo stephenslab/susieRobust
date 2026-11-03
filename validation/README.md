@@ -1,5 +1,8 @@
 # Package validation
 
+The [shared IW spectrum audit](iw-spectrum-cache/README.md) records the
+version 0.0.0.9004 regression checks and local end-to-end speed benchmark.
+
 The [IW initialization audit](iw-multistart/README.md) records the multi-start
 selection tests and replay of the workflowr example for version 0.0.0.9003.
 

@@ -1,0 +1,20 @@
+{
+  "package_version": "0.0.0.9004",
+  "source_tarball_sha256": "641a753a908bf63464ee6e209f4ea10556cf3208bb4f921c0aeb9adb36dd6ba6",
+  "R_CMD_check": "OK",
+  "check_options": [
+    "--no-manual"
+  ],
+  "installed_test_assertions": 2191,
+  "failed": 0,
+  "warnings": 0,
+  "skips": 0,
+  "full_test_suite_upstreams": [
+    "0.14.2",
+    "0.16.6"
+  ],
+  "benchmark_n_datasets": 5,
+  "benchmark_paired_repetitions": 15,
+  "benchmark_identical_numerical_results": true,
+  "legacy_grid_replay_identical": true
+}

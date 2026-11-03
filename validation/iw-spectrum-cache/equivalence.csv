@@ -1,0 +1,16 @@
+"case","replicate","identical_numerical_results","max_abs_pip_difference","max_abs_elbo_difference"
+"T250_0.5Mb",1,TRUE,0,0
+"T250_0.5Mb",2,TRUE,0,0
+"T250_0.5Mb",3,TRUE,0,0
+"T250_1Mb",1,TRUE,0,0
+"T250_1Mb",2,TRUE,0,0
+"T250_1Mb",3,TRUE,0,0
+"T250_1.5Mb",1,TRUE,0,0
+"T250_1.5Mb",2,TRUE,0,0
+"T250_1.5Mb",3,TRUE,0,0
+"T250_2Mb",1,TRUE,0,0
+"T250_2Mb",2,TRUE,0,0
+"T250_2Mb",3,TRUE,0,0
+"workflowr_T200",1,TRUE,0,0
+"workflowr_T200",2,TRUE,0,0
+"workflowr_T200",3,TRUE,0,0

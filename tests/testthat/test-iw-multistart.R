@@ -21,6 +21,7 @@ test_that("all IW starts run independently and selection requires both convergen
   expect_length(calls, 4L)
   for (i in 1:4) {
     expected <- args; expected$eta0_init <- args$eta0_init[i]
+    expected$reference_spectrum <- iw_prepare_reference_spectrum(args$v, args$R0)
     expect_identical(calls[[i]], expected)
   }
   expect_equal(h$initial_eta0, args$eta0_init)
@@ -33,6 +34,8 @@ test_that("all IW starts run independently and selection requires both convergen
   expect_equal(d$selected_initial_eta0, 5000)
   expect_equal(d$total_iterations, sum(h$iterations))
   expect_true(all(h$elapsed_seconds >= 0))
+  expect_gte(d$spectrum_elapsed_seconds, 0)
+  expect_equal(d$elapsed_seconds, d$spectrum_elapsed_seconds + sum(h$elapsed_seconds))
   expect_length(d$traces, 4L)
   expect_identical(fit$fit$diagnostics$multistart, d)
 })
@@ -135,7 +138,7 @@ test_that("candidate failures are isolated but invalid inputs and empty finite p
 
 test_that("public defaults, validation, and post-selection fallback follow the contract", {
   defaults <- formals(susie_iw)
-  expect_equal(eval(defaults$eta0_init), c(50, 1000, 5000, 10000))
+  expect_equal(eval(defaults$eta0_init), c(100, 1000, 5000, 10000))
   expect_equal(defaults$tol, 1e-4)
   expect_equal(defaults$max_iter, 200L)
   expect_false(any(c("restart_on_nonconvergence", "max_restarts") %in% names(defaults)))
@@ -160,7 +163,7 @@ test_that("public defaults, validation, and post-selection fallback follow the c
       finalize(method_fit, ...)
     })
   expect_warning(fit <- do.call(susie_iw, args), "No IW initialization converged")
-  expect_equal(core_calls, c(50, 1000, 5000, 10000))
+  expect_equal(core_calls, c(100, 1000, 5000, 10000))
   expect_equal(finalized, 1L)
   expect_equal(winner, 2L)
   expect_true(fit$postprocess$fallback_used)

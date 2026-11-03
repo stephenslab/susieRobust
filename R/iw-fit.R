@@ -17,7 +17,7 @@ iw_fit <- function(
     optimizer_control = list(),
     verbose = FALSE,
     track_fit = FALSE,
-    lambda_fixed = NULL, eta0_fixed = NULL) {
+    lambda_fixed = NULL, eta0_fixed = NULL, reference_spectrum = NULL) {
   supplied_call <- match.call()
   inputs <- iw_prepare_inputs(
     v, R0, N, L, lambda_min, lambda_max, lambda_init, eta0_init, eta0_bounds,
@@ -40,7 +40,8 @@ iw_fit <- function(
   eta0_fixed <- inputs$eta0_fixed
 
   # 1. Initialize the effect factors
-  # also initialize the reference spectrum once (for optimizing lambda and eta0)
+  # Reuse the spectrum supplied by the multi-start driver. Direct core calls
+  # prepare it here, so scalar internal use needs no additional setup.
   effects <- lapply(seq_len(L), function(effect_index) {
     iw_initialize_effect(
       number_of_variants,
@@ -49,7 +50,9 @@ iw_fit <- function(
     )
   })
 
-  reference_spectrum <- iw_prepare_reference_spectrum(v, R0)
+  if (is.null(reference_spectrum)) {
+    reference_spectrum <- iw_prepare_reference_spectrum(v, R0)
+  }
   Rbar <- iw_make_Rbar(R0, lambda)
   if (is.null(iw_reference_summary(
     reference_spectrum, lambda

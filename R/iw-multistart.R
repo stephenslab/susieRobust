@@ -11,7 +11,13 @@ iw_fit_multistart <- function(fit_args) {
   # still performs its usual normalization and starts from the original priors.
   args <- fit_args
   args$eta0_init <- starts[1L]
-  bounds <- do.call(iw_prepare_inputs, args)$eta0_bounds
+  inputs <- do.call(iw_prepare_inputs, args)
+  bounds <- inputs$eta0_bounds
+  # The normalized R0 and projected v are identical across starts. Keep this
+  # cache local to the current call; every core still initializes its own q(b).
+  spectrum_started <- proc.time()[3L]
+  reference_spectrum <- iw_prepare_reference_spectrum(inputs$v, inputs$R0)
+  spectrum_elapsed <- unname(proc.time()[3L] - spectrum_started)
   initial <- if (fixed) starts else pmin(pmax(starts, bounds[1L]), bounds[2L])
   n <- length(starts)
   history <- vector("list", n)
@@ -22,6 +28,7 @@ iw_fit_multistart <- function(fit_args) {
   for (i in seq_along(starts)) {
     args <- fit_args
     args$eta0_init <- starts[i]
+    args$reference_spectrum <- reference_spectrum
     if (isTRUE(fit_args$verbose)) {
       message(sprintf("IW initialization %d/%d: eta0_init=%.6g", i, n, initial[i]))
     }
@@ -92,7 +99,8 @@ iw_fit_multistart <- function(fit_args) {
     selected_initial_eta0 = history$initial_eta0[chosen],
     n_initializations = n, n_converged = sum(history$eligible),
     total_iterations = sum(history$iterations, na.rm = TRUE),
-    elapsed_seconds = sum(history$elapsed_seconds),
+    spectrum_elapsed_seconds = spectrum_elapsed,
+    elapsed_seconds = spectrum_elapsed + sum(history$elapsed_seconds),
     history = history, traces = traces)
   fit$fit$diagnostics <- fit$diagnostics
   if (n > 1L && !any_converged) {
