@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">susieRobust</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9004</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9005</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,8 +67,10 @@
 <span>  legend_cex <span class="op">=</span> <span class="fl">0.62</span>,</span>
 <span>  legend_point_cex <span class="op">=</span> <span class="fl">1.2</span>,</span>
 <span>  causal_cex <span class="op">=</span> <span class="fl">1.15</span>,</span>
-<span>  credible_set_colors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"dodgerblue2"</span>, <span class="st">"green4"</span>, <span class="st">"purple3"</span>, <span class="st">"darkorange2"</span>,</span>
-<span>    <span class="st">"goldenrod2"</span><span class="op">)</span></span>
+<span>  credible_set_colors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"dodgerblue2"</span>, <span class="st">"green4"</span>, <span class="st">"#6A3D9A"</span>, <span class="st">"#FF7F00"</span>, <span class="st">"gold1"</span>,</span>
+<span>    <span class="st">"skyblue2"</span>, <span class="st">"#FB9A99"</span>, <span class="st">"palegreen2"</span>, <span class="st">"#CAB2D6"</span>, <span class="st">"#FDBF6F"</span>, <span class="st">"gray70"</span>, <span class="st">"khaki2"</span>,</span>
+<span>    <span class="st">"maroon"</span>, <span class="st">"orchid1"</span>, <span class="st">"deeppink1"</span>, <span class="st">"blue1"</span>, <span class="st">"steelblue4"</span>, <span class="st">"darkturquoise"</span>, <span class="st">"green1"</span>,</span>
+<span>    <span class="st">"yellow4"</span>, <span class="st">"yellow3"</span>, <span class="st">"darkorange4"</span>, <span class="st">"brown"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -119,7 +121,9 @@ to the fit's purity matrix; this does not recompute or filter the sets.</p></dd>
 
 
 <dt id="arg-credible-set-colors">credible_set_colors<a class="anchor" aria-label="anchor" href="#arg-credible-set-colors"></a></dt>
-<dd><p>Vector of colors, recycled across sets.</p></dd>
+<dd><p>Vector of colors, assigned in credible-set order
+and recycled when exhausted. The default is the 23-color palette used by
+<code><a href="https://rdrr.io/pkg/susieR/man/susie_plots.html" class="external-link">susieR::susie_plot()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

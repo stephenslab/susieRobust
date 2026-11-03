@@ -1,5 +1,14 @@
 # Changelog
 
+## susieRobust 0.0.0.9005
+
+- Use the 23-color palette from
+  [`susieR::susie_plot()`](https://rdrr.io/pkg/susieR/man/susie_plots.html)
+  as the default for
+  [`plot_pip()`](https://stephenslab.github.io/susieRobust/reference/plot_pip.md)
+  and plots that call it. Colors are assigned in reported CS order and
+  repeat only after 23 sets. Custom palettes retain their behavior.
+
 ## susieRobust 0.0.0.9004
 
 - Compute the reference LD eigendecomposition and projected summary

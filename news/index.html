@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">susieRobust</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9004</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9005</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,6 +44,10 @@
       <small>Source: <a href="https://github.com/stephenslab/susieRobust/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9005" id="susierobust-0009005">susieRobust 0.0.0.9005<a class="anchor" aria-label="anchor" href="#susierobust-0009005"></a></h2>
+<ul><li>Use the 23-color palette from <code><a href="https://rdrr.io/pkg/susieR/man/susie_plots.html" class="external-link">susieR::susie_plot()</a></code> as the default for <code><a href="../reference/plot_pip.html">plot_pip()</a></code> and plots that call it. Colors are assigned in reported CS order and repeat only after 23 sets. Custom palettes retain their behavior.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9004" id="susierobust-0009004">susieRobust 0.0.0.9004<a class="anchor" aria-label="anchor" href="#susierobust-0009004"></a></h2>
 <ul><li>Compute the reference LD eigendecomposition and projected summary statistics once per <code><a href="../reference/susie_iw.html">susie_iw()</a></code> call and reuse them across independent initializations. Candidate optimization and selection are unchanged for explicit starts. Record shared setup time in <code>diagnostics$multistart$spectrum_elapsed_seconds</code>; total core runtime includes this setup, while per-start times exclude it.</li>

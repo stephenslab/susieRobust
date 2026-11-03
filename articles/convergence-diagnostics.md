@@ -63,10 +63,10 @@ iw$diagnostics$multistart$history
 #> 3              3           5000         5000   99856688  1e-05 130.4374
 #> 4              4          10000        10000   99868964  1e-05 130.4375
 #>   iterations elapsed_seconds converged posterior_converged optimizer_converged
-#> 1         10           4.107      TRUE                TRUE                TRUE
-#> 2          4           2.605      TRUE                TRUE                TRUE
-#> 3          3           2.345      TRUE                TRUE                TRUE
-#> 4          3           2.826      TRUE                TRUE                TRUE
+#> 1         10           4.510      TRUE                TRUE                TRUE
+#> 2          4           2.814      TRUE                TRUE                TRUE
+#> 3          3           2.504      TRUE                TRUE                TRUE
+#> 4          3           3.063      TRUE                TRUE                TRUE
 #>   eligible selected error warnings
 #> 1     TRUE    FALSE               
 #> 2     TRUE    FALSE               
