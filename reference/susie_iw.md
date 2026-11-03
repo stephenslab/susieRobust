@@ -17,7 +17,7 @@ susie_iw(
   lambda_min = 1e-05,
   lambda_max = 0.2,
   lambda_init = NULL,
-  eta0_init = c(50, 1000, 5000, 10000),
+  eta0_init = c(100, 1000, 5000, 10000),
   eta0_bounds = c(1, 1e+08),
   scaled_prior_variance = 0.2,
   estimate_prior_variance = TRUE,
@@ -85,7 +85,7 @@ susie_iw(
 - eta0_init:
 
   Positive finite initial concentration or vector of independent starts,
-  defaulting to `c(50, 1000, 5000, 10000)`. A scalar runs one fit.
+  defaulting to `c(100, 1000, 5000, 10000)`. A scalar runs one fit.
   Starts are clipped to `eta0_bounds`. Ignored when `eta0_fixed` is set.
 
 - eta0_bounds:
@@ -224,10 +224,15 @@ parameter stationarity. Exact ties select the first supplied start. If
 no fit converges, warn and select the largest finite ELBO across all
 returned fits, retaining `converged = FALSE`. Candidate errors are
 recorded and excluded; if none has a finite ELBO, the function errors.
-Invalid shared inputs fail immediately. A scalar initialization or fixed
-eta0 runs once and returns the usual fit with its convergence flag.
-Credible-set reporting and optional SER fallback occur only after
-selection, so fallback does not determine the winning start.
+Invalid shared inputs fail immediately. The reference eigendecomposition
+and projected summary statistics are shared across starts within a call.
+Candidate runtimes exclude this shared setup;
+`diagnostics$multistart$spectrum_elapsed_seconds` records its cost, and
+`diagnostics$multistart$elapsed_seconds` includes setup plus all core
+runtimes. A scalar initialization or fixed eta0 runs once and returns
+the usual fit with its convergence flag. Credible-set reporting and
+optional SER fallback occur only after selection, so fallback does not
+determine the winning start.
 
 `converged` requires the relative ELBO criterion, final feasible
 parameter stationarity, and convergence of any SER fallback. A
