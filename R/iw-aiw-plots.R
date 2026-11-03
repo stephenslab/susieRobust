@@ -14,7 +14,9 @@
 #' @param credible_set_cex,credible_set_lwd Size and line width of set markers.
 #' @param legend_cex,legend_point_cex Size multipliers for legend text and symbols.
 #' @param causal_cex Size multiplier for known-causal markers.
-#' @param credible_set_colors Vector of colors, recycled across sets.
+#' @param credible_set_colors Vector of colors, assigned in credible-set order
+#'   and recycled when exhausted. The default is the 23-color palette used by
+#'   [susieR::susie_plot()].
 #' @return Invisibly, a list containing the plotted `pip` vector and `sets`.
 #' @seealso [plot_comparison()], [credible_sets()]
 #' @export
@@ -27,7 +29,11 @@ plot_pip <- function(
     legend_cex = 0.62, legend_point_cex = 1.2,
     causal_cex = 1.15,
     credible_set_colors = c(
-      "dodgerblue2", "green4", "purple3", "darkorange2", "goldenrod2"
+      "dodgerblue2", "green4", "#6A3D9A", "#FF7F00", "gold1",
+      "skyblue2", "#FB9A99", "palegreen2", "#CAB2D6", "#FDBF6F",
+      "gray70", "khaki2", "maroon", "orchid1", "deeppink1", "blue1",
+      "steelblue4", "darkturquoise", "green1", "yellow4", "yellow3",
+      "darkorange4", "brown"
     )) {
   pip <- if (is.null(postprocessed)) iw_aiw_pip(object) else postprocessed$pip
   if (is.null(sets) && !is.null(postprocessed)) sets <- postprocessed$reported_sets
