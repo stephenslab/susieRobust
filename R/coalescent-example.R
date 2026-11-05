@@ -1,6 +1,10 @@
-#' Simulated fine-mapping locus with reference LD mismatch
+#' @name coalescent_example
 #'
-#' A coalescent simulation of a GWAS cohort and a reference population that
+#' @docType data
+#' 
+#' @title Simulated fine-mapping locus with reference LD mismatch
+#'
+#' @description A coalescent simulation of a GWAS cohort and a reference population that
 #' split 20 generations ago, with 1,000 shared variants and three causal effects.
 #' All vectors and both LD matrices use the same variant order.
 #'
@@ -33,9 +37,9 @@
 #' \code{R} is included as a study-LD benchmark. The simulation recipe is in
 #' \code{data-raw/coalescent_example.R} in the source repository. Python is
 #' required only to regenerate the data.
-#' @source The workflowr analysis \code{01-get-started.Rmd}, seed 1.
+#' 
 #' @examples
-#' data("coalescent_example")
+#' data(coalescent_example)
 #' names(coalescent_example)
 #' coalescent_example$causal
-"coalescent_example"
+NULL

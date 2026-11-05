@@ -20,11 +20,10 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Dat Do \email{dodat.stats@gmail.com} (GitHub: dodat-stats)
+\strong{Maintainer}: Dat Do \email{dodat.stats@gmail.com} (dodat-stats)
 
 Authors:
 \itemize{
-  \item Dat Do \email{dodat.stats@gmail.com} (GitHub: dodat-stats)
   \item Peter Carbonetto
   \item Matthew Stephens
 }

@@ -22,12 +22,6 @@ split time \code{T = 20}, population size \code{Ne = 10000}, variant count
 \code{2e-9}, and mutation rate \code{2.36e-8} per base per generation.}
 }
 }
-\source{
-The workflowr analysis \code{01-get-started.Rmd}, seed 1.
-}
-\usage{
-coalescent_example
-}
 \description{
 A coalescent simulation of a GWAS cohort and a reference population that
 split 20 generations ago, with 1,000 shared variants and three causal effects.
@@ -49,8 +43,7 @@ The reference LD \code{R0} is the input for practical comparisons;
 required only to regenerate the data.
 }
 \examples{
-data("coalescent_example")
+data(coalescent_example)
 names(coalescent_example)
 coalescent_example$causal
 }
-\keyword{datasets}
