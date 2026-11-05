@@ -58,15 +58,15 @@ initialization’s trajectory:
 
 iw$diagnostics$multistart$history
 #>   initialization requested_eta0 initial_eta0 final_eta0 lambda     elbo
-#> 1              1            100          100   99856685  1e-05 130.4363
-#> 2              2           1000         1000   99783763  1e-05 130.4373
-#> 3              3           5000         5000   99856688  1e-05 130.4374
-#> 4              4          10000        10000   99868964  1e-05 130.4375
+#> 1              1            100          100   99499657  1e-05 130.4363
+#> 2              2           1000         1000   99316186  1e-05 130.4373
+#> 3              3           5000         5000   99856689  1e-05 130.4374
+#> 4              4          10000        10000   99310986  1e-05 130.4375
 #>   iterations elapsed_seconds converged posterior_converged optimizer_converged
-#> 1         10           4.510      TRUE                TRUE                TRUE
-#> 2          4           2.814      TRUE                TRUE                TRUE
-#> 3          3           2.504      TRUE                TRUE                TRUE
-#> 4          3           3.063      TRUE                TRUE                TRUE
+#> 1         10           3.117      TRUE                TRUE                TRUE
+#> 2          4           2.355      TRUE                TRUE                TRUE
+#> 3          3           1.819      TRUE                TRUE                TRUE
+#> 4          3           1.979      TRUE                TRUE                TRUE
 #>   eligible selected error warnings
 #> 1     TRUE    FALSE               
 #> 2     TRUE    FALSE               
@@ -213,7 +213,7 @@ iw$diagnostics$posterior
 #> [1] 1e-04
 #> 
 #> $relative_change
-#> [1] 1.103497e-05
+#> [1] 1.103541e-05
 #> 
 #> $elbo_decreases
 #> [1] 0
@@ -233,9 +233,9 @@ head(iw$iw$optimization_trace[, c(
   "iteration", "elbo", "eta0", "lambda", "optimizer_converged"
 )])
 #>   iteration     elbo     eta0 lambda optimizer_converged
-#> 1         1 130.1894 99884934  1e-05                TRUE
-#> 2         2 130.4360 99868964  1e-05                TRUE
-#> 3         3 130.4375 99868964  1e-05                TRUE
+#> 1         1 130.1894 99303981  1e-05                TRUE
+#> 2         2 130.4360 99263164  1e-05                TRUE
+#> 3         3 130.4375 99310986  1e-05                TRUE
 iw$diagnostics$optimizer[c("converged", "status", "stationarity_error",
                            "stationarity_tolerance")]
 #> $converged
@@ -245,7 +245,7 @@ iw$diagnostics$optimizer[c("converged", "status", "stationarity_error",
 #> [1] "converged"
 #> 
 #> $stationarity_error
-#> [1] 0.0003540579
+#> [1] 0.0003541447
 #> 
 #> $stationarity_tolerance
 #> [1] 0.003640995
@@ -373,7 +373,7 @@ estimating lambda does not refit the RSS candidates.
 iw$diagnostics$parameters
 #>   parameter        value estimated   status
 #> 1    lambda 1.000000e-05      TRUE    lower
-#> 2      eta0 9.986896e+07      TRUE interior
+#> 2      eta0 9.931099e+07      TRUE interior
 knitr::kable(piw$scores[, c(
   "L", "lambda", "lambda_boundary", "eta0", "eta0_status", "eta0_identifiable"
 )], digits = 6)
