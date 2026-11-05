@@ -140,7 +140,9 @@ test_that("public defaults, validation, and post-selection fallback follow the c
   defaults <- formals(susie_iw)
   expect_equal(eval(defaults$eta0_init), c(100, 1000, 5000, 10000))
   expect_equal(defaults$tol, 1e-4)
-  expect_equal(defaults$max_iter, 200L)
+  expect_equal(defaults$max_iter, 100L)
+  expect_equal(formals(iw_fit)$max_iter, 100L)
+  expect_equal(formals(iw_prepare_inputs)$max_iter, 100L)
   expect_false(any(c("restart_on_nonconvergence", "max_restarts") %in% names(defaults)))
   args <- list(v = c(.1, .01, .01), R0 = diag(3), N = 2000, L = 1)
   for (x in list(numeric(), NULL, NA_real_, Inf, NaN, c(50, -1), 0,
@@ -148,11 +150,12 @@ test_that("public defaults, validation, and post-selection fallback follow the c
     expect_error(do.call(susie_iw, c(args, list(eta0_init = x))), "eta0_init")
   }
   template <- do.call(iw_fit, c(args, list(max_iter = 1L)))
-  core_calls <- numeric(); finalized <- 0L; winner <- NULL
+  core_calls <- numeric(); core_limits <- integer(); finalized <- 0L; winner <- NULL
   finalize <- iw_finalize_public_fit
   local_mocked_bindings(
     iw_fit = function(...) {
       a <- list(...); core_calls <<- c(core_calls, a$eta0_init)
+      core_limits <<- c(core_limits, a$max_iter)
       fit <- template
       fit$lower_bound <- c(10, 30, 20, 15)[length(core_calls)]
       fit
@@ -164,6 +167,7 @@ test_that("public defaults, validation, and post-selection fallback follow the c
     })
   expect_warning(fit <- do.call(susie_iw, args), "No IW initialization converged")
   expect_equal(core_calls, c(100, 1000, 5000, 10000))
+  expect_equal(core_limits, rep(100L, 4))
   expect_equal(finalized, 1L)
   expect_equal(winner, 2L)
   expect_true(fit$postprocess$fallback_used)

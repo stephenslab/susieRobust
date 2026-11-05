@@ -43,7 +43,7 @@ Wald z-scores can alternatively be supplied through `z`.
 ## Multiple IW initializations
 
 `susie_iw()` independently fits starts `eta0_init = c(100, 1000, 5000, 10000)`
-with relative ELBO tolerance `tol = 1e-4` and up to `max_iter = 200`
+with relative ELBO tolerance `tol = 1e-4` and up to `max_iter = 100`
 iterations each. All starts run. The highest-ELBO converged core fit is
 selected, requiring both posterior and parameter-optimizer convergence.
 Exact ties choose the first supplied start. If none converges, the function

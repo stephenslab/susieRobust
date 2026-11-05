@@ -1,3 +1,10 @@
+# susieRobust (development version)
+
+- Reduce the default SuSiE-IW limit from 200 to 100 outer iterations per
+  initialization. Keep the public interface, fitting core, and input helper
+  defaults consistent. Explicit `max_iter` values remain supported; tolerance,
+  initializations, selection, and convergence reporting are unchanged.
+
 # susieRobust 0.0.0.9005
 
 - Use the 23-color palette from `susieR::susie_plot()` as the default for

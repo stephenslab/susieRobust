@@ -58,7 +58,7 @@
 #' @param max_partition_sets Maximum number of groups for optional partitioning.
 #' @param min_partition_probability Minimum SER posterior mass per group.
 #' @param max_iter,tol CAVI iteration limit and relative ELBO tolerance,
-#'   defaulting to 200 per initialization and 1e-4, respectively.
+#'   defaulting to 100 per initialization and 1e-4, respectively.
 #' @param track_fit Whether to retain the full iteration trace in the core fit
 #'   and public `iw$optimization_trace` field, and every initialization's trace
 #'   in `diagnostics$multistart$traces`.
@@ -139,7 +139,7 @@ susie_iw <- function(
     partition_ser = FALSE,
     max_partition_sets = 3L,
     min_partition_probability = 0.1,
-    max_iter = 200L,
+    max_iter = 100L,
     tol = 1e-4,
     optimizer_starts = 3L,
     optimizer_control = list(),
