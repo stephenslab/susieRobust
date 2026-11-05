@@ -149,7 +149,7 @@ test_that("Fixed parameters, purity references, normal limits, and diagnostics",
   # against the requested matrix, and Rhat is explicitly correlation-normalized.
   fits <- lapply(c("R0", "Rbar", "Rhat"), function(choice) {
     susie_iw(v = v, R0 = R0, N = N, L = 2, lambda_fixed = .2, eta0_fixed = 100,
-                purity_matrix = choice, ser_fallback = FALSE, max_iter = 500)
+                purity_matrix = choice, ser_fallback = FALSE, max_iter = 500, return_R = TRUE)
   })
   for (fit in fits) {
     check(identical(fit$alpha, fits[[1L]]$alpha), "Purity choice preserves core posterior")

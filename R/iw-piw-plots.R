@@ -35,6 +35,7 @@ plot_pip <- function(
       "steelblue4", "darkturquoise", "green1", "yellow4", "yellow3",
       "darkorange4", "brown"
     )) {
+  use_stored_purity <- is.null(sets) && is.null(postprocessed)
   pip <- if (is.null(postprocessed)) iw_piw_pip(object) else postprocessed$pip
   if (is.null(sets) && !is.null(postprocessed)) sets <- postprocessed$reported_sets
   if (is.null(sets) && !is.null(object$sets)) sets <- iw_piw_cs_list(object$sets)
@@ -61,9 +62,13 @@ plot_pip <- function(
       cex = credible_set_cex,
       col = color
     )
-    purity <- if (is.null(R)) NA_real_ else {
+    purity <- if (!is.null(R)) {
       iw_minimum_set_correlation(variants, R)
-    }
+    } else if (use_stored_purity &&
+               !is.null(object$sets$purity) &&
+               i <= nrow(object$sets$purity)) {
+      object$sets$purity[i, "min.abs.corr"]
+    } else NA_real_
     set_name <- if (!is.null(names(sets)) && nzchar(names(sets)[i])) {
       names(sets)[i]
     } else {

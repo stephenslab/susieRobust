@@ -32,7 +32,8 @@ susie_iw(
   track_fit = FALSE,
   lambda_fixed = NULL,
   eta0_fixed = NULL,
-  purity_matrix = "R0"
+  purity_matrix = "R0",
+  return_R = FALSE
 )
 }
 \arguments{
@@ -82,6 +83,11 @@ between zero and one. Defaults to 0.95.}
 \item{min_abs_corr}{Minimum absolute pairwise correlation within each
 reported credible set, between zero and one. Defaults to 0.5.}
 
+\item{return_R}{Whether to retain LD matrices in the result (default FALSE).
+If TRUE, \code{raw_fit} includes \code{R0}, \code{Rbar}, and unnormalized \code{Rhat}.
+If FALSE, LD matrices and their reporting aliases are omitted after fitting.
+PIPs, credible sets, and their purity summaries are still retained.}
+
 \item{ser_fallback}{If \code{TRUE}, replace the reported posterior with a
 single-effect RSS fit when the core fit has at most one pure credible set.
 The core posterior remains available in \code{raw_fit}, \code{raw_alpha}, and \code{raw_pip}.}
@@ -124,9 +130,15 @@ An object of classes \code{susie_iw} and \code{susie}, containing:
 \item \code{eta0}, \code{selected_lambda}: fitted or fixed mismatch parameters.
 \item \code{lambda_estimated}, \code{eta0_estimated}: parameter estimation flags.
 \item \code{selected_Rbar}, \code{purity_matrix}, and \code{purity_R}: fitted reference and
-the selected purity rule and correlation matrix.
+the selected purity rule and correlation matrix. Matrix fields are only
+retained when \code{return_R = TRUE}.
 \item \code{raw_fit}, \code{raw_alpha}, \code{raw_pip}, \code{raw_sets}, \code{postprocess}: core
 results and any fallback processing.
+When \code{return_R = TRUE}, \code{raw_fit$Rhat} stores the unnormalized surrogate
+\code{inverse_omega_mean * (eta0 * Rbar + N * tcrossprod(v))}, alongside
+\code{raw_fit$R0} and \code{raw_fit$Rbar}. Use \code{cov2cor(raw_fit$Rhat)} for
+correlation-based plotting. Storing Rhat adds approximately \code{8 * J^2}
+bytes for J variants.
 \item \code{converged}, \code{diagnostics}: aggregate status and separate posterior,
 optimizer, parameter, fallback, purity, and initialization diagnostics.
 \code{diagnostics$multistart} includes the candidate history, selected start,

@@ -49,6 +49,10 @@
 #' @param purity_matrix Reference for purity: `"R0"` (default), `"Rbar"`, or
 #'   `"Rhat"`. Rbar is `(1 - lambda) * R0 + lambda * I`; Rhat is the
 #'   correlation-normalized fitted IW surrogate.
+#' @param return_R Whether to retain LD matrices in the result (default FALSE).
+#'   If TRUE, `raw_fit` includes `R0`, `Rbar`, and unnormalized `Rhat`.
+#'   If FALSE, LD matrices and their reporting aliases are omitted after fitting.
+#'   PIPs, credible sets, and their purity summaries are still retained.
 #' @param ser_fallback If `TRUE`, replace the reported posterior with a
 #'   single-effect RSS fit when the core fit has at most one pure credible set.
 #'   The core posterior remains available in `raw_fit`, `raw_alpha`, and `raw_pip`.
@@ -69,9 +73,15 @@
 #'   * `eta0`, `selected_lambda`: fitted or fixed mismatch parameters.
 #'   * `lambda_estimated`, `eta0_estimated`: parameter estimation flags.
 #'   * `selected_Rbar`, `purity_matrix`, and `purity_R`: fitted reference and
-#'     the selected purity rule and correlation matrix.
+#'     the selected purity rule and correlation matrix. Matrix fields are only
+#'     retained when `return_R = TRUE`.
 #'   * `raw_fit`, `raw_alpha`, `raw_pip`, `raw_sets`, `postprocess`: core
 #'     results and any fallback processing.
+#'     When `return_R = TRUE`, `raw_fit$Rhat` stores the unnormalized surrogate
+#'     `inverse_omega_mean * (eta0 * Rbar + N * tcrossprod(v))`, alongside
+#'     `raw_fit$R0` and `raw_fit$Rbar`. Use `cov2cor(raw_fit$Rhat)` for
+#'     correlation-based plotting. Storing Rhat adds approximately `8 * J^2`
+#'     bytes for J variants.
 #'   * `converged`, `diagnostics`: aggregate status and separate posterior,
 #'     optimizer, parameter, fallback, purity, and initialization diagnostics.
 #'     `diagnostics$multistart` includes the candidate history, selected start,
@@ -146,8 +156,9 @@ susie_iw <- function(
     verbose = FALSE,
     track_fit = FALSE,
     lambda_fixed = NULL, eta0_fixed = NULL,
-    purity_matrix = "R0") {
+    purity_matrix = "R0", return_R = FALSE) {
   supplied_call <- match.call()
+  iw_piw_validate_flag(return_R, "return_R")
   purity_matrix <- match.arg(purity_matrix, c("R0", "Rbar", "Rhat"))
   iw_piw_validate_scalar(coverage, "coverage", .Machine$double.eps, 1 - .Machine$double.eps)
   iw_piw_validate_scalar(min_abs_corr, "min_abs_corr", 0, 1)
@@ -233,5 +244,16 @@ susie_iw <- function(
   result$purity_R <- purity_R
   result$diagnostics$purity <- list(matrix = purity_matrix, coverage = coverage,
     min_abs_corr = min_abs_corr, exact = TRUE, reported_L = result$reported_L)
+  if (return_R) {
+    core <- result$raw_fit
+    result$raw_fit$Rhat <- core$inverse_omega_mean *
+      (core$eta0 * core$Rbar + core$N * tcrossprod(core$v))
+  } else {
+    result$raw_fit[c("R0", "Rbar", "Rhat")] <- NULL
+    result$postprocess$reported_fit[c("R0", "Rbar", "Rhat")] <- NULL
+    result$selected_Rbar <- NULL
+    result$iw$selected_Rbar <- NULL
+    result$purity_R <- NULL
+  }
   result
 }
