@@ -26,7 +26,8 @@ changed LD and association inputs, singular references with positive shrinkage,
 invalid PSD inputs, and the z interface. Cached and independently decomposed
 fits have identical numerical posteriors, candidate histories excluding
 timings, optimization traces, selected parameters, credible sets and flags.
-See `full-tests-0142.log` and `full-tests-0166.log`.
+Historical test transcripts are retained in Git history at commit
+`698be091de49547c50eb552a0c8e022f84433d68`.
 
 `R CMD build` succeeds, including both vignettes. The source tarball passes
 `R CMD check --no-manual` with status OK under susieR 0.16.6, including
@@ -78,7 +79,8 @@ the fractional benefit of caching. Timings depend on hardware, BLAS and the
 dataset; these percentages are not guaranteed RCC speedups.
 
 Raw observations are in `timings.csv`; aggregate medians are in `summary.csv`.
-`provenance.json` records input and R-source SHA-256 hashes, controls, and thread
+The [historical provenance record](https://github.com/stephenslab/susieRobust/blob/698be091de49547c50eb552a0c8e022f84433d68/validation/iw-spectrum-cache/provenance.json)
+records input and R-source SHA-256 hashes, controls, and thread
 settings. `sessionInfo.txt` records the R and upstream environment. The
 benchmark uses susieR 0.14.2 for both implementations.
 
@@ -86,14 +88,14 @@ benchmark uses susieR 0.14.2 for both implementations.
 
 The benchmark runs from the separate research project root. It requires its
 existing saved simulation inputs, whose relative paths and hashes are listed
-in `provenance.json`. It does not simulate or save additional LD matrices.
+in that historical provenance record. It does not simulate or save additional LD matrices.
 
 Export the baseline commit into a source directory, then run:
 
 ```sh
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1 \
 Rscript --vanilla susieRobust/validation/iw-spectrum-cache/benchmark.R \
-  /path/to/baseline-source /path/to/benchmark-output
+  /path/to/baseline-source /path/to/benchmark-output /path/to/saved-experiment-results
 ```
 
 The script loads the two source trees into separate environments in the same R

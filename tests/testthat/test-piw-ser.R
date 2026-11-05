@@ -62,8 +62,8 @@ test_that("SER handling does not conceal invalid output or parameter failure", {
   corrupt <- function(f) { warning("prior variance optimizer failed"); f }
   expect_warning(do.call(susie_piw, args), "prior variance optimizer failed")
   corrupt <- function(f) f
-  optimize <- aiw_optimize_parameters
-  local_mocked_bindings(aiw_optimize_parameters = function(...) {
+  optimize <- piw_optimize_parameters
+  local_mocked_bindings(piw_optimize_parameters = function(...) {
     result <- optimize(...); result$converged <- FALSE; result
   }, .package = "susieRobust")
   fit <- suppressWarnings(do.call(susie_piw, args))
@@ -75,7 +75,6 @@ test_that("SER handling does not conceal invalid output or parameter failure", {
 
 test_that("PIW defaults to 100 iterations without changing the shared RSS adapter", {
   expect_identical(formals(susie_piw)$max_iter, 100L)
-  expect_identical(formals(susie_aiw)$max_iter, 100L)
   expect_identical(formals(fit_rss)$max_iter, 500L)
   fit <- susie_piw(v = c(.15, -.1, .01, 0, .02), R0 = diag(5),
     N = 2000, L = 1, lambda_fixed = .01, eta0_fixed = 200)

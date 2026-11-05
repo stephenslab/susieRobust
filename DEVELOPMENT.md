@@ -18,13 +18,13 @@ stored output without performing posterior updates.
 flowchart TD
     API["Public interfaces: susie_iw and susie_piw"] --> Inputs["Summary conversion and input validation"]
     Inputs --> IW["iw_fit: coordinate ascent"]
-    Inputs --> PIW["aiw_fit: RSS candidates and model selection"]
+    Inputs --> PIW["piw_fit: RSS candidates and model selection"]
     IW -.-> Math["Likelihood calculations and constrained optimization"]
     PIW -.-> Math
     IW --> IWOutput["IW result assembly, optional SER fallback, and purity filtering"]
-    PIW --> AIWOutput["Selected RSS posterior, purity filtering, and PIW result assembly"]
+    PIW --> PIWOutput["Selected RSS posterior, purity filtering, and PIW result assembly"]
     IWOutput --> Result["Returned posterior, credible sets, and diagnostics"]
-    AIWOutput --> Result
+    PIWOutput --> Result
 ```
 
 Shared summary conversion normalizes either `v` or `z` and records the input
@@ -47,10 +47,10 @@ inference or silently recomputing credible sets.
 | `plot_comparison()` | Compare fitted posteriors in a common display |
 
 The package also registers `print`, `summary`, and `plot` methods for public
-fits. `iw_fit()`, `aiw_fit()`, and mathematical helpers are internal functions.
-Internal helper names can change without changing the public interface. The
-internal `collapsed_r_fit` class and existing result aliases are retained for
-compatibility with earlier development objects.
+fits. `iw_fit()`, `piw_fit()`, and mathematical helpers are internal functions.
+Internal helper names can change without changing the public interface.
+The core result classes are `collapsed_r_fit` and `piw_fit`; public PIW
+objects use `susie_piw` and store candidate details only under `$piw`.
 
 ### IW modules
 
@@ -72,32 +72,32 @@ compatibility with earlier development objects.
 | File | Responsibility |
 |---|---|
 | [susie-piw.R](R/susie-piw.R) | Public interface, documentation, PIW-specific option validation, and public-result projection |
-| [aiw-fit.R](R/aiw-fit.R) | Candidate loop, selection, purity filtering, result assembly, and diagnostics |
-| [aiw-likelihood.R](R/aiw-likelihood.R) | Component modes, duplicate aggregation, active score, inactive t density, normal profile, and cached spectra |
-| [aiw-optimization.R](R/aiw-optimization.R) | Method dispatch, normal-profile search, and optional joint t search |
+| [piw-fit.R](R/piw-fit.R) | Candidate loop, selection, purity filtering, result assembly, and diagnostics |
+| [piw-likelihood.R](R/piw-likelihood.R) | Component modes, duplicate aggregation, active score, inactive t density, normal profile, and cached spectra |
+| [piw-optimization.R](R/piw-optimization.R) | Method dispatch, normal-profile search, and optional joint t search |
 
 Read these in that order. The public function calls shared data validation once,
-normalizes PIW options with `aiw_validate_options()`, then passes one named
-`inputs` list to `aiw_fit(inputs, supplied_call)`. Defaults live in the public
+normalizes PIW options with `piw_validate_options()`, then passes one named
+`inputs` list to `piw_fit(inputs, supplied_call)`. Defaults live in the public
 signature. No internal fitting or validation function repeats that signature.
-The nested `piw$call` (also available as `aiw$call`) records the original public invocation.
+The nested `piw$call` records the original public invocation.
 
 ### Shared infrastructure
 
 | File | Responsibility |
 |---|---|
-| [iw-aiw-inputs.R](R/iw-aiw-inputs.R) | Shared v/z conversion and basic validators |
-| [iw-aiw-susier.R](R/iw-aiw-susier.R) | One shared `fit_rss()` adapter and object conversion, using exported susieR interfaces |
-| [iw-aiw-reporting.R](R/iw-aiw-reporting.R) | Credible-set and summary accessors and object helpers |
-| [iw-aiw-methods.R](R/iw-aiw-methods.R) | Registered S3 print, summary, and plot methods |
-| [iw-aiw-plots.R](R/iw-aiw-plots.R) | PIP plots and comparisons |
+| [iw-piw-inputs.R](R/iw-piw-inputs.R) | Shared v/z conversion and basic validators |
+| [iw-piw-susier.R](R/iw-piw-susier.R) | One shared `fit_rss()` adapter and object conversion, using exported susieR interfaces |
+| [iw-piw-reporting.R](R/iw-piw-reporting.R) | Credible-set and summary accessors and object helpers |
+| [iw-piw-methods.R](R/iw-piw-methods.R) | Registered S3 print, summary, and plot methods |
+| [iw-piw-plots.R](R/iw-piw-plots.R) | PIP plots and comparisons |
 | [susieRobust-package.R](R/susieRobust-package.R) | Package-level help |
 
 ### Organization conventions
 
 Apart from public interface files and package-level help, R filenames start
-with `iw-` or `aiw-`. The `iw-aiw-` prefix identifies shared functionality.
-Internal method-specific functions use `iw_`, `aiw_`, or `iw_aiw_`; the shared
+with `iw-` or `piw-`. The `iw-piw-` prefix identifies shared functionality.
+Internal method-specific functions use `iw_`, `piw_`, or `iw_piw_`; the shared
 RSS adapter is `fit_rss()`. Public and S3 method names follow their R interfaces.
 
 Each implementation module places its main operation first, followed by its
@@ -121,7 +121,7 @@ v_j = \frac{z_j}{\sqrt{z_j^2 + N - 2}}
 \]
 
 and effective sample size `N - 1`. The direct-v interface uses the supplied
-sample size. Both methods use `iw_aiw_prepare_summary_inputs()`, which retains
+sample size. Both methods use `iw_piw_prepare_summary_inputs()`, which retains
 the IW arithmetic for ordinary statistics and scales extreme finite values
 before squaring them to avoid overflow. This agrees with the known-sample-size
 Wald adjustment in `susieR::susie_rss()`: its adjusted statistic is
@@ -153,7 +153,7 @@ not freeze the posterior updates.
 
 The public wrapper defaults to concentrations `c(100, 1000, 5000, 10000)`
 and calls `iw_fit_multistart()` before reporting. Each independent core uses
-the supplied priors and lambda initialization, up to 200 iterations and a
+the supplied priors and lambda initialization, up to 100 iterations and a
 relative ELBO tolerance of `1e-4`. All starts run. Select the highest finite
 core ELBO among candidates passing both convergence checks; if none converges,
 warn and select the highest finite ELBO while retaining `converged = FALSE`.
@@ -277,7 +277,7 @@ when the final reported posterior uses SER.
 
 ### 1. Fit RSS once for each candidate L
 
-`aiw_fit()` forms the fixed RSS reference
+`piw_fit()` forms the fixed RSS reference
 
 \[
 R_{\mathrm{rss}}=(1-\texttt{rss\_ridge})R_0+
@@ -298,7 +298,7 @@ By default, only RSS-converged fits are eligible for selection;
 `selection = "all"` also admits nonconverged final iterates. If no candidate
 is eligible, selection errors. Parameter stationarity does not filter the pool.
 
-For `L = 1`, `aiw_validate_ser()` checks finite output, normalized probabilities,
+For `L = 1`, `piw_validate_ser()` checks finite output, normalized probabilities,
 and exact Gaussian conditional moments at the upstream fitted prior variance.
 It marks the posterior converged, preserving `rss_converged_upstream` and
 recording `rss_convergence_reason = "single_effect_exact"`. This does not
@@ -307,7 +307,7 @@ The public RSS iteration default is 100; the shared RSS adapter and IW are uncha
 
 ### 2. Select component modes and aggregate positive-variance effects
 
-`aiw_dominant_configuration()` takes each row's first maximum. The ordered
+`piw_dominant_configuration()` takes each row's first maximum. The ordered
 mode may contain repeated indices. Exactly zero fitted prior variances are
 excluded from the active support; no small-positive-variance threshold is
 used in the likelihood calculation. `selected_component_gamma` retains all
@@ -328,7 +328,7 @@ the label of the original RSS fit throughout comparison and tie-breaking.
 ### 3. Cache the conditional likelihood calculations
 
 R0 is decomposed once across candidates; each unique active block is
-decomposed once. `aiw_reference_summary()` obtains the active quadratic,
+decomposed once. `piw_reference_summary()` obtains the active quadratic,
 conditional residual, conditional log determinant, and their lambda
 derivatives from these spectra. Each subsequent evaluation costs
 O(J + selected_active_L), with no repeated matrix factorization or RSS fit.
@@ -336,14 +336,14 @@ The normal-profile and joint t methods share these calculations.
 
 ### 4. Estimate lambda and eta0
 
-`aiw_optimize_parameters()` dispatches on `parameter_method` and returns a
+`piw_optimize_parameters()` dispatches on `parameter_method` and returns a
 common optimization record. The public and internal default is `"normal"`.
 Both methods evaluate the final inactive Student-t density at their fitted
 parameters; changing the estimation criterion does not change the definition
 of the candidate score.
 
-With `"normal"`, `aiw_optimize_normal()` runs a bounded one-dimensional search
-in lambda. `aiw_normal_profile()` gives the analytic eta0 maximizer at each
+With `"normal"`, `piw_optimize_normal()` runs a bounded one-dimensional search
+in lambda. `piw_normal_profile()` gives the analytic eta0 maximizer at each
 lambda, including the infinite-concentration sampling-variance boundary.
 The profile has no imposed positive eta0 lower bound: `eta0_min` is ignored and recorded
 as `NA` for this method. Fixing eta0 uses the fixed-eta normal likelihood;
@@ -357,7 +357,7 @@ failure. Normal convergence checks the feasible lambda derivative; eta0 is
 maximized analytically (`eta0_converged = TRUE`, stationarity error zero).
 These diagnostics do not claim stationarity of the t likelihood.
 
-With `"joint_t"`, `aiw_optimize_joint_t()` maximizes the normalized inactive
+With `"joint_t"`, `piw_optimize_joint_t()` maximizes the normalized inactive
 Student-t log likelihood. Since the active expectation and full RSS KL are
 frozen, this also maximizes the candidate's approximate evidence over the
 free mismatch parameters. The normal profile supplies the initial point.
@@ -383,7 +383,7 @@ candidates, so the t score cannot be decreased merely by the numerical
 search. Fixed parameters remove coordinates from the search and retain the
 supplied value exactly; a fixed eta0 may be below the estimation bound.
 
-`aiw_t_value()` evaluates the Student-t objective and analytic lambda and
+`piw_t_value()` evaluates the Student-t objective and analytic lambda and
 inverse-eta gradients. At large eta0, subtracting nearly equal gamma,
 digamma, and likelihood terms can lose precision. A fourth-order expansion
 in inverse eta avoids this cancellation when eta0 is more than 1000 times
@@ -419,8 +419,8 @@ The frozen-RSS posterior and dominant-configuration approximations remain;
 the score is not guaranteed to be a variational lower bound. The normal
 working log likelihood remains available as a diagnostic at the fitted
 parameters. The joint search additionally retains its normal initialization.
-`aiw$parameter_optimizations` contains the full searches; the earlier
-`aiw$lambda_optimizations` name is retained as an alias.
+`piw$parameter_optimizations` contains the full searches; the earlier
+`piw$lambda_optimizations` name is retained as an alias.
 
 ## Reporting and diagnostics
 
@@ -462,7 +462,7 @@ For IW a successful fallback cannot hide an unconverged core approximation.
 
 ## Dependency boundary
 
-All production calls into susieR are centralized in `iw-aiw-susier.R`, apart
+All production calls into susieR are centralized in `iw-piw-susier.R`, apart
 from exported posterior/credible-set accessors used by reporting. The fitter
 adapter resolves the exported `susie_ss()` interface when available and falls
 back to `susie_suff_stat()` for earlier installations. Both inference methods
@@ -480,7 +480,7 @@ The integration depends on the upstream posterior fields `alpha`, `mu`, `mu2`,
 `V`, `KL`, `converged`, and `niter`, as well as credible-set and PIP accessors.
 Compatibility checks therefore cover returned-object behavior in addition to
 function availability. The minimum supported version is CRAN susieR 0.14.2.
-The [compatibility audit](validation/cran-compatibility/README.md) tests this
+The [historical compatibility audit](https://github.com/stephenslab/susieRobust/blob/698be091de49547c50eb552a0c8e022f84433d68/validation/cran-compatibility/README.md) tests this
 release and GitHub susieR 0.16.6 at commit
 `ef213feed2cb82419677661a8c986e1504df2c73`. A GitHub dependency is not required.
 These two versions were tested directly; intermediate and future releases
@@ -499,21 +499,22 @@ supported susieR versions.
 
 | Test file | What it verifies |
 |---|---|
-| `test-aiw-fit.R` | Ordered modes against enumeration; Schur complements; normal initialization; Student-t scores; exact RSS call counts; selection and failures |
-| `test-aiw-parameter-method.R` | Default and explicit method selection, analytic profiling end to end, fixed parameters, unidentified concentration, and failure diagnostics |
-| `test-aiw-optimization.R` | Aggregated moments versus original effects; null components; joint gradients and infinity; independent dense optimizer benchmarks |
+| `test-piw-fit.R` | Ordered modes against enumeration; Schur complements; normal initialization; Student-t scores; exact RSS call counts; selection and failures |
+| `test-piw-parameter-method.R` | Default and explicit method selection, analytic profiling end to end, fixed parameters, unidentified concentration, and failure diagnostics |
+| `test-piw-optimization.R` | Aggregated moments versus original effects; null components; joint gradients and infinity; independent dense optimizer benchmarks |
 | `test-iw-fit.R`, `test-iw-gig.R` | First-sweep initialization and objectives against saved reference values; spectral moments; continuous optimization against saved dense benchmarks; independent GIG quadrature |
 | `test-iw-multistart.R` | Independent starts against explicit core calls, converged selection, best nonconverged return, candidate errors, scalar/fixed behavior, and fallback ordering |
 | `test-iw-spectrum-cache.R` | One decomposition per public call; fresh caches for changed LD or associations; exact cached/uncached posterior, trace and reporting comparisons; singular and invalid reference handling |
-| `test-iw-aiw-options.R` | Free/fixed modes, independent fixed-eta likelihoods, PIW's normal limit, large finite IW concentration, purity choices, deterministic filtering, and failure diagnostics |
-| `test-iw-aiw-susier.R` | The shared upstream adapter retains posterior fields and PIPs, and avoid preliminary purity subsampling on large diffuse sets |
-| `test-iw-aiw-reporting.R` | Public wrappers, fallback, retained raw fits, zero final sets, plotting, and credible-set conversion |
-| `test-iw-aiw-interface.R`, `test-iw-aiw-inputs.R` | Invalid-input handling, finite IW concentration domain, lambda endpoints, stable extreme-z conversion, and S3 dispatch |
+| `test-iw-piw-options.R` | Free/fixed modes, independent fixed-eta likelihoods, PIW's normal limit, large finite IW concentration, purity choices, deterministic filtering, and failure diagnostics |
+| `test-iw-piw-susier.R` | The shared upstream adapter retains posterior fields and PIPs, and avoid preliminary purity subsampling on large diffuse sets |
+| `test-iw-piw-reporting.R` | Public wrappers, fallback, retained raw fits, zero final sets, plotting, and credible-set conversion |
+| `test-iw-piw-interface.R`, `test-iw-piw-inputs.R` | Invalid-input handling, finite IW concentration domain, lambda endpoints, stable extreme-z conversion, and S3 dispatch |
 
 The compact IW fixture was generated from the earlier independent engine.
 It stores its input data, first-sweep posterior and ELBO, objective values,
-and dense benchmark maxima. The source checksums are recorded under
-`validation/`. No old implementation is shipped as a testing dependency.
+and dense benchmark maxima. Historical source checksums remain in Git history
+at commit `698be091de49547c50eb552a0c8e022f84433d68`. No old implementation
+is shipped as a testing dependency.
 
 Dense grids and explicit matrix inverses appear in validation calculations;
 they are not the production parameter-estimation strategy.
@@ -562,7 +563,7 @@ dependency.
 | `DEVELOPMENT.md` | Architecture, numerical implementation, and maintenance conventions |
 | `NEWS.md` | User-visible changes |
 | `LICENSE`, `LICENSE.md` | MIT license metadata and full text |
-| `validation/` | Dated audits, historical source snapshots, checksums, and check logs |
+| `validation/` | Current validation scripts, selected dated audits, and check summaries |
 | `.Rbuildignore` | Files excluded from the distributable R source package |
 | `.gitignore` | Local and generated files excluded from version control |
 
@@ -574,6 +575,6 @@ Tarballs, check directories, and R session files are ignored by Git.
 The research manuscript and full simulation outputs live outside this package.
 Development audits may refer to those external inputs, but package fitting and
 ordinary tests have no dependency on the research repository. Historical
-snapshots and function-name maps belong under `validation/`; the architecture
+source snapshots and function-name maps remain in Git history; the architecture
 above describes the current implementation. The [validation index](validation/README.md)
 identifies the latest checks and distinguishes them from earlier audits.

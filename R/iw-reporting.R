@@ -11,13 +11,13 @@ iw_finalize_public_fit <- function(
     min_partition_probability = 0.1,
     prior_variance = 0.2, max_iter = 500L, tol = 1e-3,
     call = NULL, diagnostics = list()) {
-  raw_fit <- iw_aiw_unwrap_fit(method_fit)
+  raw_fit <- iw_piw_unwrap_fit(method_fit)
   raw_susie <- iw_as_susie_object(raw_fit)
   raw_credible_sets <- susieR::susie_get_cs(
     raw_susie, Xcorr = R, coverage = coverage,
     min_abs_corr = min_abs_corr, n_purity = ncol(R)
   )
-  raw_sets <- iw_aiw_cs_list(raw_credible_sets)
+  raw_sets <- iw_piw_cs_list(raw_credible_sets)
 
   if (isTRUE(ser_fallback)) {
     postprocessed <- iw_apply_ser_fallback(
@@ -50,7 +50,7 @@ iw_finalize_public_fit <- function(
     susieR::susie_get_cs(final_fit, Xcorr = R, coverage = coverage,
       min_abs_corr = min_abs_corr, n_purity = ncol(R))
   }
-  postprocessed$reported_sets <- iw_aiw_cs_list(final_fit$sets)
+  postprocessed$reported_sets <- iw_piw_cs_list(final_fit$sets)
   final_fit$method <- method
   final_fit$raw_fit <- raw_fit
   final_fit$raw_alpha <- as.matrix(raw_susie$alpha)
@@ -97,9 +97,9 @@ iw_purity_reference <- function(method_fit, R0, purity_matrix = "R0") {
 
 iw_get_credible_sets <- function(
     object, R = NULL, coverage = 0.95, min_abs_corr = 0.5) {
-  iw_aiw_require_susieR()
-  fit <- iw_aiw_unwrap_fit(object)
-  R <- iw_aiw_selected_ld(object, R)
+  iw_piw_require_susieR()
+  fit <- iw_piw_unwrap_fit(object)
+  R <- iw_piw_selected_ld(object, R)
   if (is.null(R)) {
     stop("Supply R, or use a method object that stores selected_Rbar")
   }
@@ -110,7 +110,7 @@ iw_get_credible_sets <- function(
 }
 
 iw_reported_sets_object <- function(sets, fit, R, coverage = 0.95) {
-  sets <- iw_aiw_cs_list(sets)
+  sets <- iw_piw_cs_list(sets)
   if (!length(sets)) {
     return(list(
       cs = NULL, purity = NULL, cs_index = NULL, coverage = NULL,

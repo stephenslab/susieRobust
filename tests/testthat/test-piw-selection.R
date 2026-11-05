@@ -4,8 +4,8 @@ test_that("PIW defaults to RSS-converged fits and retains all diagnostics", {
   baseline <- do.call(susie_piw, args)
   expect_true(all(baseline$scores$rss_converged))
   winner <- baseline$selected_L
-  upstream <- iw_aiw_susie_ss_function()
-  local_mocked_bindings(iw_aiw_susie_ss_function = function() {
+  upstream <- iw_piw_susie_ss_function()
+  local_mocked_bindings(iw_piw_susie_ss_function = function() {
     function(...) {
       fit <- upstream(...)
       if (list(...)$L == winner) fit$converged <- FALSE
@@ -30,7 +30,7 @@ test_that("PIW defaults to RSS-converged fits and retains all diagnostics", {
   expect_identical(restricted$diagnostics$selection$rule, "converged")
   expect_identical(restricted$diagnostics$selection$excluded_L, winner)
   expect_identical(restricted$diagnostics$selection$eligible_L, baseline$scores$L[pool])
-  expect_identical(restricted$piw, restricted$aiw)
+  expect_s3_class(restricted$piw, "piw_fit")
   expect_length(restricted$piw$fits, 3L)
   expect_false(restricted$piw$fits[[as.character(winner)]]$converged)
   expect_equal(restricted$alpha, baseline$piw$fits[[as.character(expected)]]$alpha)
@@ -41,8 +41,8 @@ test_that("PIW defaults to RSS-converged fits and retains all diagnostics", {
 
 test_that("PIW applies score tolerance within the eligible pool only", {
   counter <- 0L
-  original <- aiw_candidate_diagnostics
-  local_mocked_bindings(aiw_candidate_diagnostics = function(...) {
+  original <- piw_candidate_diagnostics
+  local_mocked_bindings(piw_candidate_diagnostics = function(...) {
     result <- original(...)
     counter <<- counter + 1L
     result$objective <- c(100, 10, 10.0005)[counter]
@@ -78,8 +78,8 @@ test_that("PIW has explicit handling of an empty eligible pool", {
 })
 
 test_that("PIW eligibility does not depend on parameter convergence", {
-  original <- aiw_optimize_parameters
-  local_mocked_bindings(aiw_optimize_parameters = function(...) {
+  original <- piw_optimize_parameters
+  local_mocked_bindings(piw_optimize_parameters = function(...) {
     result <- original(...)
     result$converged <- FALSE
     result
@@ -92,29 +92,25 @@ test_that("PIW eligibility does not depend on parameter convergence", {
   expect_false(fit$diagnostics$optimizer$converged)
 })
 
-test_that("PIW public API supports printing, summaries, plots, and the old alias", {
+test_that("PIW public API has canonical classes and supports all S3 methods", {
   args <- list(v = c(.15, -.1, .01, 0, .02), R0 = diag(5), N = 2000,
                L = 1:2, lambda_fixed = .01, eta0_fixed = 200)
   fit <- do.call(susie_piw, args)
-  legacy <- do.call(susie_aiw, args)
-  expect_s3_class(fit, "susie_piw")
-  expect_s3_class(fit, "susie_aiw")
-  expect_s3_class(fit, "susie")
+  expect_identical(class(fit), c("susie_piw", "susie"))
+  expect_identical(class(fit$piw), "piw_fit")
+  exports <- getNamespaceExports("susieRobust")
+  expect_setequal(grep("^susie_", exports, value = TRUE), c("susie_iw", "susie_piw"))
+  candidate_fields <- names(fit)[vapply(fit, inherits, logical(1), "piw_fit")]
+  expect_identical(candidate_fields, "piw")
   expect_identical(fit$method, "SuSiE-PIW")
-  expect_identical(legacy$selection, "converged")
-  expect_equal(fit$scores, legacy$scores)
+  expect_identical(fit$selection, "converged")
   expect_output(print(fit), "SuSiE-PIW")
   expect_equal(summary(fit), summarize_fit(fit))
-  old <- fit
-  class(old) <- c("susie_aiw", "susie")
-  old$piw <- NULL
-  expect_output(print(old), "SuSiE-PIW")
-  expect_equal(summary(old), summary(fit))
+  expect_output(print(fit$piw), "SuSiE-PIW")
   path <- tempfile(fileext = ".pdf")
   grDevices::pdf(path)
   tryCatch({
     expect_invisible(plot(fit))
-    expect_invisible(plot(old))
   }, finally = grDevices::dev.off())
   expect_gt(file.info(path)$size, 0)
   unlink(path)

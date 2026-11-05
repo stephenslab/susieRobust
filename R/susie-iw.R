@@ -149,13 +149,13 @@ susie_iw <- function(
     purity_matrix = "R0") {
   supplied_call <- match.call()
   purity_matrix <- match.arg(purity_matrix, c("R0", "Rbar", "Rhat"))
-  iw_aiw_validate_scalar(coverage, "coverage", .Machine$double.eps, 1 - .Machine$double.eps)
-  iw_aiw_validate_scalar(min_abs_corr, "min_abs_corr", 0, 1)
-  iw_aiw_validate_flag(ser_fallback, "ser_fallback")
-  iw_aiw_validate_flag(partition_ser, "partition_ser")
-  iw_aiw_validate_scalar(max_partition_sets, "max_partition_sets", 2, integer = TRUE)
-  iw_aiw_validate_scalar(min_partition_probability, "min_partition_probability", 0, 1)
-  summary_data <- iw_aiw_prepare_summary_inputs(
+  iw_piw_validate_scalar(coverage, "coverage", .Machine$double.eps, 1 - .Machine$double.eps)
+  iw_piw_validate_scalar(min_abs_corr, "min_abs_corr", 0, 1)
+  iw_piw_validate_flag(ser_fallback, "ser_fallback")
+  iw_piw_validate_flag(partition_ser, "partition_ser")
+  iw_piw_validate_scalar(max_partition_sets, "max_partition_sets", 2, integer = TRUE)
+  iw_piw_validate_scalar(min_partition_probability, "min_partition_probability", 0, 1)
+  summary_data <- iw_piw_prepare_summary_inputs(
     v = v, R0 = R0, N = N, z = z
   )
   method_fit <- iw_fit_multistart(list(

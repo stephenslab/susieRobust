@@ -1,7 +1,7 @@
 Encoding: UTF-8
 Package: susieRobust
 Title: Robust Fine-Mapping with Uncertain Linkage Disequilibrium
-Version: 0.0.0.9007
+Version: 0.0.0.9008
 Date: 2026-11-05
 Authors@R: c(
     person("Dat","Do",email = "dodat.stats@gmail.com",role = c("aut","cre"),
@@ -38,4 +38,3 @@ VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.0
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.1

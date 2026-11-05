@@ -1,4 +1,0 @@
-susieR version: 0.16.6
-Maximum adjusted-z difference: 0
-Maximum Xty difference: 2.8421709430404e-14
-Null-fit V: 0, 0, 0

@@ -1,2 +1,0 @@
-ba02322eb1f7a7cc024c9278aa7903a34d8ad5d6f3b12c168374bc6214ed2c6e  susieR_0.14.2.tar.gz
-4106c470e9f34b7b47acd4135da5540f06cbf0fd2bd70bc3d2a05c7fa62bebf0  susieRobust_0.0.0.9000.tar.gz

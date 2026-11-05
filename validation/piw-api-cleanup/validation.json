@@ -1,0 +1,13 @@
+{
+  "baseline_commit": "698be091de49547c50eb552a0c8e022f84433d68",
+  "package_version": "0.0.0.9008",
+  "susieR_version": "0.16.6",
+  "R_version": "4.6.1",
+  "platform": "macOS arm64",
+  "source_test_suite": "passed",
+  "numerical_comparisons": 14,
+  "all_numerical_comparisons_equal_at_tolerance_zero": true,
+  "R_CMD_check_no_manual": "OK",
+  "vignettes": "built and rebuilt successfully",
+  "source_archive_sha256": "34aefdbba083ed0ac22d9309711bb730ba61dee7e48920b6f7f96496ba2dcb39"
+}

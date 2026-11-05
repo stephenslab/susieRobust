@@ -1,0 +1,15 @@
+"case","identical"
+"full_rank/PIW/normal/converged",TRUE
+"full_rank/PIW/normal/all",TRUE
+"full_rank/PIW/joint_t/converged",TRUE
+"full_rank/PIW/joint_t/all",TRUE
+"full_rank/IW/multiple",TRUE
+"full_rank/IW/single",TRUE
+"full_rank/IW/fixed",TRUE
+"singular/PIW/normal/converged",TRUE
+"singular/PIW/normal/all",TRUE
+"singular/PIW/joint_t/converged",TRUE
+"singular/PIW/joint_t/all",TRUE
+"singular/IW/multiple",TRUE
+"singular/IW/single",TRUE
+"singular/IW/fixed",TRUE

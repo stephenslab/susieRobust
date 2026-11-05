@@ -71,7 +71,7 @@ iw_single <- susie_iw(v = v, R0 = R0, N = N, L = 3,
 
 `susie_piw()` defaults to `selection = "converged"`, choosing among
 RSS-converged candidates. Use `selection = "all"` to include nonconverged
-final iterates, as in the previous `susie_aiw()` implementation:
+final iterates:
 
 ```r
 piw <- susie_piw(v = v, R0 = R0, N = N, L = 1:5,
@@ -90,8 +90,9 @@ then marks it RSS-converged even after one iteration. Inspect
 Both rules retain all candidate scores. Parameter convergence is reported
 separately and does not determine eligibility. If no RSS candidate converges,
 the default rule errors; increase the iteration budget or explicitly use
-`"all"`. The former `susie_aiw()` name and `$aiw` result field remain
-compatibility aliases, with the same new default as `susie_piw()`.
+`"all"`. Use `susie_piw()` to fit this method and `fit$piw` to access
+candidate details. Former function, class, and result-field aliases have
+been removed; scripts and serialized fits using those aliases must be updated.
 
 ## Documentation
 

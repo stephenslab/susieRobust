@@ -1,9 +1,0 @@
-"method","case","maximum_score_difference","matched"
-"IW","estimated",0,TRUE
-"IW","fixed_lambda",0,TRUE
-"IW","fixed_eta",0,TRUE
-"IW","fixed_both",0,TRUE
-"IW","purity_Rbar",0,TRUE
-"IW","purity_Rhat",0,TRUE
-"AIW","J1000-p8101-e200-cor-L2-h2",2.72848410531878e-12,TRUE
-"AIW","J1000-p8101-e1000-cor-L2-h2",7.27595761418343e-12,TRUE

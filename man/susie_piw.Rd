@@ -129,8 +129,7 @@ variants and their count.
 \item \code{selected_Rbar}, \code{R_rss}, \code{purity_matrix}, \code{purity_R}: reference matrices.
 \item \code{scores}: one row per candidate, including active and inactive
 likelihoods, KL, total score, parameters, and convergence diagnostics.
-\item \code{piw}: candidate fits, optimizer attempts, and \code{rss_fit_count}. The \code{aiw}
-field is retained as a compatibility alias.
+\item \code{piw}: candidate fits, optimizer attempts, and \code{rss_fit_count}.
 \item \code{selection}: the candidate eligibility rule. \code{scores$eligible} records
 which candidates were allowed to compete.
 \item \code{converged}: RSS and parameter convergence of the selected candidate.

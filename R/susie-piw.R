@@ -1,4 +1,4 @@
-# Public SuSiE-PIW interface. Read aiw-fit.R for candidate fitting and selection.
+# Public SuSiE-PIW interface. Read piw-fit.R for candidate fitting and selection.
 
 # The public result preserves the selected RSS posterior. The chosen purity
 # matrix affects reporting only. The z conversion matches the finite-
@@ -78,8 +78,7 @@
 #'   * `selected_Rbar`, `R_rss`, `purity_matrix`, `purity_R`: reference matrices.
 #'   * `scores`: one row per candidate, including active and inactive
 #'     likelihoods, KL, total score, parameters, and convergence diagnostics.
-#'   * `piw`: candidate fits, optimizer attempts, and `rss_fit_count`. The `aiw`
-#'     field is retained as a compatibility alias.
+#'   * `piw`: candidate fits, optimizer attempts, and `rss_fit_count`.
 #'   * `selection`: the candidate eligibility rule. `scores$eligible` records
 #'     which candidates were allowed to compete.
 #'   * `converged`: RSS and parameter convergence of the selected candidate.
@@ -180,8 +179,8 @@ susie_piw <- function(
   supplied_call <- match.call()
   parameter_method <- match.arg(parameter_method)
   selection <- match.arg(selection)
-  summary_data <- iw_aiw_prepare_summary_inputs(v = v, R0 = R0, N = N, z = z)
-  inputs <- aiw_validate_options(list(
+  summary_data <- iw_piw_prepare_summary_inputs(v = v, R0 = R0, N = N, z = z)
+  inputs <- piw_validate_options(list(
     v = summary_data$v, R0 = summary_data$R0, N = summary_data$effective_N,
     L = L,
     lambda_min = lambda_min,
@@ -205,7 +204,7 @@ susie_piw <- function(
     eta0_fixed = eta0_fixed,
     purity_matrix = purity_matrix, eta0_min = eta0_min,
     parameter_method = parameter_method))
-  method_fit <- aiw_fit(inputs, supplied_call)
+  method_fit <- piw_fit(inputs, supplied_call)
   result <- method_fit$selected_fit
   result$method <- "SuSiE-PIW"
   fields <- c("selected_L", "reported_L", "selected_lambda", "eta0", "selected_eta0",
@@ -213,7 +212,6 @@ susie_piw <- function(
     "parameter_method", "selected_Rbar", "selected_Rtilde", "R_rss", "scores")
   for (field in fields) result[[field]] <- method_fit[[field]]
   result$piw <- method_fit
-  result$aiw <- method_fit # Compatibility with existing analysis scripts.
   result$selection <- selection
   result$input <- summary_data$input
   result$supplied_N <- summary_data$supplied_N
@@ -222,16 +220,16 @@ susie_piw <- function(
     "lambda_fixed", "eta0_fixed", "lambda_estimated", "eta0_estimated")
   for (field in fields) result[[field]] <- method_fit[[field]]
   result$call <- supplied_call
-  class(result) <- unique(c("susie_piw", "susie_aiw", class(result)))
+  class(result) <- unique(c("susie_piw", class(result)))
   result
 }
 
 # Data validation and z conversion are shared with IW. Validate only PIW
 # options here, returning the same named list with normalized settings.
-aiw_validate_options <- function(inputs) {
+piw_validate_options <- function(inputs) {
   J <- length(inputs$v)
   if (!is.null(inputs$lambda_fixed)) {
-    iw_aiw_validate_scalar(inputs$lambda_fixed, "lambda_fixed", 0, 1)
+    iw_piw_validate_scalar(inputs$lambda_fixed, "lambda_fixed", 0, 1)
     inputs$lambda_min <- inputs$lambda_max <- inputs$lambda_init <- inputs$lambda_fixed
   }
   eta0 <- inputs$eta0_fixed
@@ -240,23 +238,23 @@ aiw_validate_options <- function(inputs) {
     stop("eta0_fixed must be NULL or one positive number (including Inf)")
   }
   if (inputs$parameter_method == "joint_t" && is.null(eta0)) {
-    iw_aiw_validate_scalar(inputs$eta0_min, "eta0_min", .Machine$double.eps)
+    iw_piw_validate_scalar(inputs$eta0_min, "eta0_min", .Machine$double.eps)
   } else inputs$eta0_min <- NA_real_
   inputs$purity_matrix <- match.arg(inputs$purity_matrix, c("R0", "Rbar", "Rrss"))
-  iw_aiw_validate_scalar(inputs$lambda_min, "lambda_min", 0, 1)
-  iw_aiw_validate_scalar(inputs$lambda_max, "lambda_max", inputs$lambda_min, 1)
+  iw_piw_validate_scalar(inputs$lambda_min, "lambda_min", 0, 1)
+  iw_piw_validate_scalar(inputs$lambda_max, "lambda_max", inputs$lambda_min, 1)
   if (inputs$lambda_min == inputs$lambda_max) inputs$lambda_fixed <- inputs$lambda_min
   if (!is.null(inputs$lambda_init)) {
-    iw_aiw_validate_scalar(inputs$lambda_init, "lambda_init", inputs$lambda_min, inputs$lambda_max)
+    iw_piw_validate_scalar(inputs$lambda_init, "lambda_init", inputs$lambda_min, inputs$lambda_max)
   }
-  iw_aiw_validate_scalar(inputs$rss_ridge, "rss_ridge", 0, 1)
-  iw_aiw_validate_scalar(inputs$scaled_prior_variance, "scaled_prior_variance", 0)
-  iw_aiw_validate_scalar(inputs$max_iter, "max_iter", 1, integer = TRUE)
-  iw_aiw_validate_scalar(inputs$tol, "tol", .Machine$double.eps)
-  iw_aiw_validate_scalar(inputs$selection_tolerance, "selection_tolerance", 0)
-  iw_aiw_validate_scalar(inputs$coverage, "coverage", .Machine$double.eps, 1 - .Machine$double.eps)
-  iw_aiw_validate_scalar(inputs$min_abs_corr, "min_abs_corr", 0, 1)
-  iw_aiw_validate_scalar(inputs$optimizer_starts, "optimizer_starts", 1, integer = TRUE)
+  iw_piw_validate_scalar(inputs$rss_ridge, "rss_ridge", 0, 1)
+  iw_piw_validate_scalar(inputs$scaled_prior_variance, "scaled_prior_variance", 0)
+  iw_piw_validate_scalar(inputs$max_iter, "max_iter", 1, integer = TRUE)
+  iw_piw_validate_scalar(inputs$tol, "tol", .Machine$double.eps)
+  iw_piw_validate_scalar(inputs$selection_tolerance, "selection_tolerance", 0)
+  iw_piw_validate_scalar(inputs$coverage, "coverage", .Machine$double.eps, 1 - .Machine$double.eps)
+  iw_piw_validate_scalar(inputs$min_abs_corr, "min_abs_corr", 0, 1)
+  iw_piw_validate_scalar(inputs$optimizer_starts, "optimizer_starts", 1, integer = TRUE)
   control <- inputs$optimizer_control
   if (!is.list(control) || (length(control) &&
       (is.null(names(control)) || any(!nzchar(names(control))))) ||
@@ -264,7 +262,7 @@ aiw_validate_options <- function(inputs) {
     stop("optimizer_control may contain maxit, factr, pgtol, trace and REPORT")
   }
   for (flag in c("estimate_prior_variance", "keep_fits", "verbose")) {
-    iw_aiw_validate_flag(inputs[[flag]], flag)
+    iw_piw_validate_flag(inputs[[flag]], flag)
   }
   L <- inputs$L
   if (!is.numeric(L) || is.complex(L) || !length(L) || any(!is.finite(L)) ||
@@ -281,14 +279,3 @@ aiw_validate_options <- function(inputs) {
   inputs$prior_weights <- weights / sum(weights)
   inputs
 }
-
-#' Compatibility alias for SuSiE-PIW
-#'
-#' `susie_aiw()` is the former name of [susie_piw()]. It accepts the same
-#' arguments and now defaults to RSS-converged candidates. Use
-#' `selection = "all"` to recover the previous all-fit selection rule.
-#' @inheritParams susie_piw
-#' @return A `susie_piw` fit, also inheriting from `susie_aiw` for compatibility.
-#' @seealso [susie_piw()]
-#' @export
-susie_aiw <- susie_piw

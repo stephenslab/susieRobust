@@ -1,8 +1,8 @@
 # Run from the research project root; source both implementations in separate
 # environments to keep the same R session, dependency, CPU and timer boundary.
-# Rscript susieRobust/validation/iw-spectrum-cache/benchmark.R BASELINE_SOURCE OUTPUT
+# Rscript susieRobust/validation/iw-spectrum-cache/benchmark.R BASELINE_SOURCE OUTPUT DATA_ROOT
 args <- commandArgs(trailingOnly = TRUE)
-stopifnot(length(args) == 2L)
+stopifnot(length(args) == 3L)
 baseline <- normalizePath(args[1L])
 out <- args[2L]
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
@@ -34,7 +34,7 @@ fit_args <- function(x, init=starts) list(v=x$v, R0=x$R0, N=x$N, L=10L,
 warm <- list(v=.15*.6^abs(seq_len(12)-3), R0=toeplitz(.6^(0:11)), N=2000)
 invisible(lapply(list(old,new), function(e) do.call(e$susie_iw, fit_args(warm))))
 
-root <- 'experiments/13-aiw-convergence-t250/results/t250_fresh_r2perlength_d10_L13_h003_01_aiw100_selection'
+root <- normalizePath(args[3L])
 input_files <- character()
 cases <- list()
 for (region in 1:4) {

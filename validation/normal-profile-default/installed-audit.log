@@ -1,9 +1,0 @@
-PASS normal J1000-p8101-e200-cor-L2-h2 score difference 4.547474e-12 
-PASS joint_t J1000-p8101-e200-cor-L2-h2 score difference 2.728484e-12 
-PASS normal J1000-p8101-e1000-cor-L2-h2 score difference 3.637979e-12 
-PASS joint_t J1000-p8101-e1000-cor-L2-h2 score difference 7.275958e-12 
-PASS normal J1000-p8101-e200-cov-L2-h2 score difference 2.728484e-12 
-PASS joint_t J1000-p8101-e200-cov-L2-h2 score difference 3.637979e-12 
-PASS normal J1000-p8101-e1000-cov-L2-h2 score difference 3.637979e-12 
-PASS joint_t J1000-p8101-e1000-cov-L2-h2 score difference 3.637979e-11 
-PASS: 13 installed-package comparisons.

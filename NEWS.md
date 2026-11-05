@@ -1,4 +1,10 @@
-# susieRobust (development version)
+# susieRobust 0.0.0.9008
+
+- Remove former PIW function, result-field, and S3-class aliases. Use
+  `susie_piw()`, `fit$piw`, and the `susie_piw` / `piw_fit` classes.
+  Rename internal functions, source files, and tests to PIW consistently.
+  This is a breaking interface cleanup; numerical fitting and model selection
+  are unchanged. Historical validation snapshots remain in Git history.
 
 - Reduce the default SuSiE-IW limit from 200 to 100 outer iterations per
   initialization. Keep the public interface, fitting core, and input helper
@@ -47,11 +53,9 @@
   iteration, retaining the upstream convergence flag and verification reason.
   PIW parameter-convergence checks remain separate.
 
-- Rename the public fitting function to `susie_piw()` (SuSiE-PIW), with
-  print, summary, and plot methods for `susie_piw` objects. Retain
-  `susie_aiw()` and the `$aiw` field as compatibility aliases; `$piw` is
-  the new candidate-detail field.
-- Add `selection = "converged"` (the new default for both names) and
+- Adopt the public name `susie_piw()` (SuSiE-PIW), with print, summary,
+  and plot methods for `susie_piw` objects and candidate details under `$piw`.
+- Add `selection = "converged"` (the new default) and
   `selection = "all"` (the previous rule). Eligibility depends on RSS
   convergence only; parameter convergence remains a separate diagnostic.
   Retain every candidate score and fit, expose eligibility in the score
@@ -65,15 +69,15 @@
 
 # susieRobust 0.0.0.9000
 
-* Consolidate AIW into four modules and use one shared RSS adapter for AIW
+* Consolidate PIW into four modules and use one shared RSS adapter for PIW
   candidates and IW single-effect fallback. Validate summary data once and
-  pass normalized settings to the internal AIW loop. Preserve fitting,
-  scoring, purity, and diagnostic behavior; internal AIW call metadata now
+  pass normalized settings to the internal PIW loop. Preserve fitting,
+  scoring, purity, and diagnostic behavior; internal PIW call metadata now
   records the original public invocation.
 
-* Continue AIW scoring and selection when an RSS candidate fails to converge,
+* Continue PIW scoring and selection when an RSS candidate fails to converge,
   retaining its final iterate and warning instead of aborting. Invalid fits
-  and non-finite scores remain errors. AIW `converged` now describes the
+  and non-finite scores remain errors. PIW `converged` now describes the
   selected candidate; `diagnostics$all_candidates_converged` preserves the
   all-candidate check. Record failed candidate indices and final RSS ELBO
   changes. Unconverged winners are returned with `converged = FALSE`.
@@ -84,7 +88,7 @@
   retain PIPs on candidate fits. The fitted posterior and final purity rule
   are unchanged.
 
-* Make normal-profile parameter estimation the default for `susie_aiw()`.
+* Make normal-profile parameter estimation the default for the PIW method.
   Set `parameter_method = "joint_t"` to retain joint Student-t optimization.
   Both options use the inactive Student-t density for candidate scoring and
   preserve duplicate aggregation, zero-variance exclusion, fixed parameters,
@@ -95,14 +99,14 @@
 
 * Separate public interfaces, fitting loops, mathematical likelihoods,
   optimizers, and result assembly. Group implementation modules under `iw-`
-  and `aiw-`, with `iw-aiw-` for shared code. Standardize internal names;
+  and `piw-`, with `iw-piw-` for shared code. Standardize internal names;
   preserve exported functions, defaults, and result schemas.
 * Use one Wald z-score conversion for both methods and document agreement
   with the known-sample-size susieR adjustment. Extreme finite inputs retain
-  overflow protection. Ordinary AIW z conversion may differ at roundoff level.
+  overflow protection. Ordinary PIW z conversion may differ at roundoff level.
 
 
-* Estimate AIW lambda and eta0 jointly from the inactive Student-t likelihood.
+* Estimate PIW lambda and eta0 jointly from the inactive Student-t likelihood.
   Include the exact infinite-concentration boundary, a configurable positive
   `eta0_min`, and separate diagnostics for both parameters.
 * Allow repeated component modes, aggregate their conditional moments, and
@@ -113,10 +117,10 @@
 
 * Require positive finite `eta0_fixed` in `susie_iw()` and remove its
   infinite-concentration inference branches. Use SuSiE-RSS for that limit.
-  AIW retains its infinite-concentration parameter option. Finite IW inference
+  PIW retains its infinite-concentration parameter option. Finite IW inference
   is unchanged.
-* Introduce `susie_iw()` and `susie_aiw()` with a package namespace and
-  focused files for algorithms, parameters, inputs, numerics, and reporting.
+* Introduce the two fitting methods with a package namespace and focused
+  files for algorithms, parameters, inputs, numerics, and reporting.
 * Preserve continuous bounded parameter estimation, fixed lambda/eta0
   options, exact purity filtering, and structured convergence diagnostics.
 * Add documented `credible_sets()`, `summarize_fit()`, `plot_pip()`, and

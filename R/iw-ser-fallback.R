@@ -5,18 +5,18 @@ iw_apply_ser_fallback <- function(
     partition_ser = FALSE,
     max_partition_sets = 3L, min_partition_probability = 0.1,
     prior_variance = 0.2, max_iter = 500L, tol = 1e-3) {
-  fit <- iw_aiw_unwrap_fit(object)
-  R <- iw_aiw_selected_ld(object, R)
+  fit <- iw_piw_unwrap_fit(object)
+  R <- iw_piw_selected_ld(object, R)
   if (is.null(R)) stop("Supply the LD matrix R used to assess purity")
   credible_sets <- iw_get_credible_sets(
     object, R = R, coverage = coverage, min_abs_corr = min_abs_corr
   )
-  raw_sets <- iw_aiw_cs_list(credible_sets)
+  raw_sets <- iw_piw_cs_list(credible_sets)
   if (length(raw_sets) > 1L) {
     return(structure(list(
       raw_sets = raw_sets, reported_sets = raw_sets,
       fallback_used = FALSE, partition_used = FALSE,
-      partition = NULL, reported_fit = fit, pip = iw_aiw_pip(fit),
+      partition = NULL, reported_fit = fit, pip = iw_piw_pip(fit),
       raw_credible_sets = credible_sets
     ), class = "iw_postprocessed_fit"))
   }
@@ -47,7 +47,7 @@ iw_apply_ser_fallback <- function(
     unfiltered_reported_sets = partition$sets,
     fallback_used = TRUE, partition_used = partition$partition_used,
     partition = partition, reported_fit = ser$fit,
-    pip = iw_aiw_pip(ser$fit), raw_credible_sets = credible_sets
+    pip = iw_piw_pip(ser$fit), raw_credible_sets = credible_sets
   ), class = "iw_postprocessed_fit")
 }
 
