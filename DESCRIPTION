@@ -1,39 +1,41 @@
+Encoding: UTF-8
 Package: susieRobust
 Title: Robust Fine-Mapping with Uncertain Linkage Disequilibrium
-Version: 0.0.0.9006
+Version: 0.0.0.9007
 Date: 2026-11-05
 Authors@R: c(
-    person("Dat", "Do", email = "dodat.stats@gmail.com", role = c("aut", "cre"),
+    person("Dat","Do",email = "dodat.stats@gmail.com",role = c("aut","cre"),
            comment = c(GitHub = "dodat-stats")),
-    person("Peter", "Carbonetto", role = "aut"),
-    person("Matthew", "Stephens", role = "aut"))
-Description: Implements SuSiE-IW and SuSiE-PIW for genetic fine-mapping
-    with uncertainty in linkage disequilibrium (LD) reference matrices.
-    SuSiE-IW uses a collapsed variational approximation to an inverse-Wishart
-    model. SuSiE-PIW compares candidate sum-of-single-effects fits using an
-    approximate inverse-Wishart likelihood with normal-profile or joint
-    Student-t estimation of mismatch parameters. Both methods support
-    continuous bounded shrinkage estimation,
-    fixed mismatch parameters, configurable credible-set purity filtering,
-    and structured convergence diagnostics.
-License: MIT + file LICENSE
-Encoding: UTF-8
-LazyData: true
-LazyDataCompression: xz
-Roxygen: list(markdown = TRUE)
+    person("Peter", "Carbonetto",role = "aut"),
+    person("Matthew", "Stephens",role = "aut"))
+Description: Implements SuSiE-IW and SuSiE-PIW for genetic
+    fine-mapping with uncertainty in linkage disequilibrium (LD)
+    reference matrices. SuSiE-IW uses a collapsed variational
+    approximation to an inverse-Wishart model. SuSiE-PIW compares
+    candidate sum-of-single-effects fits using an approximate
+    inverse-Wishart likelihood with normal-profile or joint Student-t
+    estimation of mismatch parameters. Both methods support continuous
+    bounded shrinkage estimation, fixed mismatch parameters,
+    configurable credible-set purity filtering, and structured
+    convergence diagnostics.
 Suggests: 
     knitr,
     rmarkdown,
     testthat (>= 3.2.0),
     withr
-Config/testthat/edition: 3
+Depends: R (>= 2.10)
+License: MIT + file LICENSE
 Imports: 
     graphics,
     stats,
     susieR (>= 0.14.2),
     utils
-URL: https://github.com/stephenslab/susieRobust, https://stephenslab.github.io/susieRobust/
+URL: https://github.com/stephenslab/susieRobust/, https://stephenslab.github.io/susieRobust/
 BugReports: https://github.com/stephenslab/susieRobust/issues
+LazyData: true
+LazyDataCompression: xz
 VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.0
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.1
