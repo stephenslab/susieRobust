@@ -37,10 +37,14 @@ susie_iw(
 )
 }
 \arguments{
-\item{v}{Numeric length-J vector of marginal associations, \verb{X'y/N}, with
-standardized genotypes and phenotype variance one. Supply exactly one of
-\code{v} and \code{z}; variants must have the same order and effect-allele orientation
-in the summary statistics and \code{R0}.}
+\item{v}{Numeric vector of marginal associations. This
+should be \code{v = drop(t(X) \%*\% y)/N}, where \code{X} and
+\code{y} are the centered and rescaled versions of the X, y
+inputs to \code{\link[susieR]{susie}}, \code{X = scale(X,center
+  = TRUE,scale = TRUE)}, \code{y = scale(y,center = TRUE,scale =
+  TRUE).} Supply exactly one of \code{v} and \code{z}; variants must
+have the same order and effect-allele orientation in the
+summary statistics and \code{R0}.}
 
 \item{R0}{Symmetric positive-semidefinite J-by-J reference LD correlation
 matrix with unit diagonal. J must be at least two.}

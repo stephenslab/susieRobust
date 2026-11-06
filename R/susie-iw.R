@@ -7,13 +7,19 @@
 #' Fit a sum of single effects while accounting for uncertainty in reference LD
 #' through an inverse-Wishart model. Coordinate ascent alternates effect updates
 #' and continuous estimation of the free mismatch parameters.
-#'
-#' @param v Numeric length-J vector of marginal associations, `X'y/N`, with
-#'   standardized genotypes and phenotype variance one. Supply exactly one of
-#'   `v` and `z`; variants must have the same order and effect-allele orientation
-#'   in the summary statistics and `R0`.
+#' 
+#' @param v Numeric vector of marginal associations. This
+#'   should be \code{v = drop(t(X) \%*\% y)/N}, where \code{X} and
+#'   \code{y} are the centered and rescaled versions of the X, y
+#'   inputs to \code{\link[susieR]{susie}}, \code{X = scale(X,center
+#'   = TRUE,scale = TRUE)}, \code{y = scale(y,center = TRUE,scale =
+#'   TRUE).} Supply exactly one of \code{v} and \code{z}; variants must
+#'   have the same order and effect-allele orientation in the
+#'   summary statistics and \code{R0}.
+#' 
 #' @param R0 Symmetric positive-semidefinite J-by-J reference LD correlation
 #'   matrix with unit diagonal. J must be at least two.
+#' 
 #' @param N GWAS sample size. Must exceed two when `z` is supplied.
 #' @param z Optional numeric vector of marginal Wald statistics. As in
 #'   `susieR::susie_rss()` with known sample size, the working statistic
