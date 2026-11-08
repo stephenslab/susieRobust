@@ -4,13 +4,11 @@ test_that("PIW defaults to RSS-converged fits and retains all diagnostics", {
   baseline <- do.call(susie_piw, args)
   expect_true(all(baseline$scores$rss_converged))
   winner <- baseline$selected_L
-  upstream <- iw_piw_susie_ss_function()
-  local_mocked_bindings(iw_piw_susie_ss_function = function() {
-    function(...) {
-      fit <- upstream(...)
+  original_rss <- piw_susie_ss
+  local_mocked_bindings(piw_susie_ss = function(...) {
+      fit <- original_rss(...)
       if (list(...)$L == winner) fit$converged <- FALSE
       fit
-    }
   }, .package = "susieRobust")
   restricted <- suppressWarnings(do.call(susie_piw, args))
   all_fits <- suppressWarnings(do.call(susie_piw, c(args, list(selection = "all"))))

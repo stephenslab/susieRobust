@@ -39,17 +39,19 @@ points(coalescent_example$causal, v[coalescent_example$causal],
 
 ## Fit RSS and IW
 
-These examples require **susieR 0.16.6 or later**. All fits use 10 components
+These examples run entirely within **susieRobust**. All fits use 10 components
 and the same reference LD. `susie_iw` uses the default initial concentrations
 `c(100, 1000, 5000, 10000)`; `susie_iw100` uses only `eta0_init = 100`.
 This is an initialization, not a fixed concentration: eta0 is still estimated.
+The RSS benchmarks use the package's internal fixed-residual-variance fitter,
+`piw_susie_ss()`, which also supplies PIW candidates. It is shown here for
+comparison and is not an exported general-purpose RSS interface.
 
 ```{r fit-models, message=FALSE}
-stopifnot(utils::packageVersion("susieR") >= "0.16.6")
-rss <- susieR::susie_ss(
+rss <- susieRobust:::piw_susie_ss(
   XtX = N * R0, Xty = N * v, yty = N, n = N,
   L = 10, residual_variance = 1, estimate_residual_variance = FALSE,
-  max_iter = 1000
+  standardize = FALSE, coverage = 0.95, max_iter = 1000
 )
 susie_iw <- susieRobust::susie_iw(
   v = v, R0 = R0, N = N, L = 10, max_iter = 1000, tol = 1e-6
@@ -71,10 +73,10 @@ For a benchmark, also fit RSS using the study LD `R`, which would usually
 be unavailable in a summary-statistic analysis.
 
 ```{r study-benchmark, message=FALSE}
-rss_study <- susieR::susie_ss(
+rss_study <- susieRobust:::piw_susie_ss(
   XtX = N * coalescent_example$R, Xty = N * v, yty = N, n = N,
   L = 10, residual_variance = 1, estimate_residual_variance = FALSE,
-  max_iter = 1000
+  standardize = FALSE, coverage = 0.95, max_iter = 1000
 )
 ```
 

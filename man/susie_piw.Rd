@@ -13,7 +13,7 @@ susie_piw(
   lambda_min = 1e-05,
   lambda_max = 0.2,
   lambda_init = NULL,
-  rss_ridge = 0.0001,
+  rss_ridge = 1e-04,
   scaled_prior_variance = 0.2,
   estimate_prior_variance = TRUE,
   prior_weights = NULL,
@@ -64,12 +64,12 @@ for an automatically chosen start. Ignored when \code{lambda_fixed} is set.}
 likelihood, default \code{1e-4}. It is separate from the estimated lambda.}
 
 \item{scaled_prior_variance}{Initial nonnegative RSS prior variance relative
-to the working phenotype variance, as interpreted by \code{susieR}.}
+to the working phenotype variance, using \code{yty / (n - 1)} in the internal RSS fitter.}
 
 \item{estimate_prior_variance}{Whether to update effect prior variances.}
 
 \item{prior_weights}{Nonnegative variant weights, normalized internally;
-\code{NULL} uses uniform weights. Weights are passed to \code{susieR}.}
+\code{NULL} uses uniform weights. Weights are used by the internal RSS fitter.}
 
 \item{max_iter, tol}{RSS iteration limit (default 100) and absolute ELBO tolerance.}
 

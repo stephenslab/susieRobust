@@ -87,7 +87,7 @@ The nested `piw$call` records the original public invocation.
 | File | Responsibility |
 |---|---|
 | [iw-piw-inputs.R](R/iw-piw-inputs.R) | Shared v/z conversion and basic validators |
-| [iw-piw-susier.R](R/iw-piw-susier.R) | One shared `fit_rss()` adapter and object conversion, using exported susieR interfaces |
+| [iw-piw-rss.R](R/iw-piw-rss.R) | Shared `fit_rss()` adapter and object conversion using the internal RSS engine |
 | [iw-piw-reporting.R](R/iw-piw-reporting.R) | Credible-set and summary accessors and object helpers |
 | [iw-piw-methods.R](R/iw-piw-methods.R) | Registered S3 print, summary, and plot methods |
 | [iw-piw-plots.R](R/iw-piw-plots.R) | PIP plots and comparisons |
@@ -129,7 +129,7 @@ Wald adjustment in `susieR::susie_rss()`: its adjusted statistic is
 `XtX = (N - 1) * R`, `Xty = (N - 1) * v`, and `yty = N - 1`.
 The package does not currently expose susieR's separate score-statistic mode.
 
-The package adapters pass the working size `N - 1` as `n`; upstream RSS
+The package adapters pass the working size `N - 1` as `n`; internal RSS
 retains the supplied sample size `N`. The cross-product conversion agrees,
 while the fitting settings also include each method's model, prior, and LD
 conventions.
@@ -299,7 +299,7 @@ By default, only RSS-converged fits are eligible for selection;
 is eligible, selection errors. Parameter stationarity does not filter the pool.
 
 For `L = 1`, `piw_validate_ser()` checks finite output, normalized probabilities,
-and exact Gaussian conditional moments at the upstream fitted prior variance.
+and exact Gaussian conditional moments at the internal RSS fitted prior variance.
 It marks the posterior converged, preserving `rss_converged_upstream` and
 recording `rss_convergence_reason = "single_effect_exact"`. This does not
 certify a global prior-variance optimum or override PIW parameter convergence.
@@ -462,38 +462,33 @@ For IW a successful fallback cannot hide an unconverged core approximation.
 
 ## Dependency boundary
 
-All production calls into susieR are centralized in `iw-piw-susier.R`, apart
-from exported posterior/credible-set accessors used by reporting. The fitter
-adapter resolves the exported `susie_ss()` interface when available and falls
-back to `susie_suff_stat()` for earlier installations. Both inference methods
-use fixed residual variance in their RSS calls. Production code does not call
-private susieR functions.
+Runtime fitting, reporting, tests and vignette builds do not require susieR.
+`piw-susie-ss.R` implements the fixed-residual-variance, unstandardized Gaussian
+IBSS subset used by PIW. `internal-ser.R` supplies closed-form SER moments and
+one-dimensional marginal-likelihood estimation of V; the IW fallback needs no
+LD matrix. `internal-reporting.R` calculates PIPs and exact credible-set purity.
+The package retains susie-compatible posterior fields and its own S3 methods.
 
-The shared adapter defers credible-set calculation to final reporting, where the
-chosen purity matrix is used without subsampling. This avoids redundant
-filtering and random-number consumption by the preliminary purity calculation
-in older susieR releases. PIPs are explicitly populated using `susie_get_pip()`
-on both upstream interfaces. Retained candidate RSS fits contain posteriors
-and PIPs; final credible sets belong to the selected/public fit.
+The compatibility target is the previously used susieR 0.16.6 implementation.
+It is a numerical reference, not a runtime dependency. Frozen reference fixtures
+cover posteriors, KL penalties, ELBO trajectories, convergence, PIW scores and
+selection, and all three IW purity modes. The internal fitter does not expose
+upstream options such as residual-variance estimation, refinement or mixtures.
 
-The integration depends on the upstream posterior fields `alpha`, `mu`, `mu2`,
-`V`, `KL`, `converged`, and `niter`, as well as credible-set and PIP accessors.
-Compatibility checks therefore cover returned-object behavior in addition to
-function availability. The minimum supported version is CRAN susieR 0.14.2.
-The [historical compatibility audit](https://github.com/stephenslab/susieRobust/blob/698be091de49547c50eb552a0c8e022f84433d68/validation/cran-compatibility/README.md) tests this
-release and GitHub susieR 0.16.6 at commit
-`ef213feed2cb82419677661a8c986e1504df2c73`. A GitHub dependency is not required.
-These two versions were tested directly; intermediate and future releases
-still require routine compatibility checks.
+PIPs and sets exclude components with V <= 1e-9. RSS fitting trims V < 1e-9
+after convergence, preserving the former distinction at the exact threshold.
+Single-iteration RSS fits remain marked unconverged; PIW's existing exact-SER
+validation may subsequently certify its L = 1 candidate. IW preserves its
+existing fallback convergence diagnostics.
 
-### Upstream prior-weight behavior
+### Prior weights
 
-Variant weights are passed to susieR. In susieR 0.16.6, its Bayes-factor
-stabilization adds `sqrt(.Machine$double.eps)` to weights before taking logs.
-Consequently a supplied zero weight is not a hard exclusion in that upstream
-implementation. The package forwards weights without changing this upstream
-behavior. This version-specific behavior must be checked when changing
-supported susieR versions.
+To preserve existing results, Gaussian Bayes factors use
+`log(prior_weights + sqrt(.Machine$double.eps))`, matching the prior numerical
+stabilization. Thus zero weights in PIW are not hard exclusions. Prior variance
+optimization uses Brent search over log(V) in [-30, 15], compares against the
+initial value and the null V = 0. This rule is explicit and no longer changes
+with an installed upstream package version.
 
 ## Tests and reproducibility
 
@@ -506,7 +501,7 @@ supported susieR versions.
 | `test-iw-multistart.R` | Independent starts against explicit core calls, converged selection, best nonconverged return, candidate errors, scalar/fixed behavior, and fallback ordering |
 | `test-iw-spectrum-cache.R` | One decomposition per public call; fresh caches for changed LD or associations; exact cached/uncached posterior, trace and reporting comparisons; singular and invalid reference handling |
 | `test-iw-piw-options.R` | Free/fixed modes, independent fixed-eta likelihoods, PIW's normal limit, large finite IW concentration, purity choices, deterministic filtering, and failure diagnostics |
-| `test-iw-piw-susier.R` | The shared upstream adapter retains posterior fields and PIPs, and avoid preliminary purity subsampling on large diffuse sets |
+| `test-internal-rss.R` | Frozen pre-removal IW/RSS/PIW references, exact SER moments, reporting thresholds, and deterministic internal fitting |
 | `test-iw-piw-reporting.R` | Public wrappers, fallback, retained raw fits, zero final sets, plotting, and credible-set conversion |
 | `test-iw-piw-interface.R`, `test-iw-piw-inputs.R` | Invalid-input handling, finite IW concentration domain, lambda endpoints, stable extreme-z conversion, and S3 dispatch |
 
@@ -547,8 +542,8 @@ The filename follows `Version` in `DESCRIPTION`. `--no-manual` can be passed
 to `R CMD check` for checks that omit PDF manual generation; the validation
 record must identify that omission. Audits record the dependency versions and
 source checksums used for each result. Cross-platform checks remain part of
-release preparation; rerun the compatibility audit when updating the upstream
-dependency.
+release preparation; rerun the reference comparisons when changing the
+internal RSS, SER or reporting algorithms.
 
 ## Repository contents and provenance
 

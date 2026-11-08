@@ -8,17 +8,15 @@ test_that("PIW distinguishes selected from all-candidate RSS convergence", {
   expect_true(baseline$diagnostics$all_candidates_converged)
   winner <- baseline$selected_L
   loser <- setdiff(args$L[args$L > 1], winner)[1L]
-  upstream <- iw_piw_susie_ss_function()
+  original_rss <- piw_susie_ss
   # Hold the numerical posterior fixed while varying only upstream status.
   # This tests that incomplete competitors are neither skipped nor penalized.
   failed_L <- loser
-  local_mocked_bindings(iw_piw_susie_ss_function = function() {
-    function(...) {
+  local_mocked_bindings(piw_susie_ss = function(...) {
       a <- list(...)
-      fit <- upstream(...)
+      fit <- original_rss(...)
       if (a$L %in% failed_L) fit$converged <- FALSE
       fit
-    }
   }, .package = "susieRobust")
   expect_warning(result <- do.call(susie_piw, args), "PIW will score and retain")
   expect_identical(result$selected_L, winner)

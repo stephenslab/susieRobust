@@ -8,8 +8,9 @@ test_that("Wald conversion recovers correlations and upstream cross-products", {
   }, numeric(1))
   converted <- iw_piw_prepare_summary_inputs(z = z, R0 = cor(X), N = N)
   # These references come from the individual-level data, not a second copy
-  # of the conversion formula. compute_suff_stat() is an exported susieR API.
-  sufficient <- susieR::compute_suff_stat(X, y, standardize = TRUE)
+  # of the conversion formula. Compute directly from centered, scaled data.
+  sufficient <- list(Xty = drop(crossprod(X, y)), XtX = crossprod(X),
+                     yty = sum(y^2))
   expect_equal(converted$v, drop(cor(X, y)), tolerance = 1e-14)
   expect_equal(converted$effective_N * converted$v,
                unname(sufficient$Xty), tolerance = 1e-14)

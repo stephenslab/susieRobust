@@ -21,7 +21,7 @@ test_that("Public reporting preserves posteriors, filters sets, and supports plo
   check(identical(piw$alpha, piw$piw$selected_fit$alpha), "PIW keeps its RSS posterior")
 
   for (fit in list(iw, piw)) {
-    direct <- susieR::susie_get_cs(fit, Xcorr = iw_piw_selected_ld(fit),
+    direct <- iw_piw_get_cs(fit, Xcorr = iw_piw_selected_ld(fit),
                                  coverage = .95, min_abs_corr = .5)
     check(identical(credible_sets(fit), iw_piw_cs_list(direct)),
           "Reported sets agree with direct purity filtering")
@@ -79,12 +79,12 @@ test_that("Public reporting preserves posteriors, filters sets, and supports plo
   ser <- fit_rss(weak_v, diag(J), N, L = 1, max_iter = 500)
   check(isTRUE(fallback$postprocess$fallback_used), "SER fallback is used")
   check(close(fallback$alpha, ser$alpha), "Fallback posterior equals independent SER fit")
-  check(close(fallback$pip, susieR::susie_get_pip(ser)), "Fallback preserves SER PIPs")
+  check(close(fallback$pip, iw_piw_get_pip(ser)), "Fallback preserves SER PIPs")
   check(length(fallback$sets$cs) == 0L,
         "An impure sole fallback set is removed, allowing reported L = 0")
   check(length(fallback$postprocess$unfiltered_reported_sets) == 1L,
         "The unfiltered fallback set is retained for diagnostics")
-  check(length(susieR::susie_get_cs(ser, Xcorr = diag(J))$cs) == 0L,
+  check(length(iw_piw_get_cs(ser, Xcorr = diag(J))$cs) == 0L,
         "The same SER set would be removed by ordinary purity filtering")
   check(summarize_fit(fallback)$fallback, "Summary identifies fallback")
   check(identical(fallback$raw_alpha, fallback$raw_fit$alpha),

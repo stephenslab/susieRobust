@@ -153,7 +153,7 @@ test_that("Fixed parameters, purity references, normal limits, and diagnostics",
   })
   for (fit in fits) {
     check(identical(fit$alpha, fits[[1L]]$alpha), "Purity choice preserves core posterior")
-    direct <- susieR::susie_get_cs(fit, Xcorr = fit$purity_R, n_purity = J)
+    direct <- iw_piw_get_cs(fit, Xcorr = fit$purity_R, n_purity = J)
     check(identical(fit$sets$cs, direct$cs), "Final credible sets use the chosen matrix")
     check(close(diag(fit$purity_R), rep(1, J)), "Purity matrix has unit diagonal")
   }

@@ -40,7 +40,7 @@ susie_iw(
 \item{v}{Numeric vector of marginal associations. This
 should be \code{v = drop(t(X) \%*\% y)/N}, where \code{X} and
 \code{y} are the centered and rescaled versions of the X, y
-inputs to \code{\link[susieR]{susie}}, \code{X = scale(X,center
+inputs to \code{susieR::susie()}, \code{X = scale(X,center
 = TRUE,scale = TRUE)}, \code{y = scale(y,center = TRUE,scale =
 TRUE).} Supply exactly one of \code{v} and \code{z}; variants must
 have the same order and effect-allele orientation in the

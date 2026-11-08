@@ -1,0 +1,35 @@
+Internal RSS dependency-removal validation, 2026-11-08
+Package version: 0.0.0.9012 (uncommitted working tree)
+Baseline: 46973a3 / susieRobust 0.0.0.9011 with susieR 0.16.6
+Platform: macOS arm64, R 4.6.2
+
+Stage 1: IW reporting and SER replaced before PIW was changed.
+- Five standalone SER cases match within numerical tolerance, with estimated V.
+- Twelve public IW fits match (purity R0/Rbar/Rhat, fallback on/off, signal/null).
+- 600 randomized credible-set comparisons match the upstream reporting routines.
+- Existing package test suite passes.
+
+Stage 2: internal piw_susie_ss and removal of the dependency.
+- Forty RSS references cover null/strong/weak/diffuse/singular-LD inputs,
+  L=1/3, V estimation enabled/disabled, and one iteration versus convergence.
+  Maximum absolute PIP difference: 6.66133814775094e-16.
+  Maximum absolute V difference: 2.77555756156289e-17.
+  ELBO traces match exactly in these cases.
+- Ten public PIW comparisons match scores and selections for normal/joint_t.
+- The bundled 1000-variant locus matches: IW PIPs identical; maximum PIW PIP
+  difference 1.406915e-10; maximum PIW score difference 2.548404e-09;
+  both versions select L=3 for PIW.
+- Named variants, zero prior weights, and per-effect initial variances match.
+
+Checks without susieR installed or visible in the R library paths:
+- 2890 assertions passed, zero failures/warnings/skips.
+- R CMD build: full vignette rendering passed.
+- R CMD check --no-manual: Status OK, including rebuilding both vignettes.
+- pkgdown::build_site: passed, including the getting-started article that
+  previously failed. Standard JS assets required network access.
+- PDF manual generation was not run. GitHub cross-platform CI was not run.
+
+Frozen fixtures are in tests/testthat/fixtures/internal-rss. Developer scripts
+in this directory rebuild the baseline from Git and compare it with current
+source using an independently installed reference susieR. Production fitting,
+tests and vignettes do not load susieR. No commit or push was performed.

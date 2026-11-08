@@ -1,0 +1,97 @@
+── Initialising site ───────────────────────────────────────────────────────────
+Copying <pkgdown>/BS5/assets/katex-auto.js to katex-auto.js
+Copying <pkgdown>/BS5/assets/lightswitch.js to lightswitch.js
+Copying <pkgdown>/BS5/assets/link.svg to link.svg
+Copying <pkgdown>/BS5/assets/pkgdown.js to pkgdown.js
+Updating deps/bootstrap-5.3.8/bootstrap.bundle.min.js
+Updating deps/bootstrap-5.3.8/bootstrap.bundle.min.js.map
+Updating deps/bootstrap-5.3.8/bootstrap.min.css
+Updating deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js
+Updating deps/clipboard.js-2.0.11/clipboard.min.js
+Updating deps/font-awesome-6.5.2/css/all.css
+Updating deps/font-awesome-6.5.2/css/all.min.css
+Updating deps/font-awesome-6.5.2/css/v4-shims.css
+Updating deps/font-awesome-6.5.2/css/v4-shims.min.css
+Updating deps/font-awesome-6.5.2/webfonts/fa-brands-400.ttf
+Updating deps/font-awesome-6.5.2/webfonts/fa-brands-400.woff2
+Updating deps/font-awesome-6.5.2/webfonts/fa-regular-400.ttf
+Updating deps/font-awesome-6.5.2/webfonts/fa-regular-400.woff2
+Updating deps/font-awesome-6.5.2/webfonts/fa-solid-900.ttf
+Updating deps/font-awesome-6.5.2/webfonts/fa-solid-900.woff2
+Updating deps/font-awesome-6.5.2/webfonts/fa-v4compatibility.ttf
+Updating deps/font-awesome-6.5.2/webfonts/fa-v4compatibility.woff2
+Updating deps/headroom-0.11.0/headroom.min.js
+Updating deps/headroom-0.11.0/jQuery.headroom.min.js
+Updating deps/jquery-3.6.0/jquery-3.6.0.js
+Updating deps/jquery-3.6.0/jquery-3.6.0.min.js
+Updating deps/jquery-3.6.0/jquery-3.6.0.min.map
+Updating deps/search-1.0.0/autocomplete.jquery.min.js
+Updating deps/search-1.0.0/fuse.min.js
+Updating deps/search-1.0.0/mark.min.js
+── Building pkgdown site for package susieRobust ───────────────────────────────
+Reading from:
+/var/folders/j5/g8spxq3d7wj5q87h0dw67qsh0000gp/T/internal-susie-validation-lwtemr9x/website
+Writing to:
+/var/folders/j5/g8spxq3d7wj5q87h0dw67qsh0000gp/T/internal-susie-validation-lwtemr9x/website/docs
+── Sitrep ──────────────────────────────────────────────────────────────────────
+✔ URLs ok.
+✔ Favicons ok.
+✔ Open graph metadata ok.
+✔ Articles metadata ok.
+✔ Reference metadata ok.
+── Initialising site ───────────────────────────────────────────────────────────
+── Building home ───────────────────────────────────────────────────────────────
+Writing `authors.html`
+Reading DEVELOPMENT.md
+Writing `DEVELOPMENT.html`
+Reading LICENSE.md
+Writing `LICENSE.html`
+Writing `LICENSE-text.html`
+Reading README.md
+Writing `index.html`
+Writing `404.html`
+── Building function reference ─────────────────────────────────────────────────
+Writing `reference/index.html`
+Reading man/coalescent_example.Rd
+Writing `reference/coalescent_example.html`
+Reading man/credible_sets.Rd
+Writing `reference/credible_sets.html`
+Reading man/fit-methods.Rd
+Writing `reference/fit-methods.html`
+Reading man/plot_comparison.Rd
+Writing `reference/plot_comparison.html`
+Reading man/plot_pip.Rd
+Writing `reference/plot_pip.html`
+Reading man/summarize_fit.Rd
+Writing `reference/summarize_fit.html`
+Reading man/susieRobust-package.Rd
+Writing `reference/susieRobust-package.html`
+Reading man/susie_iw.Rd
+Writing `reference/susie_iw.html`
+Reading man/susie_piw.Rd
+Writing `reference/susie_piw.html`
+── Building articles ───────────────────────────────────────────────────────────
+Writing `articles/index.html`
+Reading vignettes/convergence-diagnostics.Rmd
+Writing `articles/convergence-diagnostics.html`
+Reading vignettes/getting-started.Rmd
+Writing `articles/getting-started.html`
+── Building news ───────────────────────────────────────────────────────────────
+Writing `news/index.html`
+── Building sitemap ────────────────────────────────────────────────────────────
+Writing `sitemap.xml`
+── Building docs for llms ──────────────────────────────────────────────────────
+── Building redirects ──────────────────────────────────────────────────────────
+Adding redirect from reference/plot.susie_iw.html to
+reference/fit-methods.html.
+Adding redirect from reference/plot.susie_piw.html to
+reference/fit-methods.html.
+Adding redirect from reference/summary.susie_iw.html to
+reference/fit-methods.html.
+Adding redirect from reference/summary.susie_piw.html to
+reference/fit-methods.html.
+Adding redirect from reference/susieRobust.html to
+reference/susieRobust-package.html.
+── Building search index ───────────────────────────────────────────────────────
+── Checking for problems ───────────────────────────────────────────────────────
+── Finished building pkgdown site for package susieRobust ──────────────────────

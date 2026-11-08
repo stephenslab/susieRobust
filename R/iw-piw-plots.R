@@ -16,7 +16,7 @@
 #' @param causal_cex Size multiplier for known-causal markers.
 #' @param credible_set_colors Vector of colors, assigned in credible-set order
 #'   and recycled when exhausted. The default is the 23-color palette used by
-#'   [susieR::susie_plot()].
+#'   `susieR::susie_plot()`.
 #' @return Invisibly, a list containing the plotted `pip` vector and `sets`.
 #' @seealso [plot_comparison()], [credible_sets()]
 #' @export

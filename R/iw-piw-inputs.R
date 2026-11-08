@@ -5,7 +5,6 @@
 # XtX = (N - 1) R0, Xty = (N - 1) v, and yty = N - 1. Preserve both the
 # supplied sample size and the working size in the returned metadata.
 iw_piw_prepare_summary_inputs <- function(v = NULL, R0, N, z = NULL) {
-  iw_piw_require_susieR()
   has_v <- !is.null(v)
   has_z <- !is.null(z)
   if (has_v == has_z) {

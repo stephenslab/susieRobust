@@ -1,3 +1,13 @@
+# susieRobust 0.0.0.9012
+
+- Remove the susieR dependency. Compute PIPs and exact credible-set purity
+  internally, estimate the SER fallback prior variance without a dense identity
+  matrix, and fit PIW RSS candidates with the internal `piw_susie_ss()` engine.
+  Preserve the fixed-residual-variance behavior of susieR 0.16.6, including
+  prior-weight stabilization and null-component handling.
+- Build the getting-started RSS comparisons using the internal fitter; no
+  external susieR version is required for documentation builds.
+
 # susieRobust 0.0.0.9008
 
 - Use structured reference/identity/rank-one products in IW updates. Cache

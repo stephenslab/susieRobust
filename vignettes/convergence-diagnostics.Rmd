@@ -272,9 +272,9 @@ vignette("convergence-diagnostics", package = "susieRobust")
 ```
 
 Building vignettes requires Pandoc; the suggested R packages include `knitr`
-and `rmarkdown`. Runtime fitting requires `susieR` (>= 0.14.2) and standard
-R packages. The getting-started vignette uses `susie_ss()` from susieR 0.16.6 or later. susieRobust itself
-requires no compiled code or Python runtime.
+and `rmarkdown`. Runtime fitting uses only base and recommended R packages.
+IW reporting, its SER fallback, and PIW RSS candidate fitting are implemented
+internally; neither fitting nor these vignettes requires `susieR`.
 
 For complete argument definitions, use `?susie_iw`.
 The [development guide](https://github.com/stephenslab/susieRobust/blob/main/DEVELOPMENT.md)

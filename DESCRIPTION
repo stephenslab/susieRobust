@@ -1,8 +1,8 @@
 Encoding: UTF-8
 Package: susieRobust
 Title: Robust Fine-Mapping with Uncertain Linkage Disequilibrium
-Version: 0.0.0.9011
-Date: 2026-11-06
+Version: 0.0.0.9012
+Date: 2026-11-08
 Authors@R: c(
     person("Dat","Do",email = "dodat.stats@gmail.com",role = c("aut","cre"),
            comment = c(GitHub = "dodat-stats")),
@@ -28,7 +28,6 @@ License: MIT + file LICENSE
 Imports: 
     graphics,
     stats,
-    susieR (>= 0.14.2),
     utils
 URL: https://github.com/stephenslab/susieRobust/, https://stephenslab.github.io/susieRobust/
 BugReports: https://github.com/stephenslab/susieRobust/issues

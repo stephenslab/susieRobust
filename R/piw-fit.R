@@ -109,13 +109,13 @@ piw_fit <- function(inputs, supplied_call) {
 
   # 6. Retain the selected RSS posterior; reported L counts filtered credible sets.
   selected_fit <- fits[[selected]]
-  selected_fit$pip <- susieR::susie_get_pip(selected_fit)
+  selected_fit$pip <- iw_piw_get_pip(selected_fit)
   purity_R <- switch(inputs$purity_matrix,
     R0 = R0, Rrss = R_rss,
     Rbar = (1 - scores$lambda[selected]) * R0 + scores$lambda[selected] * diag(J))
   purity_R <- stats::cov2cor(purity_R)
   purity_R <- (purity_R + t(purity_R)) / 2
-  selected_fit$sets <- susieR::susie_get_cs(selected_fit, Xcorr = purity_R,
+  selected_fit$sets <- iw_piw_get_cs(selected_fit, Xcorr = purity_R,
     coverage = inputs$coverage, min_abs_corr = inputs$min_abs_corr, n_purity = J)
   piw_build_result(selected_fit, selected, fits, scores, configurations,
                       optimizations, inputs, R_rss, supplied_call, purity_R)

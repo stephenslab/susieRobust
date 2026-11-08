@@ -13,7 +13,7 @@ iw_finalize_public_fit <- function(
     call = NULL, diagnostics = list()) {
   raw_fit <- iw_piw_unwrap_fit(method_fit)
   raw_susie <- iw_as_susie_object(raw_fit)
-  raw_credible_sets <- susieR::susie_get_cs(
+  raw_credible_sets <- iw_piw_get_cs(
     raw_susie, Xcorr = R, coverage = coverage,
     min_abs_corr = min_abs_corr, n_purity = ncol(R), check_symmetric = !inherits(R, "iw_ld_operator")
   )
@@ -47,7 +47,7 @@ iw_finalize_public_fit <- function(
     iw_reported_sets_object(postprocessed$reported_sets, final_fit, R, coverage)
   } else {
     # Preserve the actual component indices and nominal coverage from susieR.
-    susieR::susie_get_cs(final_fit, Xcorr = R, coverage = coverage,
+    iw_piw_get_cs(final_fit, Xcorr = R, coverage = coverage,
       min_abs_corr = min_abs_corr, n_purity = ncol(R), check_symmetric = !inherits(R, "iw_ld_operator"))
   }
   postprocessed$reported_sets <- iw_piw_cs_list(final_fit$sets)
@@ -128,13 +128,12 @@ dim.iw_ld_operator <- function(x) dim(x$reference)
 
 iw_get_credible_sets <- function(
     object, R = NULL, coverage = 0.95, min_abs_corr = 0.5) {
-  iw_piw_require_susieR()
   fit <- iw_piw_unwrap_fit(object)
   R <- iw_piw_selected_ld(object, R)
   if (is.null(R)) {
     stop("Supply R, or use a method object that stores selected_Rbar")
   }
-  susieR::susie_get_cs(
+  iw_piw_get_cs(
     fit, Xcorr = R, coverage = coverage, min_abs_corr = min_abs_corr,
     n_purity = ncol(R), check_symmetric = !inherits(R, "iw_ld_operator")
   )

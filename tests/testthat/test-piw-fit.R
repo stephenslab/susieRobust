@@ -186,7 +186,7 @@ test_that("PIW assignment, spectral likelihoods, derivatives, and candidate sele
   }
   best <- which(fit$scores$selected)
   check(close(fit$selected_fit$alpha, fit$fits[[best]]$alpha), "Preserve RSS alpha")
-  check(close(fit$selected_fit$pip, susieR::susie_get_pip(fit$fits[[best]])), "Preserve RSS PIPs")
+  check(close(fit$selected_fit$pip, iw_piw_get_pip(fit$fits[[best]])), "Preserve RSS PIPs")
   eligible <- fit$scores$L[fit$scores$objective >= max(fit$scores$objective) - fit$selection_tolerance]
   check(fit$selected_L == min(eligible), "Select L by PIW evidence with deterministic ties")
   alternative <- fit_piw_details(v, R0, N, L = 1:3, lambda_min = .4, lambda_max = .6, max_iter = 1000)

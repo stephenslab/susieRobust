@@ -50,9 +50,9 @@
 #' @param rss_ridge Fixed reference shrinkage for RSS fitting and the active
 #'   likelihood, default `1e-4`. It is separate from the estimated lambda.
 #' @param scaled_prior_variance Initial nonnegative RSS prior variance relative
-#'   to the working phenotype variance, as interpreted by `susieR`.
+#'   to the working phenotype variance, using `yty / (n - 1)` in the internal RSS fitter.
 #' @param prior_weights Nonnegative variant weights, normalized internally;
-#'   `NULL` uses uniform weights. Weights are passed to `susieR`.
+#'   `NULL` uses uniform weights. Weights are used by the internal RSS fitter.
 #' @param max_iter,tol RSS iteration limit (default 100) and absolute ELBO tolerance.
 #' @param selection Candidate eligibility: `"converged"` (default) selects only
 #'   RSS fits with `rss_converged = TRUE`; `"all"` also allows their final

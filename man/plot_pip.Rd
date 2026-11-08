@@ -51,7 +51,7 @@ to the fit's purity matrix; this does not recompute or filter the sets.}
 
 \item{credible_set_colors}{Vector of colors, assigned in credible-set order
 and recycled when exhausted. The default is the 23-color palette used by
-\code{\link[susieR:susie_plots]{susieR::susie_plot()}}.}
+\code{susieR::susie_plot()}.}
 }
 \value{
 Invisibly, a list containing the plotted \code{pip} vector and \code{sets}.

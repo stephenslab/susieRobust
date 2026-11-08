@@ -1,0 +1,17 @@
+Frozen numerical references generated from susieRobust commit 46973a3
+(version 0.0.0.9011) with susieR 0.16.6, on 2026-11-08.
+
+These files contain simulation inputs and selected output fields, not code.
+IW: 12 public fits (three purity references, fallback on/off, signal/null).
+RSS: 40 cases (five LD/signal settings, L=1/3, prior estimation on/off,
+one iteration or convergence); nonuniform prior weights.
+PIW: 10 public fits (five settings, normal/joint-t parameter estimation).
+
+Reproduce the comparisons from the package root with the reference susieR
+installed using validation/internal-rss/compare-iw.R and compare-piw.R.
+The scripts reconstruct the old source from Git and print their output paths.
+The frozen fixtures are never regenerated during tests. They allow package
+checks to verify the numerical migration without installing susieR.
+
+Reference susieR source archive SHA256:
+ab5bf4bca0b827e144d4988cd635e7b571f7bfc53d5c0c5554e346d950948421
