@@ -149,3 +149,15 @@ iw_second_moment_along_v <- function(effects, v) {
 
   max(0, value)
 }
+
+# Reuse R0 m_l from IBSS; no dense products or posterior covariance needed.
+iw_second_moment_cached <- function(effects, reference_means, reference_diagonal) {
+  total_mean <- Reduce(`+`, lapply(effects, `[[`, "mean"))
+  value <- sum(total_mean * Reduce(`+`, reference_means))
+  for (l in seq_along(effects)) {
+    effect <- effects[[l]]
+    value <- value + sum(effect$alpha * effect$second_moment * reference_diagonal) -
+      sum(effect$mean * reference_means[[l]])
+  }
+  value
+}

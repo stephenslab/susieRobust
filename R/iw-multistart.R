@@ -29,6 +29,7 @@ iw_fit_multistart <- function(fit_args) {
     args <- fit_args
     args$eta0_init <- starts[i]
     args$reference_spectrum <- reference_spectrum
+    args$return_R <- FALSE
     if (isTRUE(fit_args$verbose)) {
       message(sprintf("IW initialization %d/%d: eta0_init=%.6g", i, n, initial[i]))
     }

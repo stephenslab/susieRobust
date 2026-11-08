@@ -5,11 +5,11 @@ iw_optimize_parameters <- function(
     current_eta0, current_lambda, v, R0, reference_spectrum, N, effects,
     eta0_bounds, lambda_min, lambda_max,
     optimizer_starts = 3L, optimizer_control = list(),
-    lambda_fixed = NULL, eta0_fixed = NULL) {
+    lambda_fixed = NULL, eta0_fixed = NULL, posterior_moments = NULL) {
   iw_validate_fixed(lambda_fixed, eta0_fixed)
   if (is.null(lambda_fixed) && lambda_min == lambda_max) lambda_fixed <- lambda_min
   free <- c(is.null(eta0_fixed), is.null(lambda_fixed))
-  posterior_moments <- list(
+  if (is.null(posterior_moments)) posterior_moments <- list(
     expected_b_R0_b = iw_second_moment_matrix(effects, R0),
     expected_b_squared = iw_second_moment_identity(effects),
     expected_v_b_squared = iw_second_moment_along_v(effects, v))

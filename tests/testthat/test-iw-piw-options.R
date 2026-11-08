@@ -92,7 +92,7 @@ test_that("Fixed parameters, purity references, normal limits, and diagnostics",
                 list(lambda_fixed = .03, eta0_fixed = 200))
   for (settings in modes) {
     iw <- do.call(susie_iw, c(list(v = v, R0 = R0, N = N, L = 2,
-                                    ser_fallback = FALSE, max_iter = 500, track_fit = TRUE), settings))
+                                    ser_fallback = FALSE, max_iter = 500, track_fit = TRUE, return_R = TRUE), settings))
     piw <- do.call(susie_piw, c(list(v = v, R0 = R0, N = N, L = 1:2,
                                       max_iter = 500), settings))
     for (fit in list(iw, piw)) {

@@ -9,7 +9,7 @@ test_that("Public reporting preserves posteriors, filters sets, and supports plo
 
   # Both public methods run through the package namespace.
   iw <- susie_iw(v = v, R0 = R0, N = N, L = 3,
-                    ser_fallback = FALSE, max_iter = 500)
+                    ser_fallback = FALSE, max_iter = 500, return_R = TRUE)
   piw <- susie_piw(v = v, R0 = R0, N = N, L = 1:3, max_iter = 500)
   check(inherits(iw, "susie") && iw$converged, "Standalone Collapsed-R wrapper")
   check(inherits(piw, "susie") && piw$converged, "Standalone PIW wrapper")

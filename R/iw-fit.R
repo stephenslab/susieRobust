@@ -17,7 +17,8 @@ iw_fit <- function(
     optimizer_control = list(),
     verbose = FALSE,
     track_fit = FALSE,
-    lambda_fixed = NULL, eta0_fixed = NULL, reference_spectrum = NULL) {
+    lambda_fixed = NULL, eta0_fixed = NULL, reference_spectrum = NULL,
+    return_R = TRUE) {
   supplied_call <- match.call()
   inputs <- iw_prepare_inputs(
     v, R0, N, L, lambda_min, lambda_max, lambda_init, eta0_init, eta0_bounds,
@@ -53,7 +54,6 @@ iw_fit <- function(
   if (is.null(reference_spectrum)) {
     reference_spectrum <- iw_prepare_reference_spectrum(v, R0)
   }
-  Rbar <- iw_make_Rbar(R0, lambda)
   if (is.null(iw_reference_summary(
     reference_spectrum, lambda
   ))) {
@@ -62,8 +62,8 @@ iw_fit <- function(
       "use a positive lambda_fixed, or increase lambda_init or lambda_min"
     )
   }
-  working_matrix <- eta0 * Rbar + N * tcrossprod(v)
-  working_diagonal <- diag(working_matrix)
+  reference_diagonal <- diag(R0)
+  reference_means <- lapply(effects, function(effect) numeric(number_of_variants))
 
   # Start q(omega) at its
   # chi-square prior, then update it after the first effect sweep.
@@ -78,6 +78,8 @@ iw_fit <- function(
 
   for (iteration in seq_len(max_iter)) {
     total_mean <- Reduce(`+`, lapply(effects, `[[`, "mean"))
+    total_reference_mean <- Reduce(`+`, reference_means)
+    working_diagonal <- eta0 * ((1 - lambda) * reference_diagonal + lambda) + N * v^2
 
     # 2. Update each single-effect posterior with the current surrogate covariance.
     for (effect_index in seq_len(L)) {
@@ -87,13 +89,19 @@ iw_fit <- function(
       effects[[effect_index]] <- iw_update_effect(
         mean_without_effect = mean_without_effect,
         v = v,
-        working_matrix = working_matrix,
+        contribution_from_other_effects = eta0 * (
+          (1 - lambda) * (total_reference_mean - reference_means[[effect_index]]) +
+          lambda * mean_without_effect) + N * v * sum(v * mean_without_effect),
         working_diagonal = working_diagonal,
         N = N,
         prior_variance = prior_variances[effect_index],
         inverse_omega_mean = inverse_omega_mean,
         prior_weights = prior_weights
       )
+      updated_reference_mean <- as.numeric(R0 %*% effects[[effect_index]]$mean)
+      total_reference_mean <- total_reference_mean - reference_means[[effect_index]] +
+        updated_reference_mean
+      reference_means[[effect_index]] <- updated_reference_mean
       total_mean <- total_mean - old_mean + effects[[effect_index]]$mean
     }
 
@@ -114,6 +122,10 @@ iw_fit <- function(
       reference_spectrum = reference_spectrum,
       N = N,
       effects = effects,
+      posterior_moments = list(
+        expected_b_R0_b = iw_second_moment_cached(effects, reference_means, reference_diagonal),
+        expected_b_squared = iw_second_moment_identity(effects),
+        expected_v_b_squared = iw_second_moment_along_v(effects, v)),
       eta0_bounds = eta0_bounds,
       lambda_min = lambda_min,
       lambda_max = lambda_max,
@@ -130,10 +142,6 @@ iw_fit <- function(
     log_integral <- optimized$log_integral
     inverse_omega_mean <- iw_gig_inverse_omega_mean(shape, chi)
     omega_kl <- iw_gig_chisq_kl(chi, inverse_omega_mean, log_integral)
-
-    Rbar <- iw_make_Rbar(R0, lambda)
-    working_matrix <- eta0 * Rbar + N * tcrossprod(v)
-    working_diagonal <- diag(working_matrix)
 
     # 6. Evaluate the full ELBO and check the relative improvement.
     negative_effect_kl <- iw_negative_effect_kl(
@@ -159,6 +167,7 @@ iw_fit <- function(
     }
   }
 
+  Rbar <- if (isTRUE(return_R)) iw_make_Rbar(R0, lambda) else NULL
   iw_build_result(
     effects, prior_variances, eta0, lambda, Rbar, inverse_omega_mean,
     shape, chi, omega_kl, elbo, trace_rows, inputs, converged, track_fit,
@@ -166,11 +175,12 @@ iw_fit <- function(
 }
 
 iw_update_effect <- function(
-    mean_without_effect, v, working_matrix, working_diagonal, N,
-    prior_variance, inverse_omega_mean, prior_weights) {
-  contribution_from_other_effects <- as.numeric(
-    working_matrix %*% mean_without_effect
-  )
+    mean_without_effect, v, working_matrix = NULL, working_diagonal, N,
+    prior_variance, inverse_omega_mean, prior_weights,
+    contribution_from_other_effects = NULL) {
+  if (is.null(contribution_from_other_effects)) {
+    contribution_from_other_effects <- as.numeric(working_matrix %*% mean_without_effect)
+  }
   natural_mean <- v -
     inverse_omega_mean * contribution_from_other_effects
 

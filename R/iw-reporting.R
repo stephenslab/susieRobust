@@ -15,7 +15,7 @@ iw_finalize_public_fit <- function(
   raw_susie <- iw_as_susie_object(raw_fit)
   raw_credible_sets <- susieR::susie_get_cs(
     raw_susie, Xcorr = R, coverage = coverage,
-    min_abs_corr = min_abs_corr, n_purity = ncol(R)
+    min_abs_corr = min_abs_corr, n_purity = ncol(R), check_symmetric = !inherits(R, "iw_ld_operator")
   )
   raw_sets <- iw_piw_cs_list(raw_credible_sets)
 
@@ -48,7 +48,7 @@ iw_finalize_public_fit <- function(
   } else {
     # Preserve the actual component indices and nominal coverage from susieR.
     susieR::susie_get_cs(final_fit, Xcorr = R, coverage = coverage,
-      min_abs_corr = min_abs_corr, n_purity = ncol(R))
+      min_abs_corr = min_abs_corr, n_purity = ncol(R), check_symmetric = !inherits(R, "iw_ld_operator"))
   }
   postprocessed$reported_sets <- iw_piw_cs_list(final_fit$sets)
   final_fit$method <- method
@@ -78,21 +78,52 @@ iw_finalize_public_fit <- function(
 
 # The same chosen correlation matrix controls both the fallback trigger and
 # filtering of the final set. Rhat is the core IW surrogate, even after SER.
-iw_purity_reference <- function(method_fit, R0, purity_matrix = "R0") {
+iw_purity_reference <- function(method_fit, R0, purity_matrix = "R0",
+                                materialize = TRUE) {
   purity_matrix <- match.arg(purity_matrix, c("R0", "Rbar", "Rhat"))
-  R <- switch(purity_matrix,
-    R0 = R0,
-    Rbar = method_fit$selected_Rbar,
+  core <- method_fit$fit
+  coefficients <- switch(purity_matrix,
+    R0 = c(1, 0, 0),
+    Rbar = c(1 - core$lambda, core$lambda, 0),
     Rhat = {
-      core <- method_fit$fit
       scale <- max(core$eta0, core$N)
-      (core$eta0 / scale) * core$Rbar + (core$N / scale) * tcrossprod(core$v)
+      c(core$eta0 / scale * (1 - core$lambda),
+        core$eta0 / scale * core$lambda, core$N / scale)
     })
-  if (any(!is.finite(R)) || any(diag(R) <= 0)) {
+  diagonal <- coefficients[1] * diag(R0) + coefficients[2] + coefficients[3] * core$v^2
+  if (any(!is.finite(diagonal)) || any(diagonal <= 0)) {
     stop("The chosen purity matrix must have finite entries and a positive diagonal")
   }
-  R <- stats::cov2cor(R)
-  (R + t(R)) / 2
+  operator <- structure(list(reference = R0, v = core$v, coefficients = coefficients,
+    inverse_sd = 1 / sqrt(diagonal)), class = "iw_ld_operator")
+  if (materialize) operator[, , drop = FALSE] else operator
+}
+
+# Internal correlation operator: construct only requested credible-set blocks.
+#' @noRd
+#' @export
+dim.iw_ld_operator <- function(x) dim(x$reference)
+#' @noRd
+#' @export
+`[.iw_ld_operator` <- function(x, i, j, ..., drop = TRUE) {
+  if (missing(i)) i <- seq_len(nrow(x$reference))
+  if (missing(j)) j <- seq_len(ncol(x$reference))
+  ii <- seq_len(nrow(x$reference))[i]
+  jj <- seq_len(ncol(x$reference))[j]
+  a <- x$coefficients
+  block <- x$reference[i, j, drop = FALSE]
+  if (a[1] != 1) block <- a[1] * block
+  if (a[2] != 0) block <- block + a[2] * outer(ii, jj, `==`)
+  if (a[3] != 0) block <- block + a[3] * outer(x$v[i], x$v[j])
+  if (any(x$inverse_sd[c(i, j)] != 1)) {
+    block <- x$inverse_sd[i] * t(t(block) * x$inverse_sd[j])
+  }
+  if (identical(ii, jj) && !anyDuplicated(ii)) {
+    diag(block) <- 1
+  } else {
+    for (k in intersect(ii, jj)) block[ii == k, jj == k] <- 1
+  }
+  if (drop) drop(block) else block
 }
 
 iw_get_credible_sets <- function(
@@ -105,7 +136,7 @@ iw_get_credible_sets <- function(
   }
   susieR::susie_get_cs(
     fit, Xcorr = R, coverage = coverage, min_abs_corr = min_abs_corr,
-    n_purity = ncol(R)
+    n_purity = ncol(R), check_symmetric = !inherits(R, "iw_ld_operator")
   )
 }
 

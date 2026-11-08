@@ -80,6 +80,7 @@ iw_piw_unwrap_fit <- function(object) {
 }
 
 iw_piw_selected_ld <- function(object, R = NULL) {
+  if (inherits(R, "iw_ld_operator")) return(R)
   if (!is.null(R)) return(as.matrix(R))
   if (!is.null(object$purity_R)) return(as.matrix(object$purity_R))
   if (!is.null(object$selected_Rtilde)) {

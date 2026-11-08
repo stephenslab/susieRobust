@@ -1,5 +1,11 @@
 # susieRobust 0.0.0.9008
 
+- Use structured reference/identity/rank-one products in IW updates. Cache
+  reference products across the effect sweep and reuse them in posterior
+  quadratic moments. Construct fitted dense matrices only for the selected
+  fit with `return_R = TRUE`; purity checks otherwise evaluate set blocks.
+  The model, optimization settings, and convergence criteria are unchanged.
+
 - Remove former PIW function, result-field, and S3-class aliases. Use
   `susie_piw()`, `fit$piw`, and the `susie_piw` / `piw_fit` classes.
   Rename internal functions, source files, and tests to PIW consistently.

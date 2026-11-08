@@ -22,6 +22,7 @@ test_that("all IW starts run independently and selection requires both convergen
   for (i in 1:4) {
     expected <- args; expected$eta0_init <- args$eta0_init[i]
     expected$reference_spectrum <- iw_prepare_reference_spectrum(args$v, args$R0)
+    expected$return_R <- FALSE
     expect_identical(calls[[i]], expected)
   }
   expect_equal(h$initial_eta0, args$eta0_init)

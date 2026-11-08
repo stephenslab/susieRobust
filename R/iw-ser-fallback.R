@@ -59,7 +59,7 @@ iw_partition_ser_set <- function(
     min_probability = 0.1) {
   probability <- as.numeric(fit$alpha[1L, ])
   ser_set <- unique(as.integer(ser_set))
-  R <- as.matrix(R)
+  if (!inherits(R, "iw_ld_operator")) R <- as.matrix(R)
   original_purity <- iw_minimum_set_correlation(ser_set, R)
   no_partition <- function(reason) list(
     sets = list(ser_set), partition_used = FALSE, number_of_sets = 1L,

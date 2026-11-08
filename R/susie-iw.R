@@ -57,7 +57,9 @@
 #'   correlation-normalized fitted IW surrogate.
 #' @param return_R Whether to retain LD matrices in the result (default FALSE).
 #'   If TRUE, `raw_fit` includes `R0`, `Rbar`, and unnormalized `Rhat`.
-#'   If FALSE, LD matrices and their reporting aliases are omitted after fitting.
+#'   Dense fitted matrices are constructed only for the selected fit when TRUE.
+#'   If FALSE, updates use structured products and purity checks use only
+#'   requested set blocks; LD matrices and their reporting aliases are omitted.
 #'   PIPs, credible sets, and their purity summaries are still retained.
 #' @param ser_fallback If `TRUE`, replace the reported posterior with a
 #'   single-effect RSS fit when the core fit has at most one pure credible set.
@@ -197,6 +199,11 @@ susie_iw <- function(
     lambda_fixed = lambda_fixed, eta0_fixed = eta0_fixed
   ))
 
+  if (return_R) {
+    method_fit$selected_Rbar <- iw_make_Rbar(summary_data$R0, method_fit$selected_lambda)
+    method_fit$fit$Rbar <- method_fit$selected_Rbar
+  }
+
   diagnostics <- list(
     approximation = "collapsed-R",
     selected_lambda = method_fit$selected_lambda,
@@ -217,7 +224,7 @@ susie_iw <- function(
     effective_N = summary_data$effective_N
   )
 
-  purity_R <- iw_purity_reference(method_fit, summary_data$R0, purity_matrix)
+  purity_R <- iw_purity_reference(method_fit, summary_data$R0, purity_matrix, materialize = FALSE)
   result <- iw_finalize_public_fit(
     method_fit = method_fit,
     v = summary_data$v,
@@ -247,7 +254,7 @@ susie_iw <- function(
   result$lambda_estimated <- method_fit$lambda_estimated
   result$eta0_estimated <- method_fit$eta0_estimated
   result$purity_matrix <- purity_matrix
-  result$purity_R <- purity_R
+  result$purity_R <- if (return_R) purity_R[, , drop = FALSE] else NULL
   result$diagnostics$purity <- list(matrix = purity_matrix, coverage = coverage,
     min_abs_corr = min_abs_corr, exact = TRUE, reported_L = result$reported_L)
   if (return_R) {

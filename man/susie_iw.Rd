@@ -25,7 +25,7 @@ susie_iw(
   max_partition_sets = 3L,
   min_partition_probability = 0.1,
   max_iter = 100L,
-  tol = 0.0001,
+  tol = 1e-04,
   optimizer_starts = 3L,
   optimizer_control = list(),
   verbose = FALSE,
@@ -41,8 +41,8 @@ susie_iw(
 should be \code{v = drop(t(X) \%*\% y)/N}, where \code{X} and
 \code{y} are the centered and rescaled versions of the X, y
 inputs to \code{\link[susieR]{susie}}, \code{X = scale(X,center
-  = TRUE,scale = TRUE)}, \code{y = scale(y,center = TRUE,scale =
-  TRUE).} Supply exactly one of \code{v} and \code{z}; variants must
+= TRUE,scale = TRUE)}, \code{y = scale(y,center = TRUE,scale =
+TRUE).} Supply exactly one of \code{v} and \code{z}; variants must
 have the same order and effect-allele orientation in the
 summary statistics and \code{R0}.}
 
@@ -122,7 +122,9 @@ correlation-normalized fitted IW surrogate.}
 
 \item{return_R}{Whether to retain LD matrices in the result (default FALSE).
 If TRUE, \code{raw_fit} includes \code{R0}, \code{Rbar}, and unnormalized \code{Rhat}.
-If FALSE, LD matrices and their reporting aliases are omitted after fitting.
+Dense fitted matrices are constructed only for the selected fit when TRUE.
+If FALSE, updates use structured products and purity checks use only
+requested set blocks; LD matrices and their reporting aliases are omitted.
 PIPs, credible sets, and their purity summaries are still retained.}
 }
 \value{
