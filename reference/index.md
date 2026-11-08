@@ -17,8 +17,6 @@
   : Plot posterior inclusion probabilities and reported credible sets
 - [`summarize_fit()`](https://stephenslab.github.io/susieRobust/reference/summarize_fit.md)
   : Summarize parameters, credible sets, and convergence
-- [`susie_aiw()`](https://stephenslab.github.io/susieRobust/reference/susie_aiw.md)
-  : Compatibility alias for SuSiE-PIW
 - [`susie_iw()`](https://stephenslab.github.io/susieRobust/reference/susie_iw.md)
   : Fine-map with the collapsed-R SuSiE-IW approximation
 - [`susie_piw()`](https://stephenslab.github.io/susieRobust/reference/susie_piw.md)

@@ -17,7 +17,7 @@ and continuous estimation of the free mismatch parameters."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">susieRobust</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9007</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9012</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -77,7 +77,7 @@ and continuous estimation of the free mismatch parameters.</p>
 <span>  partition_ser <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  max_partition_sets <span class="op">=</span> <span class="fl">3L</span>,</span>
 <span>  min_partition_probability <span class="op">=</span> <span class="fl">0.1</span>,</span>
-<span>  max_iter <span class="op">=</span> <span class="fl">200L</span>,</span>
+<span>  max_iter <span class="op">=</span> <span class="fl">100L</span>,</span>
 <span>  tol <span class="op">=</span> <span class="fl">1e-04</span>,</span>
 <span>  optimizer_starts <span class="op">=</span> <span class="fl">3L</span>,</span>
 <span>  optimizer_control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
@@ -85,7 +85,8 @@ and continuous estimation of the free mismatch parameters.</p>
 <span>  track_fit <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  lambda_fixed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  eta0_fixed <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  purity_matrix <span class="op">=</span> <span class="st">"R0"</span></span>
+<span>  purity_matrix <span class="op">=</span> <span class="st">"R0"</span>,</span>
+<span>  return_R <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -94,10 +95,14 @@ and continuous estimation of the free mismatch parameters.</p>
 
 
 <dl><dt id="arg-v">v<a class="anchor" aria-label="anchor" href="#arg-v"></a></dt>
-<dd><p>Numeric length-J vector of marginal associations, <code>X'y/N</code>, with
-standardized genotypes and phenotype variance one. Supply exactly one of
-<code>v</code> and <code>z</code>; variants must have the same order and effect-allele orientation
-in the summary statistics and <code>R0</code>.</p></dd>
+<dd><p>Numeric vector of marginal associations. This
+should be <code>v = drop(t(X) %*% y)/N</code>, where <code>X</code> and
+<code>y</code> are the centered and rescaled versions of the X, y
+inputs to <code><a href="https://rdrr.io/pkg/susieR/man/susie.html" class="external-link">susieR::susie()</a></code>, <code>X = scale(X,center
+= TRUE,scale = TRUE)</code>, <code>y = scale(y,center = TRUE,scale =
+TRUE).</code> Supply exactly one of <code>v</code> and <code>z</code>; variants must
+have the same order and effect-allele orientation in the
+summary statistics and <code>R0</code>.</p></dd>
 
 
 <dt id="arg-r-">R0<a class="anchor" aria-label="anchor" href="#arg-r-"></a></dt>
@@ -189,7 +194,7 @@ groups need not have the requested <code>coverage</code>; inspect <code>sets$cov
 
 <dt id="arg-max-iter-tol">max_iter, tol<a class="anchor" aria-label="anchor" href="#arg-max-iter-tol"></a></dt>
 <dd><p>CAVI iteration limit and relative ELBO tolerance,
-defaulting to 200 per initialization and 1e-4, respectively.</p></dd>
+defaulting to 100 per initialization and 1e-4, respectively.</p></dd>
 
 
 <dt id="arg-optimizer-starts">optimizer_starts<a class="anchor" aria-label="anchor" href="#arg-optimizer-starts"></a></dt>
@@ -221,6 +226,15 @@ Fixed lambda is in <code>[0, 1]</code>; fixed eta0 must be positive and finite.<
 <code>"Rhat"</code>. Rbar is <code>(1 - lambda) * R0 + lambda * I</code>; Rhat is the
 correlation-normalized fitted IW surrogate.</p></dd>
 
+
+<dt id="arg-return-r">return_R<a class="anchor" aria-label="anchor" href="#arg-return-r"></a></dt>
+<dd><p>Whether to retain LD matrices in the result (default FALSE).
+If TRUE, <code>raw_fit</code> includes <code>R0</code>, <code>Rbar</code>, and unnormalized <code>Rhat</code>.
+Dense fitted matrices are constructed only for the selected fit when TRUE.
+If FALSE, updates use structured products and purity checks use only
+requested set blocks; LD matrices and their reporting aliases are omitted.
+PIPs, credible sets, and their purity summaries are still retained.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -230,9 +244,15 @@ correlation-normalized fitted IW surrogate.</p></dd>
 <li><p><code>eta0</code>, <code>selected_lambda</code>: fitted or fixed mismatch parameters.</p></li>
 <li><p><code>lambda_estimated</code>, <code>eta0_estimated</code>: parameter estimation flags.</p></li>
 <li><p><code>selected_Rbar</code>, <code>purity_matrix</code>, and <code>purity_R</code>: fitted reference and
-the selected purity rule and correlation matrix.</p></li>
+the selected purity rule and correlation matrix. Matrix fields are only
+retained when <code>return_R = TRUE</code>.</p></li>
 <li><p><code>raw_fit</code>, <code>raw_alpha</code>, <code>raw_pip</code>, <code>raw_sets</code>, <code>postprocess</code>: core
-results and any fallback processing.</p></li>
+results and any fallback processing.
+When <code>return_R = TRUE</code>, <code>raw_fit$Rhat</code> stores the unnormalized surrogate
+<code>inverse_omega_mean * (eta0 * Rbar + N * tcrossprod(v))</code>, alongside
+<code>raw_fit$R0</code> and <code>raw_fit$Rbar</code>. Use <code>cov2cor(raw_fit$Rhat)</code> for
+correlation-based plotting. Storing Rhat adds approximately <code>8 * J^2</code>
+bytes for J variants.</p></li>
 <li><p><code>converged</code>, <code>diagnostics</code>: aggregate status and separate posterior,
 optimizer, parameter, fallback, purity, and initialization diagnostics.
 <code>diagnostics$multistart</code> includes the candidate history, selected start,

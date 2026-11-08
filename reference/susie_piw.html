@@ -19,7 +19,7 @@ scores using the inactive PIW Student-t likelihood at the fitted parameters."></
 
     <a class="navbar-brand me-2" href="../index.html">susieRobust</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9007</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9012</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -141,7 +141,7 @@ likelihood, default <code>1e-4</code>. It is separate from the estimated lambda.
 
 <dt id="arg-scaled-prior-variance">scaled_prior_variance<a class="anchor" aria-label="anchor" href="#arg-scaled-prior-variance"></a></dt>
 <dd><p>Initial nonnegative RSS prior variance relative
-to the working phenotype variance, as interpreted by <code>susieR</code>.</p></dd>
+to the working phenotype variance, using <code>yty / (n - 1)</code> in the internal RSS fitter.</p></dd>
 
 
 <dt id="arg-estimate-prior-variance">estimate_prior_variance<a class="anchor" aria-label="anchor" href="#arg-estimate-prior-variance"></a></dt>
@@ -150,7 +150,7 @@ to the working phenotype variance, as interpreted by <code>susieR</code>.</p></d
 
 <dt id="arg-prior-weights">prior_weights<a class="anchor" aria-label="anchor" href="#arg-prior-weights"></a></dt>
 <dd><p>Nonnegative variant weights, normalized internally;
-<code>NULL</code> uses uniform weights. Weights are passed to <code>susieR</code>.</p></dd>
+<code>NULL</code> uses uniform weights. Weights are used by the internal RSS fitter.</p></dd>
 
 
 <dt id="arg-max-iter-tol">max_iter, tol<a class="anchor" aria-label="anchor" href="#arg-max-iter-tol"></a></dt>
@@ -236,8 +236,7 @@ variants and their count.</p></li>
 <li><p><code>selected_Rbar</code>, <code>R_rss</code>, <code>purity_matrix</code>, <code>purity_R</code>: reference matrices.</p></li>
 <li><p><code>scores</code>: one row per candidate, including active and inactive
 likelihoods, KL, total score, parameters, and convergence diagnostics.</p></li>
-<li><p><code>piw</code>: candidate fits, optimizer attempts, and <code>rss_fit_count</code>. The <code>aiw</code>
-field is retained as a compatibility alias.</p></li>
+<li><p><code>piw</code>: candidate fits, optimizer attempts, and <code>rss_fit_count</code>.</p></li>
 <li><p><code>selection</code>: the candidate eligibility rule. <code>scores$eligible</code> records
 which candidates were allowed to compete.</p></li>
 <li><p><code>converged</code>: RSS and parameter convergence of the selected candidate.</p></li>

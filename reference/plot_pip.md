@@ -11,7 +11,7 @@ plot_pip(
   sets = NULL,
   causal = integer(),
   R = NULL,
-  main = iw_aiw_method_label(object),
+  main = iw_piw_method_label(object),
   xlab = "Variant index",
   ylab = "PIP",
   point_cex = 0.7,

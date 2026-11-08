@@ -48,7 +48,7 @@ variance one. Wald z-scores can alternatively be supplied through `z`.
 
 [`susie_iw()`](https://stephenslab.github.io/susieRobust/reference/susie_iw.md)
 independently fits starts `eta0_init = c(100, 1000, 5000, 10000)` with
-relative ELBO tolerance `tol = 1e-4` and up to `max_iter = 200`
+relative ELBO tolerance `tol = 1e-4` and up to `max_iter = 100`
 iterations each. All starts run. The highest-ELBO converged core fit is
 selected, requiring both posterior and parameter-optimizer convergence.
 Exact ties choose the first supplied start. If none converges, the
@@ -80,9 +80,7 @@ iw_single <- susie_iw(v = v, R0 = R0, N = N, L = 3,
 [`susie_piw()`](https://stephenslab.github.io/susieRobust/reference/susie_piw.md)
 defaults to `selection = "converged"`, choosing among RSS-converged
 candidates. Use `selection = "all"` to include nonconverged final
-iterates, as in the previous
-[`susie_aiw()`](https://stephenslab.github.io/susieRobust/reference/susie_aiw.md)
-implementation:
+iterates:
 
 ``` r
 
@@ -102,11 +100,11 @@ moments, then marks it RSS-converged even after one iteration. Inspect
 Both rules retain all candidate scores. Parameter convergence is
 reported separately and does not determine eligibility. If no RSS
 candidate converges, the default rule errors; increase the iteration
-budget or explicitly use `"all"`. The former
-[`susie_aiw()`](https://stephenslab.github.io/susieRobust/reference/susie_aiw.md)
-name and `$aiw` result field remain compatibility aliases, with the same
-new default as
-[`susie_piw()`](https://stephenslab.github.io/susieRobust/reference/susie_piw.md).
+budget or explicitly use `"all"`. Use
+[`susie_piw()`](https://stephenslab.github.io/susieRobust/reference/susie_piw.md)
+to fit this method and `fit$piw` to access candidate details. Former
+function, class, and result-field aliases have been removed; scripts and
+serialized fits using those aliases must be updated.
 
 ## Documentation
 
@@ -146,8 +144,6 @@ license](https://stephenslab.github.io/susieRobust/LICENSE.md).
   : Plot posterior inclusion probabilities and reported credible sets
 - [`summarize_fit()`](https://stephenslab.github.io/susieRobust/reference/summarize_fit.md)
   : Summarize parameters, credible sets, and convergence
-- [`susie_aiw()`](https://stephenslab.github.io/susieRobust/reference/susie_aiw.md)
-  : Compatibility alias for SuSiE-PIW
 - [`susie_iw()`](https://stephenslab.github.io/susieRobust/reference/susie_iw.md)
   : Fine-map with the collapsed-R SuSiE-IW approximation
 - [`susie_piw()`](https://stephenslab.github.io/susieRobust/reference/susie_piw.md)

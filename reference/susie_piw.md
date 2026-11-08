@@ -90,7 +90,7 @@ susie_piw(
 - scaled_prior_variance:
 
   Initial nonnegative RSS prior variance relative to the working
-  phenotype variance, as interpreted by `susieR`.
+  phenotype variance, using `yty / (n - 1)` in the internal RSS fitter.
 
 - estimate_prior_variance:
 
@@ -99,7 +99,7 @@ susie_piw(
 - prior_weights:
 
   Nonnegative variant weights, normalized internally; `NULL` uses
-  uniform weights. Weights are passed to `susieR`.
+  uniform weights. Weights are used by the internal RSS fitter.
 
 - max_iter, tol:
 
@@ -203,8 +203,7 @@ An object of classes `susie_piw` and `susie`, containing:
 - `scores`: one row per candidate, including active and inactive
   likelihoods, KL, total score, parameters, and convergence diagnostics.
 
-- `piw`: candidate fits, optimizer attempts, and `rss_fit_count`. The
-  `aiw` field is retained as a compatibility alias.
+- `piw`: candidate fits, optimizer attempts, and `rss_fit_count`.
 
 - `selection`: the candidate eligibility rule. `scores$eligible` records
   which candidates were allowed to compete.

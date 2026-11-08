@@ -11,7 +11,7 @@ inspect convergence and reported credible sets before use.
 
 Useful links:
 
-- <https://github.com/stephenslab/susieRobust>
+- <https://github.com/stephenslab/susieRobust/>
 
 - <https://stephenslab.github.io/susieRobust/>
 
@@ -19,11 +19,9 @@ Useful links:
 
 ## Author
 
-**Maintainer**: Dat Do <dodat.stats@gmail.com> (GitHub: dodat-stats)
+**Maintainer**: Dat Do <dodat.stats@gmail.com> (dodat-stats)
 
 Authors:
-
-- Dat Do <dodat.stats@gmail.com> (GitHub: dodat-stats)
 
 - Peter Carbonetto
 

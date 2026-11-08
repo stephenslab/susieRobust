@@ -1,5 +1,38 @@
 # Changelog
 
+## susieRobust 0.0.0.9012
+
+- Remove the susieR dependency. Compute PIPs and exact credible-set
+  purity internally, estimate the SER fallback prior variance without a
+  dense identity matrix, and fit PIW RSS candidates with the internal
+  `piw_susie_ss()` engine. Preserve the fixed-residual-variance behavior
+  of susieR 0.16.6, including prior-weight stabilization and
+  null-component handling.
+- Build the getting-started RSS comparisons using the internal fitter;
+  no external susieR version is required for documentation builds.
+
+## susieRobust 0.0.0.9008
+
+- Use structured reference/identity/rank-one products in IW updates.
+  Cache reference products across the effect sweep and reuse them in
+  posterior quadratic moments. Construct fitted dense matrices only for
+  the selected fit with `return_R = TRUE`; purity checks otherwise
+  evaluate set blocks. The model, optimization settings, and convergence
+  criteria are unchanged.
+
+- Remove former PIW function, result-field, and S3-class aliases. Use
+  [`susie_piw()`](https://stephenslab.github.io/susieRobust/reference/susie_piw.md),
+  `fit$piw`, and the `susie_piw` / `piw_fit` classes. Rename internal
+  functions, source files, and tests to PIW consistently. This is a
+  breaking interface cleanup; numerical fitting and model selection are
+  unchanged. Historical validation snapshots remain in Git history.
+
+- Reduce the default SuSiE-IW limit from 200 to 100 outer iterations per
+  initialization. Keep the public interface, fitting core, and input
+  helper defaults consistent. Explicit `max_iter` values remain
+  supported; tolerance, initializations, selection, and convergence
+  reporting are unchanged.
+
 ## susieRobust 0.0.0.9005
 
 - Use the 23-color palette from
@@ -53,15 +86,12 @@
   convergence flag and verification reason. PIW parameter-convergence
   checks remain separate.
 
-- Rename the public fitting function to
+- Adopt the public name
   [`susie_piw()`](https://stephenslab.github.io/susieRobust/reference/susie_piw.md)
   (SuSiE-PIW), with print, summary, and plot methods for `susie_piw`
-  objects. Retain
-  [`susie_aiw()`](https://stephenslab.github.io/susieRobust/reference/susie_aiw.md)
-  and the `$aiw` field as compatibility aliases; `$piw` is the new
-  candidate-detail field.
+  objects and candidate details under `$piw`.
 
-- Add `selection = "converged"` (the new default for both names) and
+- Add `selection = "converged"` (the new default) and
   `selection = "all"` (the previous rule). Eligibility depends on RSS
   convergence only; parameter convergence remains a separate diagnostic.
   Retain every candidate score and fit, expose eligibility in the score
@@ -77,15 +107,15 @@
 
 ## susieRobust 0.0.0.9000
 
-- Consolidate AIW into four modules and use one shared RSS adapter for
-  AIW candidates and IW single-effect fallback. Validate summary data
-  once and pass normalized settings to the internal AIW loop. Preserve
-  fitting, scoring, purity, and diagnostic behavior; internal AIW call
+- Consolidate PIW into four modules and use one shared RSS adapter for
+  PIW candidates and IW single-effect fallback. Validate summary data
+  once and pass normalized settings to the internal PIW loop. Preserve
+  fitting, scoring, purity, and diagnostic behavior; internal PIW call
   metadata now records the original public invocation.
 
-- Continue AIW scoring and selection when an RSS candidate fails to
+- Continue PIW scoring and selection when an RSS candidate fails to
   converge, retaining its final iterate and warning instead of aborting.
-  Invalid fits and non-finite scores remain errors. AIW `converged` now
+  Invalid fits and non-finite scores remain errors. PIW `converged` now
   describes the selected candidate;
   `diagnostics$all_candidates_converged` preserves the all-candidate
   check. Record failed candidate indices and final RSS ELBO changes.
@@ -97,9 +127,8 @@
   versions. Explicitly retain PIPs on candidate fits. The fitted
   posterior and final purity rule are unchanged.
 
-- Make normal-profile parameter estimation the default for
-  [`susie_aiw()`](https://stephenslab.github.io/susieRobust/reference/susie_aiw.md).
-  Set `parameter_method = "joint_t"` to retain joint Student-t
+- Make normal-profile parameter estimation the default for the PIW
+  method. Set `parameter_method = "joint_t"` to retain joint Student-t
   optimization. Both options use the inactive Student-t density for
   candidate scoring and preserve duplicate aggregation, zero-variance
   exclusion, fixed parameters, and lambda bounds. Record the method and
@@ -111,15 +140,15 @@
 
 - Separate public interfaces, fitting loops, mathematical likelihoods,
   optimizers, and result assembly. Group implementation modules under
-  `iw-` and `aiw-`, with `iw-aiw-` for shared code. Standardize internal
+  `iw-` and `piw-`, with `iw-piw-` for shared code. Standardize internal
   names; preserve exported functions, defaults, and result schemas.
 
 - Use one Wald z-score conversion for both methods and document
   agreement with the known-sample-size susieR adjustment. Extreme finite
-  inputs retain overflow protection. Ordinary AIW z conversion may
+  inputs retain overflow protection. Ordinary PIW z conversion may
   differ at roundoff level.
 
-- Estimate AIW lambda and eta0 jointly from the inactive Student-t
+- Estimate PIW lambda and eta0 jointly from the inactive Student-t
   likelihood. Include the exact infinite-concentration boundary, a
   configurable positive `eta0_min`, and separate diagnostics for both
   parameters.
@@ -135,15 +164,11 @@
 - Require positive finite `eta0_fixed` in
   [`susie_iw()`](https://stephenslab.github.io/susieRobust/reference/susie_iw.md)
   and remove its infinite-concentration inference branches. Use
-  SuSiE-RSS for that limit. AIW retains its infinite-concentration
+  SuSiE-RSS for that limit. PIW retains its infinite-concentration
   parameter option. Finite IW inference is unchanged.
 
-- Introduce
-  [`susie_iw()`](https://stephenslab.github.io/susieRobust/reference/susie_iw.md)
-  and
-  [`susie_aiw()`](https://stephenslab.github.io/susieRobust/reference/susie_aiw.md)
-  with a package namespace and focused files for algorithms, parameters,
-  inputs, numerics, and reporting.
+- Introduce the two fitting methods with a package namespace and focused
+  files for algorithms, parameters, inputs, numerics, and reporting.
 
 - Preserve continuous bounded parameter estimation, fixed lambda/eta0
   options, exact purity filtering, and structured convergence

@@ -28,7 +28,7 @@ susie_iw(
   partition_ser = FALSE,
   max_partition_sets = 3L,
   min_partition_probability = 0.1,
-  max_iter = 200L,
+  max_iter = 100L,
   tol = 1e-04,
   optimizer_starts = 3L,
   optimizer_control = list(),
@@ -36,7 +36,8 @@ susie_iw(
   track_fit = FALSE,
   lambda_fixed = NULL,
   eta0_fixed = NULL,
-  purity_matrix = "R0"
+  purity_matrix = "R0",
+  return_R = FALSE
 )
 ```
 
@@ -44,9 +45,13 @@ susie_iw(
 
 - v:
 
-  Numeric length-J vector of marginal associations, `X'y/N`, with
-  standardized genotypes and phenotype variance one. Supply exactly one
-  of `v` and `z`; variants must have the same order and effect-allele
+  Numeric vector of marginal associations. This should be
+  `v = drop(t(X) %*% y)/N`, where `X` and `y` are the centered and
+  rescaled versions of the X, y inputs to
+  [`susieR::susie()`](https://rdrr.io/pkg/susieR/man/susie.html),
+  `X = scale(X,center = TRUE,scale = TRUE)`,
+  `y = scale(y,center = TRUE,scale = TRUE).` Supply exactly one of `v`
+  and `z`; variants must have the same order and effect-allele
   orientation in the summary statistics and `R0`.
 
 - R0:
@@ -139,7 +144,7 @@ susie_iw(
 
 - max_iter, tol:
 
-  CAVI iteration limit and relative ELBO tolerance, defaulting to 200
+  CAVI iteration limit and relative ELBO tolerance, defaulting to 100
   per initialization and 1e-4, respectively.
 
 - optimizer_starts:
@@ -172,6 +177,16 @@ susie_iw(
   `(1 - lambda) * R0 + lambda * I`; Rhat is the correlation-normalized
   fitted IW surrogate.
 
+- return_R:
+
+  Whether to retain LD matrices in the result (default FALSE). If TRUE,
+  `raw_fit` includes `R0`, `Rbar`, and unnormalized `Rhat`. Dense fitted
+  matrices are constructed only for the selected fit when TRUE. If
+  FALSE, updates use structured products and purity checks use only
+  requested set blocks; LD matrices and their reporting aliases are
+  omitted. PIPs, credible sets, and their purity summaries are still
+  retained.
+
 ## Value
 
 An object of classes `susie_iw` and `susie`, containing:
@@ -187,10 +202,16 @@ An object of classes `susie_iw` and `susie`, containing:
 - `lambda_estimated`, `eta0_estimated`: parameter estimation flags.
 
 - `selected_Rbar`, `purity_matrix`, and `purity_R`: fitted reference and
-  the selected purity rule and correlation matrix.
+  the selected purity rule and correlation matrix. Matrix fields are
+  only retained when `return_R = TRUE`.
 
 - `raw_fit`, `raw_alpha`, `raw_pip`, `raw_sets`, `postprocess`: core
-  results and any fallback processing.
+  results and any fallback processing. When `return_R = TRUE`,
+  `raw_fit$Rhat` stores the unnormalized surrogate
+  `inverse_omega_mean * (eta0 * Rbar + N * tcrossprod(v))`, alongside
+  `raw_fit$R0` and `raw_fit$Rbar`. Use `cov2cor(raw_fit$Rhat)` for
+  correlation-based plotting. Storing Rhat adds approximately `8 * J^2`
+  bytes for J variants.
 
 - `converged`, `diagnostics`: aggregate status and separate posterior,
   optimizer, parameter, fallback, purity, and initialization

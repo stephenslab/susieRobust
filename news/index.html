@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">susieRobust</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9007</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9012</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,6 +45,17 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9012" id="susierobust-0009012">susieRobust 0.0.0.9012<a class="anchor" aria-label="anchor" href="#susierobust-0009012"></a></h2>
+<ul><li>Remove the susieR dependency. Compute PIPs and exact credible-set purity internally, estimate the SER fallback prior variance without a dense identity matrix, and fit PIW RSS candidates with the internal <code>piw_susie_ss()</code> engine. Preserve the fixed-residual-variance behavior of susieR 0.16.6, including prior-weight stabilization and null-component handling.</li>
+<li>Build the getting-started RSS comparisons using the internal fitter; no external susieR version is required for documentation builds.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9008" id="susierobust-0009008">susieRobust 0.0.0.9008<a class="anchor" aria-label="anchor" href="#susierobust-0009008"></a></h2>
+<ul><li><p>Use structured reference/identity/rank-one products in IW updates. Cache reference products across the effect sweep and reuse them in posterior quadratic moments. Construct fitted dense matrices only for the selected fit with <code>return_R = TRUE</code>; purity checks otherwise evaluate set blocks. The model, optimization settings, and convergence criteria are unchanged.</p></li>
+<li><p>Remove former PIW function, result-field, and S3-class aliases. Use <code><a href="../reference/susie_piw.html">susie_piw()</a></code>, <code>fit$piw</code>, and the <code>susie_piw</code> / <code>piw_fit</code> classes. Rename internal functions, source files, and tests to PIW consistently. This is a breaking interface cleanup; numerical fitting and model selection are unchanged. Historical validation snapshots remain in Git history.</p></li>
+<li><p>Reduce the default SuSiE-IW limit from 200 to 100 outer iterations per initialization. Keep the public interface, fitting core, and input helper defaults consistent. Explicit <code>max_iter</code> values remain supported; tolerance, initializations, selection, and convergence reporting are unchanged.</p></li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9005" id="susierobust-0009005">susieRobust 0.0.0.9005<a class="anchor" aria-label="anchor" href="#susierobust-0009005"></a></h2>
 <ul><li>Use the 23-color palette from <code><a href="https://rdrr.io/pkg/susieR/man/susie_plots.html" class="external-link">susieR::susie_plot()</a></code> as the default for <code><a href="../reference/plot_pip.html">plot_pip()</a></code> and plots that call it. Colors are assigned in reported CS order and repeat only after 23 sets. Custom palettes retain their behavior.</li>
 </ul></div>
@@ -63,8 +74,8 @@
 <h2 class="pkg-version" data-toc-text="0.0.0.9002" id="susierobust-0009002">susieRobust 0.0.0.9002<a class="anchor" aria-label="anchor" href="#susierobust-0009002"></a></h2>
 <ul><li><p>Initialize SuSiE-IW at <code>eta0_init = 10000</code> and tighten its relative ELBO tolerance to <code>tol = 1e-6</code>. Keep the public interface, fitting core, and input helper defaults consistent. Explicit parameter settings remain supported.</p></li>
 <li><p>Default PIW RSS candidates to 100 iterations. Validate exact single-effect posterior moments for L = 1 and recognize RSS convergence even after one iteration, retaining the upstream convergence flag and verification reason. PIW parameter-convergence checks remain separate.</p></li>
-<li><p>Rename the public fitting function to <code><a href="../reference/susie_piw.html">susie_piw()</a></code> (SuSiE-PIW), with print, summary, and plot methods for <code>susie_piw</code> objects. Retain <code><a href="../reference/susie_aiw.html">susie_aiw()</a></code> and the <code>$aiw</code> field as compatibility aliases; <code>$piw</code> is the new candidate-detail field.</p></li>
-<li><p>Add <code>selection = "converged"</code> (the new default for both names) and <code>selection = "all"</code> (the previous rule). Eligibility depends on RSS convergence only; parameter convergence remains a separate diagnostic. Retain every candidate score and fit, expose eligibility in the score table and selection diagnostics, and error if the eligible pool is empty. Apply the existing score tolerance within the eligible pool.</p></li>
+<li><p>Adopt the public name <code><a href="../reference/susie_piw.html">susie_piw()</a></code> (SuSiE-PIW), with print, summary, and plot methods for <code>susie_piw</code> objects and candidate details under <code>$piw</code>.</p></li>
+<li><p>Add <code>selection = "converged"</code> (the new default) and <code>selection = "all"</code> (the previous rule). Eligibility depends on RSS convergence only; parameter convergence remains a separate diagnostic. Retain every candidate score and fit, expose eligibility in the score table and selection diagnostics, and error if the eligible pool is empty. Apply the existing score tolerance within the eligible pool.</p></li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9001" id="susierobust-0009001">susieRobust 0.0.0.9001<a class="anchor" aria-label="anchor" href="#susierobust-0009001"></a></h2>
@@ -72,18 +83,18 @@
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9000" id="susierobust-0009000">susieRobust 0.0.0.9000<a class="anchor" aria-label="anchor" href="#susierobust-0009000"></a></h2>
-<ul><li><p>Consolidate AIW into four modules and use one shared RSS adapter for AIW candidates and IW single-effect fallback. Validate summary data once and pass normalized settings to the internal AIW loop. Preserve fitting, scoring, purity, and diagnostic behavior; internal AIW call metadata now records the original public invocation.</p></li>
-<li><p>Continue AIW scoring and selection when an RSS candidate fails to converge, retaining its final iterate and warning instead of aborting. Invalid fits and non-finite scores remain errors. AIW <code>converged</code> now describes the selected candidate; <code>diagnostics$all_candidates_converged</code> preserves the all-candidate check. Record failed candidate indices and final RSS ELBO changes. Unconverged winners are returned with <code>converged = FALSE</code>.</p></li>
+<ul><li><p>Consolidate PIW into four modules and use one shared RSS adapter for PIW candidates and IW single-effect fallback. Validate summary data once and pass normalized settings to the internal PIW loop. Preserve fitting, scoring, purity, and diagnostic behavior; internal PIW call metadata now records the original public invocation.</p></li>
+<li><p>Continue PIW scoring and selection when an RSS candidate fails to converge, retaining its final iterate and warning instead of aborting. Invalid fits and non-finite scores remain errors. PIW <code>converged</code> now describes the selected candidate; <code>diagnostics$all_candidates_converged</code> preserves the all-candidate check. Record failed candidate indices and final RSS ELBO changes. Unconverged winners are returned with <code>converged = FALSE</code>.</p></li>
 <li><p>Support CRAN susieR 0.14.2 and declare it as the minimum dependency version. Defer preliminary RSS credible-set calculation to final exact reporting, avoiding random purity subsampling in older upstream versions. Explicitly retain PIPs on candidate fits. The fitted posterior and final purity rule are unchanged.</p></li>
-<li><p>Make normal-profile parameter estimation the default for <code><a href="../reference/susie_aiw.html">susie_aiw()</a></code>. Set <code>parameter_method = "joint_t"</code> to retain joint Student-t optimization. Both options use the inactive Student-t density for candidate scoring and preserve duplicate aggregation, zero-variance exclusion, fixed parameters, and lambda bounds. Record the method and criterion-specific convergence.</p></li>
+<li><p>Make normal-profile parameter estimation the default for the PIW method. Set <code>parameter_method = "joint_t"</code> to retain joint Student-t optimization. Both options use the inactive Student-t density for candidate scoring and preserve duplicate aggregation, zero-variance exclusion, fixed parameters, and lambda bounds. Record the method and criterion-specific convergence.</p></li>
 <li><p>Restrict <code>eta0_min</code> to joint t estimation; the normal profile keeps its analytic concentration estimate and reports unidentifiable cases explicitly.</p></li>
-<li><p>Separate public interfaces, fitting loops, mathematical likelihoods, optimizers, and result assembly. Group implementation modules under <code>iw-</code> and <code>aiw-</code>, with <code>iw-aiw-</code> for shared code. Standardize internal names; preserve exported functions, defaults, and result schemas.</p></li>
-<li><p>Use one Wald z-score conversion for both methods and document agreement with the known-sample-size susieR adjustment. Extreme finite inputs retain overflow protection. Ordinary AIW z conversion may differ at roundoff level.</p></li>
-<li><p>Estimate AIW lambda and eta0 jointly from the inactive Student-t likelihood. Include the exact infinite-concentration boundary, a configurable positive <code>eta0_min</code>, and separate diagnostics for both parameters.</p></li>
+<li><p>Separate public interfaces, fitting loops, mathematical likelihoods, optimizers, and result assembly. Group implementation modules under <code>iw-</code> and <code>piw-</code>, with <code>iw-piw-</code> for shared code. Standardize internal names; preserve exported functions, defaults, and result schemas.</p></li>
+<li><p>Use one Wald z-score conversion for both methods and document agreement with the known-sample-size susieR adjustment. Extreme finite inputs retain overflow protection. Ordinary PIW z conversion may differ at roundoff level.</p></li>
+<li><p>Estimate PIW lambda and eta0 jointly from the inactive Student-t likelihood. Include the exact infinite-concentration boundary, a configurable positive <code>eta0_min</code>, and separate diagnostics for both parameters.</p></li>
 <li><p>Allow repeated component modes, aggregate their conditional moments, and exclude exactly zero prior variances from the active block. Preserve the full original RSS KL and report both component and unique-active counts.</p></li>
 <li><p>Handle empty active sets with their full inactive t likelihood and add independent gradient, density, aggregation, and optimizer checks.</p></li>
-<li><p>Require positive finite <code>eta0_fixed</code> in <code><a href="../reference/susie_iw.html">susie_iw()</a></code> and remove its infinite-concentration inference branches. Use SuSiE-RSS for that limit. AIW retains its infinite-concentration parameter option. Finite IW inference is unchanged.</p></li>
-<li><p>Introduce <code><a href="../reference/susie_iw.html">susie_iw()</a></code> and <code><a href="../reference/susie_aiw.html">susie_aiw()</a></code> with a package namespace and focused files for algorithms, parameters, inputs, numerics, and reporting.</p></li>
+<li><p>Require positive finite <code>eta0_fixed</code> in <code><a href="../reference/susie_iw.html">susie_iw()</a></code> and remove its infinite-concentration inference branches. Use SuSiE-RSS for that limit. PIW retains its infinite-concentration parameter option. Finite IW inference is unchanged.</p></li>
+<li><p>Introduce the two fitting methods with a package namespace and focused files for algorithms, parameters, inputs, numerics, and reporting.</p></li>
 <li><p>Preserve continuous bounded parameter estimation, fixed lambda/eta0 options, exact purity filtering, and structured convergence diagnostics.</p></li>
 <li><p>Add documented <code><a href="../reference/credible_sets.html">credible_sets()</a></code>, <code><a href="../reference/summarize_fit.html">summarize_fit()</a></code>, <code><a href="../reference/plot_pip.html">plot_pip()</a></code>, and <code><a href="../reference/plot_comparison.html">plot_comparison()</a></code> functions, plus registered <code>print</code>, <code>summary</code>, and <code>plot</code> methods for public fits.</p></li>
 <li><p>Remove research-version identifiers and unused historical calibration aliases from the package interface. The canonical concentration is <code>eta0</code>; summaries use the column names <code>eta0</code> and <code>lambda</code>.</p></li>

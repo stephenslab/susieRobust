@@ -4,12 +4,6 @@ A coalescent simulation of a GWAS cohort and a reference population that
 split 20 generations ago, with 1,000 shared variants and three causal
 effects. All vectors and both LD matrices use the same variant order.
 
-## Usage
-
-``` r
-coalescent_example
-```
-
 ## Format
 
 A list with eight elements:
@@ -51,10 +45,6 @@ A list with eight elements:
   500,000 bp, recombination rate `2e-9`, and mutation rate `2.36e-8` per
   base per generation.
 
-## Source
-
-The workflowr analysis `01-get-started.Rmd`, seed 1.
-
 ## Details
 
 The genealogy is generated with stdpopsim and msprime, using an
@@ -77,7 +67,7 @@ required only to regenerate the data.
 ## Examples
 
 ``` r
-data("coalescent_example")
+data(coalescent_example)
 names(coalescent_example)
 #> [1] "R"          "R0"         "v"          "N"          "causal"    
 #> [6] "beta"       "position"   "simulation"

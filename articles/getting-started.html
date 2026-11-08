@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">susieRobust</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9007</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9012</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,9 +73,9 @@
     
     
 <p><strong>susieRobust</strong> fine-maps genetic associations when
-reference LD differs from study LD. <strong>PIW</strong> selects the
-number of SuSiE-RSS components using an approximate evidence score.
-<strong>IW</strong> fits a model with an uncertain LD matrix.</p>
+reference LD differs from study LD. <strong>IW</strong> fits a model
+with an uncertain LD matrix. We compare its default multiple
+initializations with a single initialization at eta0 = 100.</p>
 <div class="section level2">
 <h2 id="load-an-example">Load an example<a class="anchor" aria-label="anchor" href="#load-an-example"></a>
 </h2>
@@ -97,19 +97,36 @@ needed.</p>
 <p><img src="getting-started_files/figure-html/marginal-associations-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 <div class="section level2">
-<h2 id="fit-piw-rss-and-iw">Fit PIW, RSS, and IW<a class="anchor" aria-label="anchor" href="#fit-piw-rss-and-iw"></a>
+<h2 id="fit-rss-and-iw">Fit RSS and IW<a class="anchor" aria-label="anchor" href="#fit-rss-and-iw"></a>
 </h2>
-<p>PIW compares component counts from 1 to 10. RSS and IW use 10
-components. All three fits below use the same reference LD.</p>
+<p>These examples run entirely within <strong>susieRobust</strong>. All
+fits use 10 components and the same reference LD. <code>susie_iw</code>
+uses the default initial concentrations
+<code>c(100, 1000, 5000, 10000)</code>; <code>susie_iw100</code> uses
+only <code>eta0_init = 100</code>. This is an initialization, not a
+fixed concentration: eta0 is still estimated. The RSS benchmarks use the
+package’s internal fixed-residual-variance fitter,
+<code>piw_susie_ss()</code>, which also supplies PIW candidates. It is
+shown here for comparison and is not an exported general-purpose RSS
+interface.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">piw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_piw.html">susie_piw</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, max_iter <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span>
-<span><span class="va">rss</span> <span class="op">&lt;-</span> <span class="fu">susieR</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/susieR/man/susie_rss.html" class="external-link">susie_rss</a></span><span class="op">(</span>z <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">N</span><span class="op">)</span> <span class="op">*</span> <span class="va">v</span>, R <span class="op">=</span> <span class="va">R0</span>, L <span class="op">=</span> <span class="fl">10</span>, max_iter <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span>
-<span><span class="va">iw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_iw.html">susie_iw</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">10</span>,</span>
-<span>               max_iter <span class="op">=</span> <span class="fl">1000</span>, tol <span class="op">=</span> <span class="fl">1e-6</span><span class="op">)</span></span></code></pre></div>
-<p>Here <code>sqrt(N) * v</code> contains Gaussian working z-scores. We
-omit <code>n</code> in <code>susie_rss()</code> to keep the same
-Gaussian summary-statistic convention as the <code>v</code> interface in
-PIW and IW.</p>
+<code class="sourceCode R"><span><span class="va">rss</span> <span class="op">&lt;-</span> <span class="fu">susieRobust</span><span class="fu">:::</span><span class="fu">piw_susie_ss</span><span class="op">(</span></span>
+<span>  XtX <span class="op">=</span> <span class="va">N</span> <span class="op">*</span> <span class="va">R0</span>, Xty <span class="op">=</span> <span class="va">N</span> <span class="op">*</span> <span class="va">v</span>, yty <span class="op">=</span> <span class="va">N</span>, n <span class="op">=</span> <span class="va">N</span>,</span>
+<span>  L <span class="op">=</span> <span class="fl">10</span>, residual_variance <span class="op">=</span> <span class="fl">1</span>, estimate_residual_variance <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  standardize <span class="op">=</span> <span class="cn">FALSE</span>, coverage <span class="op">=</span> <span class="fl">0.95</span>, max_iter <span class="op">=</span> <span class="fl">1000</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">susie_iw</span> <span class="op">&lt;-</span> <span class="fu">susieRobust</span><span class="fu">::</span><span class="fu"><a href="../reference/susie_iw.html">susie_iw</a></span><span class="op">(</span></span>
+<span>  v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">10</span>, max_iter <span class="op">=</span> <span class="fl">1000</span>, tol <span class="op">=</span> <span class="fl">1e-6</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">susie_iw100</span> <span class="op">&lt;-</span> <span class="fu">susieRobust</span><span class="fu">::</span><span class="fu"><a href="../reference/susie_iw.html">susie_iw</a></span><span class="op">(</span></span>
+<span>  v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">10</span>, eta0_init <span class="op">=</span> <span class="fl">100</span>,</span>
+<span>  max_iter <span class="op">=</span> <span class="fl">1000</span>, tol <span class="op">=</span> <span class="fl">1e-6</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>The sufficient statistics <code>XtX = N * R0</code>,
+<code>Xty = N * v</code>, and <code>yty = N</code> use the vignette’s
+standardized working scale. We pass the GWAS sample size as
+<code>n = N</code> and fix residual variance at one to match the
+simulated Gaussian summary statistics and the IW fits.</p>
 </div>
 <div class="section level2">
 <h2 id="compare-posterior-inclusion-probabilities">Compare posterior inclusion probabilities<a class="anchor" aria-label="anchor" href="#compare-posterior-inclusion-probabilities"></a>
@@ -117,44 +134,71 @@ PIW and IW.</p>
 <p>For a benchmark, also fit RSS using the study LD <code>R</code>,
 which would usually be unavailable in a summary-statistic analysis.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">rss_study</span> <span class="op">&lt;-</span> <span class="fu">susieR</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/susieR/man/susie_rss.html" class="external-link">susie_rss</a></span><span class="op">(</span></span>
-<span>  z <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">N</span><span class="op">)</span> <span class="op">*</span> <span class="va">v</span>, R <span class="op">=</span> <span class="va">coalescent_example</span><span class="op">$</span><span class="va">R</span>, L <span class="op">=</span> <span class="fl">10</span>, max_iter <span class="op">=</span> <span class="fl">1000</span></span>
+<code class="sourceCode R"><span><span class="va">rss_study</span> <span class="op">&lt;-</span> <span class="fu">susieRobust</span><span class="fu">:::</span><span class="fu">piw_susie_ss</span><span class="op">(</span></span>
+<span>  XtX <span class="op">=</span> <span class="va">N</span> <span class="op">*</span> <span class="va">coalescent_example</span><span class="op">$</span><span class="va">R</span>, Xty <span class="op">=</span> <span class="va">N</span> <span class="op">*</span> <span class="va">v</span>, yty <span class="op">=</span> <span class="va">N</span>, n <span class="op">=</span> <span class="va">N</span>,</span>
+<span>  L <span class="op">=</span> <span class="fl">10</span>, residual_variance <span class="op">=</span> <span class="fl">1</span>, estimate_residual_variance <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  standardize <span class="op">=</span> <span class="cn">FALSE</span>, coverage <span class="op">=</span> <span class="fl">0.95</span>, max_iter <span class="op">=</span> <span class="fl">1000</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>Red points mark the true causal variants; colored circles show
 credible sets.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_comparison.html">plot_comparison</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"PIW: reference LD"</span> <span class="op">=</span> <span class="va">piw</span>, <span class="st">"RSS: reference LD"</span> <span class="op">=</span> <span class="va">rss</span>,</span>
-<span>       <span class="st">"IW: reference LD"</span> <span class="op">=</span> <span class="va">iw</span>, <span class="st">"RSS: study LD (benchmark)"</span> <span class="op">=</span> <span class="va">rss_study</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"RSS: reference LD"</span> <span class="op">=</span> <span class="va">rss</span>, <span class="st">"IW: default starts"</span> <span class="op">=</span> <span class="va">susie_iw</span>,</span>
+<span>       <span class="st">"IW: eta0 init = 100"</span> <span class="op">=</span> <span class="va">susie_iw100</span>,</span>
+<span>       <span class="st">"RSS: study LD (benchmark)"</span> <span class="op">=</span> <span class="va">rss_study</span><span class="op">)</span>,</span>
 <span>  causal <span class="op">=</span> <span class="va">coalescent_example</span><span class="op">$</span><span class="va">causal</span>, ncol <span class="op">=</span> <span class="fl">2</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="getting-started_files/figure-html/compare-pips-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 <div class="section level2">
-<h2 id="inspect-scores-and-convergence">Inspect scores and convergence<a class="anchor" aria-label="anchor" href="#inspect-scores-and-convergence"></a>
+<h2 id="inspect-convergence">Inspect convergence<a class="anchor" aria-label="anchor" href="#inspect-convergence"></a>
 </h2>
-<p>PIW selects among RSS-converged fits by default, choosing the
-component count with the highest eligible score (within its numerical
-tolerance). Use <code>selection = "all"</code> to also allow
-nonconverged final iterates. The RSS and IW traces show their
-optimization progress; their ELBO values are on different scales and
-should be read separately.</p>
+<p>Inspect both IW initialization histories and aggregate convergence
+flags. The default fit selects the highest-ELBO converged core
+initialization.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">susie_iw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">multistart</span><span class="op">$</span><span class="va">history</span></span>
+<span><span class="co">#&gt;   initialization requested_eta0 initial_eta0 final_eta0      lambda     elbo</span></span>
+<span><span class="co">#&gt; 1              1            100          100   425.7260 0.007574868 5814.025</span></span>
+<span><span class="co">#&gt; 2              2           1000         1000   425.8980 0.007576961 5814.077</span></span>
+<span><span class="co">#&gt; 3              3           5000         5000   425.7385 0.007575018 5814.029</span></span>
+<span><span class="co">#&gt; 4              4          10000        10000   425.7474 0.007575127 5814.026</span></span>
+<span><span class="co">#&gt;   iterations elapsed_seconds converged posterior_converged optimizer_converged</span></span>
+<span><span class="co">#&gt; 1        122           5.228      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 2         75           3.179      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 3         27           0.774      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 4         26           2.878      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt;   eligible selected error warnings</span></span>
+<span><span class="co">#&gt; 1     TRUE    FALSE               </span></span>
+<span><span class="co">#&gt; 2     TRUE     TRUE               </span></span>
+<span><span class="co">#&gt; 3     TRUE    FALSE               </span></span>
+<span><span class="co">#&gt; 4     TRUE    FALSE</span></span>
+<span><span class="va">susie_iw100</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">multistart</span><span class="op">$</span><span class="va">history</span></span>
+<span><span class="co">#&gt;   initialization requested_eta0 initial_eta0 final_eta0      lambda     elbo</span></span>
+<span><span class="co">#&gt; 1              1            100          100    425.726 0.007574868 5814.025</span></span>
+<span><span class="co">#&gt;   iterations elapsed_seconds converged posterior_converged optimizer_converged</span></span>
+<span><span class="co">#&gt; 1        122           5.127      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt;   eligible selected error warnings</span></span>
+<span><span class="co">#&gt; 1     TRUE     TRUE</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>susie_iw <span class="op">=</span> <span class="va">susie_iw</span><span class="op">$</span><span class="va">converged</span>, susie_iw100 <span class="op">=</span> <span class="va">susie_iw100</span><span class="op">$</span><span class="va">converged</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    susie_iw susie_iw100 </span></span>
+<span><span class="co">#&gt;        TRUE        TRUE</span></span></code></pre></div>
+<p>RSS and IW ELBO values are on different scales and should be read
+separately. The IW traces are from the selected core fits, before any
+single-effect fallback.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span>, mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">piw</span><span class="op">$</span><span class="va">scores</span><span class="op">$</span><span class="va">L</span>, <span class="va">piw</span><span class="op">$</span><span class="va">scores</span><span class="op">$</span><span class="va">objective</span>, type <span class="op">=</span> <span class="st">"b"</span>, pch <span class="op">=</span> <span class="fl">16</span>,</span>
-<span>     xlab <span class="op">=</span> <span class="st">"Component count L"</span>, ylab <span class="op">=</span> <span class="st">"PIW score"</span>, main <span class="op">=</span> <span class="st">"PIW model selection"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">piw</span><span class="op">$</span><span class="va">selected_L</span>, col <span class="op">=</span> <span class="st">"firebrick"</span>, lty <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">rss</span><span class="op">$</span><span class="va">elbo</span>, type <span class="op">=</span> <span class="st">"l"</span>, xlab <span class="op">=</span> <span class="st">"Iteration"</span>, ylab <span class="op">=</span> <span class="st">"ELBO"</span>,</span>
 <span>     main <span class="op">=</span> <span class="st">"RSS: reference LD"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">iw</span><span class="op">$</span><span class="va">raw_fit</span><span class="op">$</span><span class="va">elbo</span>, type <span class="op">=</span> <span class="st">"l"</span>, xlab <span class="op">=</span> <span class="st">"Iteration"</span>, ylab <span class="op">=</span> <span class="st">"ELBO"</span>,</span>
-<span>     main <span class="op">=</span> <span class="st">"IW"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="getting-started_files/figure-html/scores-and-traces-1.png" class="r-plt" alt="" width="100%"></p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">susie_iw</span><span class="op">$</span><span class="va">raw_fit</span><span class="op">$</span><span class="va">elbo</span>, type <span class="op">=</span> <span class="st">"l"</span>, xlab <span class="op">=</span> <span class="st">"Iteration"</span>, ylab <span class="op">=</span> <span class="st">"ELBO"</span>,</span>
+<span>     main <span class="op">=</span> <span class="st">"IW: default starts"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">susie_iw100</span><span class="op">$</span><span class="va">raw_fit</span><span class="op">$</span><span class="va">elbo</span>, type <span class="op">=</span> <span class="st">"l"</span>, xlab <span class="op">=</span> <span class="st">"Iteration"</span>, ylab <span class="op">=</span> <span class="st">"ELBO"</span>,</span>
+<span>     main <span class="op">=</span> <span class="st">"IW: eta0 init = 100"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="getting-started_files/figure-html/traces-1.png" class="r-plt" alt="" width="100%"></p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>The IW trace is from the core IW fit, before any single-effect
-fallback. See <code><a href="../reference/coalescent_example.html">?coalescent_example</a></code> for the data description
-and <a href="convergence-diagnostics.html">Convergence diagnostics</a>
-for checking fits.</p>
+<p>See <code><a href="../reference/coalescent_example.html">?coalescent_example</a></code> for the data description and <a href="convergence-diagnostics.html">Convergence diagnostics</a> for
+checking fits.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
