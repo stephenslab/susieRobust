@@ -117,7 +117,8 @@ test_that("Public reporting preserves posteriors, filters sets, and supports plo
   check(identical(plotted$pip, as.numeric(piw$pip)), "Plot uses reported PIPs")
   check(identical(plotted$sets, credible_sets(piw)), "Plot uses reported sets")
   old_layout <- graphics::par("mfrow")
-  compared <- plot_comparison(list(Collapsed = iw, PIW = piw), ncol = 2)
+  compared <- plot_comparison(list(Collapsed = iw, PIW = piw), ncol = 2,
+                              legend_position = "topleft")
   check(identical(compared, list(Collapsed = iw, PIW = piw)), "Comparison returns its fits")
   check(identical(graphics::par("mfrow"), old_layout), "Comparison restores graphics layout")
   grDevices::dev.off()

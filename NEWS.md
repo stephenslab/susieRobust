@@ -1,3 +1,17 @@
+# susieRobust 0.0.0.9013
+
+- Replace `coalescent_example` with a 500-SNP shared-growth simulation:
+  T = 200 generations, two causal variants, and 0.5% local heritability.
+  Use the original seed-4 architecture to illustrate extra RSS credible sets
+  under reference-LD mismatch, with legends placed on the left.
+- Simplify the getting-started vignette to LD, marginal associations, and
+  four RSS/IW PIP panels using `plot_pip()` and base R `mfrow`.
+- Use `susieR::susie_ss()` with `XtX = N * R` and `Xty = N * v` for
+  the vignette RSS benchmark, with susieR listed only in `Suggests`;
+  fitting with susieRobust still does not require susieR.
+- Allow PIP legends to be repositioned with `legend_position`.
+- Show the RSS benchmark fitting code and simplify the front page to IW.
+
 # susieRobust 0.0.0.9012
 
 - Remove the susieR dependency. Compute PIPs and exact credible-set purity

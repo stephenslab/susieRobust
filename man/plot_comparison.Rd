@@ -14,7 +14,8 @@ plot_comparison(
   credible_set_lwd = 2.5,
   legend_cex = 0.62,
   legend_point_cex = 1.2,
-  causal_cex = 1.15
+  causal_cex = 1.15,
+  legend_position = "topright"
 )
 }
 \arguments{
@@ -34,6 +35,9 @@ contain \code{object}, optional \code{postprocessed}, and optional \code{R}.}
 \item{legend_cex, legend_point_cex}{Size multipliers for legend text and symbols.}
 
 \item{causal_cex}{Size multiplier for known-causal markers.}
+
+\item{legend_position}{Position of the credible-set legend, passed to
+\code{\link[graphics:legend]{graphics::legend()}}.}
 }
 \value{
 Invisibly, the input \code{results}. Graphics layout is restored on exit.

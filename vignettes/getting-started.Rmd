@@ -8,113 +8,109 @@ vignette: >
 ---
 
 ```{r, include=FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", warning = FALSE,
-                      fig.width = 8, fig.height = 6, out.width = "100%")
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE,
+                     fig.width = 9, fig.height = 6, dpi = 140, out.width = "100%",
+                     dev.args = list(bg = "white"))
 ```
 
-**susieRobust** fine-maps genetic associations when reference LD differs from
-study LD. **IW** fits a model with an uncertain LD matrix. We compare its
-default multiple initializations with a single initialization at eta0 = 100.
-
-## Load an example
-
-This simulated locus has 1,000 variants and three causal effects. The study
-and reference populations split 20 generations ago. The data are bundled
-with the package; no simulation or Python installation is needed.
+This 1 Mb example has **500 SNPs, two causal variants, and 0.5% heritability**.
+The study and reference populations share a growth history and split 200
+generations ago; their sample sizes are 200,000 and 5,000.
 
 ```{r load-data}
 library(susieRobust)
-data("coalescent_example")
-v <- coalescent_example$v       # Marginal associations
-R0 <- coalescent_example$R0     # Reference LD (5,000 individuals)
-N <- coalescent_example$N       # GWAS sample size (200,000)
+data(coalescent_example)
+v <- coalescent_example$v
+R <- coalescent_example$R       # Study LD
+R0 <- coalescent_example$R0     # Reference LD
+N <- coalescent_example$N
+causal <- coalescent_example$causal
 ```
 
-```{r marginal-associations, fig.height=3}
-plot(v, pch = 16, cex = 0.5, xlab = "Variant index",
-     ylab = "Marginal association (v)")
-points(coalescent_example$causal, v[coalescent_example$causal],
-       pch = 16, col = "firebrick")
+## LD and marginal associations
+
+```{r ld, echo=FALSE, fig.height=3.5, fig.cap="Study LD, reference LD, and their difference."}
+palette <- colorRampPalette(c("#2166AC", "white", "#B2182B"))(101)
+layout(rbind(1:3, 4:6), heights = c(1, .18))
+matrices <- list("Study LD: R" = R, "Reference LD: R0" = R0,
+                 "Difference: R0 - R" = R0 - R)
+for (i in seq_along(matrices)) {
+  M <- matrices[[i]]
+  limit <- if (i < 3) 1 else max(abs(M))
+  par(mar = c(3.5, if (i == 1) 3.5 else 2.5, 2.5, .3), mgp = c(2, .6, 0))
+  image(seq_len(nrow(M)), seq_len(ncol(M)), M, col = palette,
+        zlim = c(-limit, limit), useRaster = TRUE, asp = 1,
+        xlab = "SNP index", ylab = if (i == 1) "SNP index" else "",
+        main = names(matrices)[i], cex.main = .95, cex.axis = .8)
+}
+for (i in seq_along(matrices)) {
+  limit <- if (i < 3) 1 else max(abs(matrices[[i]]))
+  par(mar = c(1.8, 3.5, .1, 1), mgp = c(1, .4, 0))
+  values <- seq(-limit, limit, length.out = 101)
+  image(values, 1, matrix(values, ncol = 1), col = palette,
+        axes = FALSE, xlab = "", ylab = "")
+  axis(1, at = c(-limit, 0, limit), labels = round(c(-limit, 0, limit), 2),
+       cex.axis = .75)
+}
+layout(1)
 ```
 
-## Fit RSS and IW
-
-These examples run entirely within **susieRobust**. All fits use 10 components
-and the same reference LD. `susie_iw` uses the default initial concentrations
-`c(100, 1000, 5000, 10000)`; `susie_iw100` uses only `eta0_init = 100`.
-This is an initialization, not a fixed concentration: eta0 is still estimated.
-The RSS benchmarks use the package's internal fixed-residual-variance fitter,
-`piw_susie_ss()`, which also supplies PIW candidates. It is shown here for
-comparison and is not an exported general-purpose RSS interface.
-
-```{r fit-models, message=FALSE}
-rss <- susieRobust:::piw_susie_ss(
-  XtX = N * R0, Xty = N * v, yty = N, n = N,
-  L = 10, residual_variance = 1, estimate_residual_variance = FALSE,
-  standardize = FALSE, coverage = 0.95, max_iter = 1000
-)
-susie_iw <- susieRobust::susie_iw(
-  v = v, R0 = R0, N = N, L = 10, max_iter = 1000, tol = 1e-6
-)
-susie_iw100 <- susieRobust::susie_iw(
-  v = v, R0 = R0, N = N, L = 10, eta0_init = 100,
-  max_iter = 1000, tol = 1e-6
-)
+```{r marginal-associations, echo=FALSE, fig.height=2.8, fig.cap="Marginal Gaussian z-scores; red points mark the causal variants."}
+par(mar = c(3.5, 4, 1, 1), mgp = c(2.5, .7, 0))
+z <- sqrt(N) * v
+plot(z, pch = 16, cex = .55, col = "grey45", xlab = "SNP index",
+     ylab = expression(sqrt(N) * v))
+abline(h = 0, col = "grey80")
+points(causal, z[causal], pch = 16, col = "firebrick", cex = 1.1)
 ```
 
-The sufficient statistics `XtX = N * R0`, `Xty = N * v`, and `yty = N`
-use the vignette's standardized working scale. We pass the GWAS sample size
-as `n = N` and fix residual variance at one to match the simulated Gaussian
-summary statistics and the IW fits.
+## Fine-map with IW
 
-## Compare posterior inclusion probabilities
+Fit the same summary statistics with study LD and reference LD.
 
-For a benchmark, also fit RSS using the study LD `R`, which would usually
-be unavailable in a summary-statistic analysis.
-
-```{r study-benchmark, message=FALSE}
-rss_study <- susieRobust:::piw_susie_ss(
-  XtX = N * coalescent_example$R, Xty = N * v, yty = N, n = N,
-  L = 10, residual_variance = 1, estimate_residual_variance = FALSE,
-  standardize = FALSE, coverage = 0.95, max_iter = 1000
-)
+```{r fit-iw}
+iw_study <- susie_iw(v = v, R0 = R, N = N, L = 10,
+                     max_iter = 1000, tol = 1e-6)
+iw_reference <- susie_iw(v = v, R0 = R0, N = N, L = 10,
+                         max_iter = 1000, tol = 1e-6)
 ```
 
-Red points mark the true causal variants; colored circles show credible sets.
+Compare with RSS using the optional `susieR` package.
 
-```{r compare-pips}
-plot_comparison(
-  list("RSS: reference LD" = rss, "IW: default starts" = susie_iw,
-       "IW: eta0 init = 100" = susie_iw100,
-       "RSS: study LD (benchmark)" = rss_study),
-  causal = coalescent_example$causal, ncol = 2
-)
+```{r rss-benchmarks}
+fit_benchmark <- function(ld) {
+  susieR::susie_ss(XtX = N * ld, Xty = N * v, yty = N, n = N,
+                   L = 10, standardize = FALSE, residual_variance = 1,
+                   estimate_residual_variance = FALSE,
+                   estimate_prior_variance = TRUE,
+                   max_iter = 1000, tol = 1e-4)
+}
+rss_study <- fit_benchmark(R)
+rss_reference <- fit_benchmark(R0)
 ```
 
-## Inspect convergence
-
-Inspect both IW initialization histories and aggregate convergence flags.
-The default fit selects the highest-ELBO converged core initialization.
-
-```{r initialization-history}
-susie_iw$diagnostics$multistart$history
-susie_iw100$diagnostics$multistart$history
-c(susie_iw = susie_iw$converged, susie_iw100 = susie_iw100$converged)
+```{r check-fits, include=FALSE}
+stopifnot(iw_study$converged, iw_reference$converged,
+          rss_study$converged, rss_reference$converged)
 ```
 
-RSS and IW ELBO values are on different scales and should be read separately.
-The IW traces are from the selected core fits, before any single-effect fallback.
+Red points mark causal variants; colored circles show 95% credible sets.
 
-```{r traces, fig.height=3, fig.width=10}
-par(mfrow = c(1, 3), mar = c(4, 4, 2, 1))
-plot(rss$elbo, type = "l", xlab = "Iteration", ylab = "ELBO",
-     main = "RSS: reference LD")
-plot(susie_iw$raw_fit$elbo, type = "l", xlab = "Iteration", ylab = "ELBO",
-     main = "IW: default starts")
-plot(susie_iw100$raw_fit$elbo, type = "l", xlab = "Iteration", ylab = "ELBO",
-     main = "IW: eta0 init = 100")
-par(mfrow = c(1, 1))
+```{r compare-pips, fig.height=6.8}
+old_par <- par(mfrow = c(2, 2), mar = c(4.2, 4.2, 3.1, 0.8))
+plot_pip(rss_study, causal = causal, main = "RSS: study LD",
+         legend_position = "topleft")
+plot_pip(rss_reference, causal = causal, main = "RSS: reference LD",
+         legend_position = "topleft")
+plot_pip(iw_study, causal = causal, main = "IW: study LD",
+         legend_position = "topleft")
+plot_pip(iw_reference, causal = causal, main = "IW: reference LD",
+         legend_position = "topleft")
+par(old_par)
 ```
 
-See `?coalescent_example` for the data description and
-[Convergence diagnostics](convergence-diagnostics.html) for checking fits.
+In this illustrative example, RSS with reference LD reports four credible sets,
+two containing no causal variant. IW reports two sets covering both causal variants.
+
+See `?coalescent_example` for simulation details and
+[Convergence diagnostics](convergence-diagnostics.html) for fit diagnostics.

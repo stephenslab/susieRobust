@@ -14,6 +14,8 @@
 #' @param credible_set_cex,credible_set_lwd Size and line width of set markers.
 #' @param legend_cex,legend_point_cex Size multipliers for legend text and symbols.
 #' @param causal_cex Size multiplier for known-causal markers.
+#' @param legend_position Position of the credible-set legend, passed to
+#'   [graphics::legend()].
 #' @param credible_set_colors Vector of colors, assigned in credible-set order
 #'   and recycled when exhausted. The default is the 23-color palette used by
 #'   `susieR::susie_plot()`.
@@ -34,7 +36,7 @@ plot_pip <- function(
       "gray70", "khaki2", "maroon", "orchid1", "deeppink1", "blue1",
       "steelblue4", "darkturquoise", "green1", "yellow4", "yellow3",
       "darkorange4", "brown"
-    )) {
+    ), legend_position = "topright") {
   use_stored_purity <- is.null(sets) && is.null(postprocessed)
   pip <- if (is.null(postprocessed)) iw_piw_pip(object) else postprocessed$pip
   if (is.null(sets) && !is.null(postprocessed)) sets <- postprocessed$reported_sets
@@ -89,7 +91,7 @@ plot_pip <- function(
   }
   if (length(sets)) {
     graphics::legend(
-      "topright", legend = legend_labels, col = legend_colors,
+      legend_position, legend = legend_labels, col = legend_colors,
       pch = 1, pt.cex = legend_point_cex, pt.lwd = credible_set_lwd,
       cex = legend_cex, bty = "n"
     )
@@ -113,7 +115,7 @@ plot_comparison <- function(
     main = NULL, point_cex = 0.65,
     credible_set_cex = 1.5, credible_set_lwd = 2.5,
     legend_cex = 0.62, legend_point_cex = 1.2,
-    causal_cex = 1.15) {
+    causal_cex = 1.15, legend_position = "topright") {
   if (is.null(names(results))) names(results) <- paste("Method", seq_along(results))
   nrow <- ceiling(length(results) / ncol)
   old <- graphics::par(no.readonly = TRUE)
@@ -131,7 +133,7 @@ plot_comparison <- function(
         credible_set_lwd = credible_set_lwd,
         legend_cex = legend_cex,
         legend_point_cex = legend_point_cex,
-        causal_cex = causal_cex
+        causal_cex = causal_cex, legend_position = legend_position
       )
     } else {
       plot_pip(
@@ -140,7 +142,7 @@ plot_comparison <- function(
         credible_set_lwd = credible_set_lwd,
         legend_cex = legend_cex,
         legend_point_cex = legend_point_cex,
-        causal_cex = causal_cex
+        causal_cex = causal_cex, legend_position = legend_position
       )
     }
   }

@@ -1,5 +1,10 @@
 url: https://stephenslab.github.io/susieRobust/
 
+home:
+  title: SuSiE-IW fine-mapping
+  description: Genetic fine-mapping with uncertain reference linkage disequilibrium.
+  sidebar: false
+
 template:
   bootstrap: 5
   math-rendering: mathjax

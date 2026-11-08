@@ -23,7 +23,8 @@ plot_pip(
   credible_set_colors = c("dodgerblue2", "green4", "#6A3D9A", "#FF7F00", "gold1",
     "skyblue2", "#FB9A99", "palegreen2", "#CAB2D6", "#FDBF6F", "gray70", "khaki2",
     "maroon", "orchid1", "deeppink1", "blue1", "steelblue4", "darkturquoise", "green1",
-    "yellow4", "yellow3", "darkorange4", "brown")
+    "yellow4", "yellow3", "darkorange4", "brown"),
+  legend_position = "topright"
 )
 }
 \arguments{
@@ -52,6 +53,9 @@ to the fit's purity matrix; this does not recompute or filter the sets.}
 \item{credible_set_colors}{Vector of colors, assigned in credible-set order
 and recycled when exhausted. The default is the 23-color palette used by
 \code{susieR::susie_plot()}.}
+
+\item{legend_position}{Position of the credible-set legend, passed to
+\code{\link[graphics:legend]{graphics::legend()}}.}
 }
 \value{
 Invisibly, a list containing the plotted \code{pip} vector and \code{sets}.

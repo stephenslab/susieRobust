@@ -1,7 +1,7 @@
 Encoding: UTF-8
 Package: susieRobust
 Title: Robust Fine-Mapping with Uncertain Linkage Disequilibrium
-Version: 0.0.0.9012
+Version: 0.0.0.9013
 Date: 2026-11-08
 Authors@R: c(
     person("Dat","Do",email = "dodat.stats@gmail.com",role = c("aut","cre"),
@@ -21,6 +21,7 @@ Description: Implements SuSiE-IW and SuSiE-PIW for genetic
 Suggests: 
     knitr,
     rmarkdown,
+    susieR,
     testthat (>= 3.2.0),
     withr
 Depends: R (>= 2.10)
