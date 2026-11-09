@@ -28,6 +28,14 @@ test_that("PIW matches frozen scores and model selections", {
   references <- readRDS(test_path("fixtures", "internal-rss", "piw-reference.rds"))
   for (reference in references) {
     fit <- suppressWarnings(do.call(susie_piw, reference$args))
+    # Optimizer evaluation counts can vary across platforms even when the
+    # fitted scores agree. Validate the diagnostic separately from inference.
+    evaluations <- fit$scores$objective_evaluations
+    expect_length(evaluations, nrow(fit$scores))
+    expect_true(all(is.finite(evaluations) & evaluations > 0 &
+                    evaluations == floor(evaluations)))
+    fit$scores$objective_evaluations <- NULL
+    reference$expected$scores$objective_evaluations <- NULL
     for (field in names(reference$expected)) {
       expect_equal(fit[[field]], reference$expected[[field]], tolerance = 2e-6,
                    info = paste("PIW reference", field))
