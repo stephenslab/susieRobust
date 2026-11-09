@@ -31,8 +31,20 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::pkgdown, local::.
+          # susieR 0.16.6 exports susie_ss(), used by the optional RSS comparison.
+          # Pin its release commit so the website does not depend on CRAN lag.
+          extra-packages: |
+            any::pkgdown
+            local::.
+            stephenslab/susieR@ef213feed2cb82419677661a8c986e1504df2c73
           needs: website
+
+      - name: Check vignette benchmark dependency
+        run: |
+          message("susieR version: ", utils::packageVersion("susieR"))
+          stopifnot(utils::packageVersion("susieR") >= "0.16.6",
+                    "susie_ss" %in% getNamespaceExports("susieR"))
+        shell: Rscript {0}
 
       - name: Build site
         run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)

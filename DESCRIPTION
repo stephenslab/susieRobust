@@ -21,7 +21,7 @@ Description: Implements SuSiE-IW and SuSiE-PIW for genetic
 Suggests: 
     knitr,
     rmarkdown,
-    susieR,
+    susieR (>= 0.16.6),
     testthat (>= 3.2.0),
     withr
 Depends: R (>= 2.10)

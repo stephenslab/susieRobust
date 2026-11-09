@@ -75,7 +75,7 @@ iw_reference <- susie_iw(v = v, R0 = R0, N = N, L = 10,
                          max_iter = 1000, tol = 1e-6)
 ```
 
-Compare with RSS using the optional `susieR` package.
+Compare with RSS using the optional `susieR` package (version 0.16.6 or later).
 
 ```{r rss-benchmarks}
 fit_benchmark <- function(ld) {
