@@ -57,15 +57,15 @@ initialization’s trajectory:
 
 iw$diagnostics$multistart$history
 #>   initialization requested_eta0 initial_eta0 final_eta0 lambda     elbo
-#> 1              1            100          100   98850173  1e-05 130.4363
-#> 2              2           1000         1000   99867971  1e-05 130.4373
-#> 3              3           5000         5000   99860228  1e-05 130.4374
-#> 4              4          10000        10000   99643126  1e-05 130.4375
+#> 1              1            100          100   99892214  1e-05 130.4363
+#> 2              2           1000         1000   99390010  1e-05 130.4373
+#> 3              3           5000         5000   99856688  1e-05 130.4374
+#> 4              4          10000        10000   99537862  1e-05 130.4375
 #>   iterations elapsed_seconds converged posterior_converged optimizer_converged
-#> 1         10           2.350      TRUE                TRUE                TRUE
-#> 2          4           1.420      TRUE                TRUE                TRUE
-#> 3          3           1.618      TRUE                TRUE                TRUE
-#> 4          3           1.554      TRUE                TRUE                TRUE
+#> 1         10           2.562      TRUE                TRUE                TRUE
+#> 2          4           2.077      TRUE                TRUE                TRUE
+#> 3          3           1.803      TRUE                TRUE                TRUE
+#> 4          3           1.950      TRUE                TRUE                TRUE
 #>   eligible selected error warnings
 #> 1     TRUE    FALSE               
 #> 2     TRUE    FALSE               
@@ -73,9 +73,9 @@ iw$diagnostics$multistart$history
 #> 4     TRUE     TRUE
 iw100$diagnostics$multistart$history
 #>   initialization requested_eta0 initial_eta0 final_eta0 lambda     elbo
-#> 1              1            100          100   98850173  1e-05 130.4363
+#> 1              1            100          100   99892214  1e-05 130.4363
 #>   iterations elapsed_seconds converged posterior_converged optimizer_converged
-#> 1         10           2.095      TRUE                TRUE                TRUE
+#> 1         10           2.146      TRUE                TRUE                TRUE
 #>   eligible selected error warnings
 #> 1     TRUE     TRUE
 ```
@@ -89,7 +89,7 @@ internal eigendecomposition:
 
 iw$diagnostics$timing
 #> $total_seconds
-#> [1] 6.949
+#> [1] 8.401
 #> 
 #> $eigendecomposition_seconds
 #> [1] 0
@@ -98,7 +98,7 @@ iw$diagnostics$timing
 #> [1] 0
 #> 
 #> $without_eigendecomposition_seconds
-#> [1] 6.949
+#> [1] 8.401
 #> 
 #> $eigendecomposition_source
 #> [1] "computed"
@@ -122,7 +122,7 @@ iw_cached <- susie_iw(v = v, R0 = R0, N = N, L = 3,
                       max_iter = 500, R0_eigen = eig)
 iw_cached$diagnostics$timing
 #> $total_seconds
-#> [1] 6.717
+#> [1] 7.666
 #> 
 #> $eigendecomposition_seconds
 #> [1] 0
@@ -131,7 +131,7 @@ iw_cached$diagnostics$timing
 #> [1] 0
 #> 
 #> $without_eigendecomposition_seconds
-#> [1] 6.717
+#> [1] 7.666
 #> 
 #> $eigendecomposition_source
 #> [1] "supplied"
@@ -209,7 +209,7 @@ fit reporting zero sets is different from a failed fit.
 
 summary(iw)[, c("reported_L", "eta0", "lambda", "converged")]
 #>   reported_L     eta0 lambda converged
-#> 1          2 99643126  1e-05      TRUE
+#> 1          2 99537862  1e-05      TRUE
 credible_sets(iw)
 #> [[1]]
 #> [1] 10
@@ -284,7 +284,7 @@ iw$diagnostics$posterior
 #> [1] 1e-04
 #> 
 #> $relative_change
-#> [1] 1.103591e-05
+#> [1] 1.103514e-05
 #> 
 #> $elbo_decreases
 #> [1] 0
@@ -304,9 +304,9 @@ head(iw$iw$optimization_trace[, c(
   "iteration", "elbo", "eta0", "lambda", "optimizer_converged"
 )])
 #>   iteration     elbo     eta0 lambda optimizer_converged
-#> 1         1 130.1894 98755321  1e-05                TRUE
-#> 2         2 130.4360 99857077  1e-05                TRUE
-#> 3         3 130.4375 99643126  1e-05                TRUE
+#> 1         1 130.1894 99562991  1e-05                TRUE
+#> 2         2 130.4360 99562991  1e-05                TRUE
+#> 3         3 130.4375 99537862  1e-05                TRUE
 iw$diagnostics$optimizer[c("converged", "status", "stationarity_error",
                            "stationarity_tolerance")]
 #> $converged
@@ -316,7 +316,7 @@ iw$diagnostics$optimizer[c("converged", "status", "stationarity_error",
 #> [1] "converged"
 #> 
 #> $stationarity_error
-#> [1] 0.0009501394
+#> [1] 0.0002419366
 #> 
 #> $stationarity_tolerance
 #> [1] 0.003640995
@@ -364,7 +364,7 @@ ordinary SuSiE-RSS with the desired regularized reference.
 iw$diagnostics$parameters
 #>   parameter        value estimated   status
 #> 1    lambda 1.000000e-05      TRUE    lower
-#> 2      eta0 9.964313e+07      TRUE interior
+#> 2      eta0 9.953786e+07      TRUE interior
 ```
 
 An estimate at an allowed boundary can be a converged constrained
@@ -433,15 +433,15 @@ Inspect each initialization before increasing the iteration limit:
 
 iw$diagnostics$multistart$history
 #>   initialization requested_eta0 initial_eta0 final_eta0 lambda     elbo
-#> 1              1            100          100   98850173  1e-05 130.4363
-#> 2              2           1000         1000   99867971  1e-05 130.4373
-#> 3              3           5000         5000   99860228  1e-05 130.4374
-#> 4              4          10000        10000   99643126  1e-05 130.4375
+#> 1              1            100          100   99892214  1e-05 130.4363
+#> 2              2           1000         1000   99390010  1e-05 130.4373
+#> 3              3           5000         5000   99856688  1e-05 130.4374
+#> 4              4          10000        10000   99537862  1e-05 130.4375
 #>   iterations elapsed_seconds converged posterior_converged optimizer_converged
-#> 1         10           2.350      TRUE                TRUE                TRUE
-#> 2          4           1.420      TRUE                TRUE                TRUE
-#> 3          3           1.618      TRUE                TRUE                TRUE
-#> 4          3           1.554      TRUE                TRUE                TRUE
+#> 1         10           2.562      TRUE                TRUE                TRUE
+#> 2          4           2.077      TRUE                TRUE                TRUE
+#> 3          3           1.803      TRUE                TRUE                TRUE
+#> 4          3           1.950      TRUE                TRUE                TRUE
 #>   eligible selected error warnings
 #> 1     TRUE    FALSE               
 #> 2     TRUE    FALSE               
@@ -464,7 +464,7 @@ iw$diagnostics$posterior
 #> [1] 1e-04
 #> 
 #> $relative_change
-#> [1] 1.103591e-05
+#> [1] 1.103514e-05
 #> 
 #> $elbo_decreases
 #> [1] 0
@@ -479,10 +479,10 @@ iw$diagnostics$optimizer
 #> [1] "optimized"
 #> 
 #> $code
-#> [1] 0
+#> [1] 52
 #> 
 #> $stationarity_error
-#> [1] 0.0009501394
+#> [1] 0.0002419366
 #> 
 #> $stationarity_tolerance
 #> [1] 0.003640995
@@ -490,50 +490,50 @@ iw$diagnostics$optimizer
 #> $attempts
 #> $attempts[[1]]
 #> $attempts[[1]]$par
-#> [1]  18.41925 -11.51293
+#> [1]  18.41630 -11.51293
 #> 
 #> $attempts[[1]]$value
 #> [1] 36.40995
 #> 
 #> $attempts[[1]]$counts
 #> function gradient 
-#>       21       21 
+#>       19       19 
 #> 
 #> $attempts[[1]]$convergence
-#> [1] 52
+#> [1] 0
 #> 
 #> $attempts[[1]]$message
-#> [1] "ERROR: ABNORMAL_TERMINATION_IN_LNSRCH"
+#> [1] "CONVERGENCE: REL_REDUCTION_OF_F <= FACTR*EPSMCH"
 #> 
 #> 
 #> $attempts[[2]]
 #> $attempts[[2]]$par
-#> [1]  18.41711 -11.51293
+#> [1]  18.41605 -11.51293
 #> 
 #> $attempts[[2]]$value
 #> [1] 36.40995
 #> 
 #> $attempts[[2]]$counts
 #> function gradient 
-#>       48       48 
+#>       42       42 
 #> 
 #> $attempts[[2]]$convergence
-#> [1] 0
+#> [1] 52
 #> 
 #> $attempts[[2]]$message
-#> [1] "CONVERGENCE: REL_REDUCTION_OF_F <= FACTR*EPSMCH"
+#> [1] "ERROR: ABNORMAL_TERMINATION_IN_LNSRCH"
 #> 
 #> 
 #> $attempts[[3]]
 #> $attempts[[3]]$par
-#> [1]  18.41198 -11.51293
+#> [1]  16.71204 -11.51293
 #> 
 #> $attempts[[3]]$value
-#> [1] 36.40995
+#> [1] 36.41
 #> 
 #> $attempts[[3]]$counts
 #> function gradient 
-#>       68       68 
+#>       22       22 
 #> 
 #> $attempts[[3]]$convergence
 #> [1] 0
@@ -543,7 +543,7 @@ iw$diagnostics$optimizer
 iw$diagnostics$parameters
 #>   parameter        value estimated   status
 #> 1    lambda 1.000000e-05      TRUE    lower
-#> 2      eta0 9.964313e+07      TRUE interior
+#> 2      eta0 9.953786e+07      TRUE interior
 ```
 
 If no initialization converges, IW warns and returns the highest-ELBO
