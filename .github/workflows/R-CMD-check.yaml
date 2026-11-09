@@ -41,7 +41,10 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::rcmdcheck
+          # Match the website's susieR 0.16.6 release for susie_ss() in vignettes.
+          extra-packages: |
+            any::rcmdcheck
+            stephenslab/susieR@ef213feed2cb82419677661a8c986e1504df2c73
           needs: check
 
       - uses: r-lib/actions/check-r-package@v2
