@@ -1,3 +1,12 @@
+# susieRobust 0.0.0.9015
+
+- Evaluate the IW null-likelihood Gamma ratio with `lbeta()` throughout the
+  parameter range to avoid cancellation in large-eta0 optimizer gradients.
+  Keep the default eta0 upper bound at 1e8 and the convergence criteria unchanged.
+- Restore the full 1e8 range in the IW convergence regression test and check
+  likelihood values and finite-difference gradients against an independent
+  finite-product reference.
+
 # susieRobust 0.0.0.9014
 
 - Accept a full precomputed `R0_eigen` in `susie_iw()`, including zero

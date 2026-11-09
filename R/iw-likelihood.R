@@ -35,24 +35,13 @@ iw_profiled_objective <- function(
 iw_log_null_t <- function(
     v, N, eta0, reference_summary) {
   number_of_variants <- length(v)
-  # Explicitly fixed concentrations can exceed the usual estimation range.
-  # Avoid cancellation between two enormous lgamma values in that regime.
-  if (eta0 > 1e8) {
-    return(lgamma(number_of_variants / 2) -
-      lbeta((eta0 + 2) / 2, number_of_variants / 2) -
-      number_of_variants / 2 * (log(pi) + log(eta0) - log(N)) -
-      reference_summary$log_determinant / 2 -
-      (eta0 + number_of_variants + 2) / 2 *
-        log1p(N * reference_summary$quadratic_form / eta0))
-  }
-  log_determinant_scale <-
-    number_of_variants * log(eta0 / (N * (eta0 + 2))) +
-    reference_summary$log_determinant
-
-  lgamma((eta0 + number_of_variants + 2) / 2) -
-    lgamma((eta0 + 2) / 2) -
-    number_of_variants / 2 * log((eta0 + 2) * pi) -
-    0.5 * log_determinant_scale -
+  # log Gamma(a + b) - log Gamma(a) = log Gamma(b) - log Beta(a, b).
+  # Use the stable ratio throughout the estimation range: subtracting large
+  # lgamma values introduces noise into finite-difference gradients near 1e8.
+  lgamma(number_of_variants / 2) -
+    lbeta((eta0 + 2) / 2, number_of_variants / 2) -
+    number_of_variants / 2 * (log(pi) + log(eta0) - log(N)) -
+    reference_summary$log_determinant / 2 -
     (eta0 + number_of_variants + 2) / 2 *
       log1p(N * reference_summary$quadratic_form / eta0)
 }
