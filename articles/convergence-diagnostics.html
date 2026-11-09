@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">susieRobust</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9014</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9015</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -128,15 +128,15 @@ trajectory:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">iw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">multistart</span><span class="op">$</span><span class="va">history</span></span>
 <span><span class="co">#&gt;   initialization requested_eta0 initial_eta0 final_eta0 lambda     elbo</span></span>
-<span><span class="co">#&gt; 1              1            100          100   99892214  1e-05 130.4363</span></span>
-<span><span class="co">#&gt; 2              2           1000         1000   99390010  1e-05 130.4373</span></span>
-<span><span class="co">#&gt; 3              3           5000         5000   99856688  1e-05 130.4374</span></span>
-<span><span class="co">#&gt; 4              4          10000        10000   99537862  1e-05 130.4375</span></span>
+<span><span class="co">#&gt; 1              1            100          100      1e+08  1e-05 130.4363</span></span>
+<span><span class="co">#&gt; 2              2           1000         1000      1e+08  1e-05 130.4373</span></span>
+<span><span class="co">#&gt; 3              3           5000         5000      1e+08  1e-05 130.4374</span></span>
+<span><span class="co">#&gt; 4              4          10000        10000      1e+08  1e-05 130.4375</span></span>
 <span><span class="co">#&gt;   iterations elapsed_seconds converged posterior_converged optimizer_converged</span></span>
-<span><span class="co">#&gt; 1         10           2.562      TRUE                TRUE                TRUE</span></span>
-<span><span class="co">#&gt; 2          4           2.077      TRUE                TRUE                TRUE</span></span>
-<span><span class="co">#&gt; 3          3           1.803      TRUE                TRUE                TRUE</span></span>
-<span><span class="co">#&gt; 4          3           1.950      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 1         10           2.602      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 2          4           1.925      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 3          3           1.851      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 4          3           1.758      TRUE                TRUE                TRUE</span></span>
 <span><span class="co">#&gt;   eligible selected error warnings</span></span>
 <span><span class="co">#&gt; 1     TRUE    FALSE               </span></span>
 <span><span class="co">#&gt; 2     TRUE    FALSE               </span></span>
@@ -144,9 +144,9 @@ trajectory:</p>
 <span><span class="co">#&gt; 4     TRUE     TRUE</span></span>
 <span><span class="va">iw100</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">multistart</span><span class="op">$</span><span class="va">history</span></span>
 <span><span class="co">#&gt;   initialization requested_eta0 initial_eta0 final_eta0 lambda     elbo</span></span>
-<span><span class="co">#&gt; 1              1            100          100   99892214  1e-05 130.4363</span></span>
+<span><span class="co">#&gt; 1              1            100          100      1e+08  1e-05 130.4363</span></span>
 <span><span class="co">#&gt;   iterations elapsed_seconds converged posterior_converged optimizer_converged</span></span>
-<span><span class="co">#&gt; 1         10           2.146      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 1         10           2.166      TRUE                TRUE                TRUE</span></span>
 <span><span class="co">#&gt;   eligible selected error warnings</span></span>
 <span><span class="co">#&gt; 1     TRUE     TRUE</span></span></code></pre></div>
 </div>
@@ -158,16 +158,16 @@ the internal eigendecomposition:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">iw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">timing</span></span>
 <span><span class="co">#&gt; $total_seconds</span></span>
-<span><span class="co">#&gt; [1] 8.401</span></span>
+<span><span class="co">#&gt; [1] 8.143</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $eigendecomposition_seconds</span></span>
-<span><span class="co">#&gt; [1] 0</span></span>
+<span><span class="co">#&gt; [1] 0.001</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $projection_seconds</span></span>
 <span><span class="co">#&gt; [1] 0</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $without_eigendecomposition_seconds</span></span>
-<span><span class="co">#&gt; [1] 8.401</span></span>
+<span><span class="co">#&gt; [1] 8.142</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $eigendecomposition_source</span></span>
 <span><span class="co">#&gt; [1] "computed"</span></span></code></pre></div>
@@ -186,7 +186,7 @@ eigenvectors:</p>
 <span>                      max_iter <span class="op">=</span> <span class="fl">500</span>, R0_eigen <span class="op">=</span> <span class="va">eig</span><span class="op">)</span></span>
 <span><span class="va">iw_cached</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">timing</span></span>
 <span><span class="co">#&gt; $total_seconds</span></span>
-<span><span class="co">#&gt; [1] 7.666</span></span>
+<span><span class="co">#&gt; [1] 7.462</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $eigendecomposition_seconds</span></span>
 <span><span class="co">#&gt; [1] 0</span></span>
@@ -195,7 +195,7 @@ eigenvectors:</p>
 <span><span class="co">#&gt; [1] 0</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $without_eigendecomposition_seconds</span></span>
-<span><span class="co">#&gt; [1] 7.666</span></span>
+<span><span class="co">#&gt; [1] 7.462</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $eigendecomposition_source</span></span>
 <span><span class="co">#&gt; [1] "supplied"</span></span></code></pre></div>
@@ -292,8 +292,8 @@ including zero. A successful fit reporting zero sets is different from a
 failed fit.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">iw</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"reported_L"</span>, <span class="st">"eta0"</span>, <span class="st">"lambda"</span>, <span class="st">"converged"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;   reported_L     eta0 lambda converged</span></span>
-<span><span class="co">#&gt; 1          2 99537862  1e-05      TRUE</span></span>
+<span><span class="co">#&gt;   reported_L  eta0 lambda converged</span></span>
+<span><span class="co">#&gt; 1          2 1e+08  1e-05      TRUE</span></span>
 <span><span class="fu"><a href="../reference/credible_sets.html">credible_sets</a></span><span class="op">(</span><span class="va">iw</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [[1]]</span></span>
 <span><span class="co">#&gt; [1] 10</span></span>
@@ -398,7 +398,7 @@ the IW ELBO even when a fallback supplies the reported posterior.</p>
 <span><span class="co">#&gt; [1] 1e-04</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $relative_change</span></span>
-<span><span class="co">#&gt; [1] 1.103514e-05</span></span>
+<span><span class="co">#&gt; [1] 1.103498e-05</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $elbo_decreases</span></span>
 <span><span class="co">#&gt; [1] 0</span></span></code></pre></div>
@@ -413,10 +413,10 @@ optimizer status alongside the ELBO:</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">iw</span><span class="op">$</span><span class="va">iw</span><span class="op">$</span><span class="va">optimization_trace</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"iteration"</span>, <span class="st">"elbo"</span>, <span class="st">"eta0"</span>, <span class="st">"lambda"</span>, <span class="st">"optimizer_converged"</span></span>
 <span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   iteration     elbo     eta0 lambda optimizer_converged</span></span>
-<span><span class="co">#&gt; 1         1 130.1894 99562991  1e-05                TRUE</span></span>
-<span><span class="co">#&gt; 2         2 130.4360 99562991  1e-05                TRUE</span></span>
-<span><span class="co">#&gt; 3         3 130.4375 99537862  1e-05                TRUE</span></span>
+<span><span class="co">#&gt;   iteration     elbo  eta0 lambda optimizer_converged</span></span>
+<span><span class="co">#&gt; 1         1 130.1894 1e+08  1e-05                TRUE</span></span>
+<span><span class="co">#&gt; 2         2 130.4360 1e+08  1e-05                TRUE</span></span>
+<span><span class="co">#&gt; 3         3 130.4375 1e+08  1e-05                TRUE</span></span>
 <span><span class="va">iw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">optimizer</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"converged"</span>, <span class="st">"status"</span>, <span class="st">"stationarity_error"</span>,</span>
 <span>                           <span class="st">"stationarity_tolerance"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; $converged</span></span>
@@ -426,10 +426,10 @@ optimizer status alongside the ELBO:</p>
 <span><span class="co">#&gt; [1] "converged"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $stationarity_error</span></span>
-<span><span class="co">#&gt; [1] 0.0002419366</span></span>
+<span><span class="co">#&gt; [1] 0</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $stationarity_tolerance</span></span>
-<span><span class="co">#&gt; [1] 0.003640995</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.003640996</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="fix-or-estimate-mismatch-parameters">Fix or estimate mismatch parameters<a class="anchor" aria-label="anchor" href="#fix-or-estimate-mismatch-parameters"></a>
@@ -469,9 +469,9 @@ regularized reference.</p>
 </h2>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">iw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">parameters</span></span>
-<span><span class="co">#&gt;   parameter        value estimated   status</span></span>
-<span><span class="co">#&gt; 1    lambda 1.000000e-05      TRUE    lower</span></span>
-<span><span class="co">#&gt; 2      eta0 9.953786e+07      TRUE interior</span></span></code></pre></div>
+<span><span class="co">#&gt;   parameter value estimated status</span></span>
+<span><span class="co">#&gt; 1    lambda 1e-05      TRUE  lower</span></span>
+<span><span class="co">#&gt; 2      eta0 1e+08      TRUE  upper</span></span></code></pre></div>
 <p>An estimate at an allowed boundary can be a converged constrained
 solution. A parameter supplied through <code>lambda_fixed</code> or
 <code>eta0_fixed</code> is recorded as fixed. Neither condition is
@@ -537,15 +537,15 @@ limit:</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">iw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">multistart</span><span class="op">$</span><span class="va">history</span></span>
 <span><span class="co">#&gt;   initialization requested_eta0 initial_eta0 final_eta0 lambda     elbo</span></span>
-<span><span class="co">#&gt; 1              1            100          100   99892214  1e-05 130.4363</span></span>
-<span><span class="co">#&gt; 2              2           1000         1000   99390010  1e-05 130.4373</span></span>
-<span><span class="co">#&gt; 3              3           5000         5000   99856688  1e-05 130.4374</span></span>
-<span><span class="co">#&gt; 4              4          10000        10000   99537862  1e-05 130.4375</span></span>
+<span><span class="co">#&gt; 1              1            100          100      1e+08  1e-05 130.4363</span></span>
+<span><span class="co">#&gt; 2              2           1000         1000      1e+08  1e-05 130.4373</span></span>
+<span><span class="co">#&gt; 3              3           5000         5000      1e+08  1e-05 130.4374</span></span>
+<span><span class="co">#&gt; 4              4          10000        10000      1e+08  1e-05 130.4375</span></span>
 <span><span class="co">#&gt;   iterations elapsed_seconds converged posterior_converged optimizer_converged</span></span>
-<span><span class="co">#&gt; 1         10           2.562      TRUE                TRUE                TRUE</span></span>
-<span><span class="co">#&gt; 2          4           2.077      TRUE                TRUE                TRUE</span></span>
-<span><span class="co">#&gt; 3          3           1.803      TRUE                TRUE                TRUE</span></span>
-<span><span class="co">#&gt; 4          3           1.950      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 1         10           2.602      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 2          4           1.925      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 3          3           1.851      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 4          3           1.758      TRUE                TRUE                TRUE</span></span>
 <span><span class="co">#&gt;   eligible selected error warnings</span></span>
 <span><span class="co">#&gt; 1     TRUE    FALSE               </span></span>
 <span><span class="co">#&gt; 2     TRUE    FALSE               </span></span>
@@ -568,7 +568,7 @@ limit:</p>
 <span><span class="co">#&gt; [1] 1e-04</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $relative_change</span></span>
-<span><span class="co">#&gt; [1] 1.103514e-05</span></span>
+<span><span class="co">#&gt; [1] 1.103498e-05</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $elbo_decreases</span></span>
 <span><span class="co">#&gt; [1] 0</span></span>
@@ -580,74 +580,74 @@ limit:</p>
 <span><span class="co">#&gt; [1] "converged"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $source</span></span>
-<span><span class="co">#&gt; [1] "optimized"</span></span>
+<span><span class="co">#&gt; [1] "start"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $code</span></span>
-<span><span class="co">#&gt; [1] 52</span></span>
+<span><span class="co">#&gt; [1] NA</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $stationarity_error</span></span>
-<span><span class="co">#&gt; [1] 0.0002419366</span></span>
+<span><span class="co">#&gt; [1] 0</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $stationarity_tolerance</span></span>
-<span><span class="co">#&gt; [1] 0.003640995</span></span>
+<span><span class="co">#&gt; [1] 0.003640996</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $attempts</span></span>
 <span><span class="co">#&gt; $attempts[[1]]</span></span>
 <span><span class="co">#&gt; $attempts[[1]]$par</span></span>
-<span><span class="co">#&gt; [1]  18.41630 -11.51293</span></span>
+<span><span class="co">#&gt; [1]  18.42068 -11.51293</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $attempts[[1]]$value</span></span>
-<span><span class="co">#&gt; [1] 36.40995</span></span>
+<span><span class="co">#&gt; [1] 36.40996</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $attempts[[1]]$counts</span></span>
 <span><span class="co">#&gt; function gradient </span></span>
-<span><span class="co">#&gt;       19       19 </span></span>
+<span><span class="co">#&gt;        1        1 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $attempts[[1]]$convergence</span></span>
 <span><span class="co">#&gt; [1] 0</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $attempts[[1]]$message</span></span>
-<span><span class="co">#&gt; [1] "CONVERGENCE: REL_REDUCTION_OF_F &lt;= FACTR*EPSMCH"</span></span>
+<span><span class="co">#&gt; [1] "CONVERGENCE: NORM OF PROJECTED GRADIENT &lt;= PGTOL"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $attempts[[2]]</span></span>
 <span><span class="co">#&gt; $attempts[[2]]$par</span></span>
-<span><span class="co">#&gt; [1]  18.41605 -11.51293</span></span>
+<span><span class="co">#&gt; [1]  18.42068 -11.51293</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $attempts[[2]]$value</span></span>
-<span><span class="co">#&gt; [1] 36.40995</span></span>
+<span><span class="co">#&gt; [1] 36.40996</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $attempts[[2]]$counts</span></span>
 <span><span class="co">#&gt; function gradient </span></span>
-<span><span class="co">#&gt;       42       42 </span></span>
+<span><span class="co">#&gt;        2        2 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $attempts[[2]]$convergence</span></span>
-<span><span class="co">#&gt; [1] 52</span></span>
+<span><span class="co">#&gt; [1] 0</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $attempts[[2]]$message</span></span>
-<span><span class="co">#&gt; [1] "ERROR: ABNORMAL_TERMINATION_IN_LNSRCH"</span></span>
+<span><span class="co">#&gt; [1] "CONVERGENCE: NORM OF PROJECTED GRADIENT &lt;= PGTOL"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $attempts[[3]]</span></span>
 <span><span class="co">#&gt; $attempts[[3]]$par</span></span>
-<span><span class="co">#&gt; [1]  16.71204 -11.51293</span></span>
+<span><span class="co">#&gt; [1]  18.42068 -11.51293</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $attempts[[3]]$value</span></span>
-<span><span class="co">#&gt; [1] 36.41</span></span>
+<span><span class="co">#&gt; [1] 36.40996</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $attempts[[3]]$counts</span></span>
 <span><span class="co">#&gt; function gradient </span></span>
-<span><span class="co">#&gt;       22       22 </span></span>
+<span><span class="co">#&gt;       17       17 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $attempts[[3]]$convergence</span></span>
 <span><span class="co">#&gt; [1] 0</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $attempts[[3]]$message</span></span>
-<span><span class="co">#&gt; [1] "CONVERGENCE: REL_REDUCTION_OF_F &lt;= FACTR*EPSMCH"</span></span>
+<span><span class="co">#&gt; [1] "CONVERGENCE: NORM OF PROJECTED GRADIENT &lt;= PGTOL"</span></span>
 <span><span class="va">iw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">parameters</span></span>
-<span><span class="co">#&gt;   parameter        value estimated   status</span></span>
-<span><span class="co">#&gt; 1    lambda 1.000000e-05      TRUE    lower</span></span>
-<span><span class="co">#&gt; 2      eta0 9.953786e+07      TRUE interior</span></span></code></pre></div>
+<span><span class="co">#&gt;   parameter value estimated status</span></span>
+<span><span class="co">#&gt; 1    lambda 1e-05      TRUE  lower</span></span>
+<span><span class="co">#&gt; 2      eta0 1e+08      TRUE  upper</span></span></code></pre></div>
 <p>If no initialization converges, IW warns and returns the highest-ELBO
 finite core fit with <code>converged = FALSE</code>. Consider increasing
 <code>max_iter</code> for incomplete fits. For parameter stationarity
