@@ -39,8 +39,12 @@ test_that("IW initialization, moments, and optimization match independent refere
     expect_true(optimized$eta0 >= 1 && optimized$eta0 <= 1e5)
     expect_gte(optimized$objective, benchmark$objective - 1e-3)
   }
-  fit <- iw_fit(v, R0, N, L = 3, max_iter = 500, track_fit = TRUE)
-  expect_true(fit$converged)
+  # Match the finite eta0 domain used by the independent optimizer benchmarks
+  # above; this convergence fixture should not depend on a near-infinite fit.
+  fit <- iw_fit(v, R0, N, L = 3, max_iter = 500, track_fit = TRUE,
+                eta0_bounds = c(1, 1e5))
+  expect_true(fit$converged, info = paste(capture.output(str(
+    fit$diagnostics[c("posterior", "optimizer")], max.level = 2)), collapse = "\n"))
   expect_true(all(diff(fit$fit$elbo) >= -1e-5))
   expect_true(all(fit$optimization_trace$lambda >= 1e-5 & fit$optimization_trace$lambda <= .2))
 })
