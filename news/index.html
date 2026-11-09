@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">susieRobust</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9012</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9014</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,6 +44,20 @@
       <small>Source: <a href="https://github.com/stephenslab/susieRobust/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9014" id="susierobust-0009014">susieRobust 0.0.0.9014<a class="anchor" aria-label="anchor" href="#susierobust-0009014"></a></h2>
+<ul><li>Accept a full precomputed <code>R0_eigen</code> in <code><a href="../reference/susie_iw.html">susie_iw()</a></code>, including zero eigenvalues. Recompute the association-vector projection for every call. Optional <code>check_R0_eigen</code> probes check consistency without a dense matrix reconstruction or another eigendecomposition.</li>
+<li>Add <code>diagnostics$timing</code> with complete call time, eigendecomposition time, projection time, and total time excluding eigendecomposition. Keep the existing multistart timing fields and their meanings unchanged.</li>
+<li>Increase the default IW iteration limit to 200 per initialization.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9013" id="susierobust-0009013">susieRobust 0.0.0.9013<a class="anchor" aria-label="anchor" href="#susierobust-0009013"></a></h2>
+<ul><li>Replace <code>coalescent_example</code> with a 500-SNP shared-growth simulation: T = 200 generations, two causal variants, and 0.5% local heritability. Use the original seed-4 architecture to illustrate extra RSS credible sets under reference-LD mismatch, with legends placed on the left.</li>
+<li>Simplify the getting-started vignette to LD, marginal associations, and four RSS/IW PIP panels using <code><a href="../reference/plot_pip.html">plot_pip()</a></code> and base R <code>mfrow</code>.</li>
+<li>Use <code><a href="https://rdrr.io/pkg/susieR/man/susie_ss.html" class="external-link">susieR::susie_ss()</a></code> with <code>XtX = N * R</code> and <code>Xty = N * v</code> for the vignette RSS benchmark, with susieR listed only in <code>Suggests</code>; fitting with susieRobust still does not require susieR.</li>
+<li>Allow PIP legends to be repositioned with <code>legend_position</code>.</li>
+<li>Show the RSS benchmark fitting code and simplify the front page to IW.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9012" id="susierobust-0009012">susieRobust 0.0.0.9012<a class="anchor" aria-label="anchor" href="#susierobust-0009012"></a></h2>
 <ul><li>Remove the susieR dependency. Compute PIPs and exact credible-set purity internally, estimate the SER fallback prior variance without a dense identity matrix, and fit PIW RSS candidates with the internal <code>piw_susie_ss()</code> engine. Preserve the fixed-residual-variance behavior of susieR 0.16.6, including prior-weight stabilization and null-component handling.</li>

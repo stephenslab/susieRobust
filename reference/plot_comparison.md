@@ -15,7 +15,8 @@ plot_comparison(
   credible_set_lwd = 2.5,
   legend_cex = 0.62,
   legend_point_cex = 1.2,
-  causal_cex = 1.15
+  causal_cex = 1.15,
+  legend_position = "topright"
 )
 ```
 
@@ -53,6 +54,11 @@ plot_comparison(
 - causal_cex:
 
   Size multiplier for known-causal markers.
+
+- legend_position:
+
+  Position of the credible-set legend, passed to
+  [`graphics::legend()`](https://rdrr.io/r/graphics/legend.html).
 
 ## Value
 

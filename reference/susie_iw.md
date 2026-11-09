@@ -28,7 +28,7 @@ susie_iw(
   partition_ser = FALSE,
   max_partition_sets = 3L,
   min_partition_probability = 0.1,
-  max_iter = 100L,
+  max_iter = 200L,
   tol = 1e-04,
   optimizer_starts = 3L,
   optimizer_control = list(),
@@ -37,7 +37,9 @@ susie_iw(
   lambda_fixed = NULL,
   eta0_fixed = NULL,
   purity_matrix = "R0",
-  return_R = FALSE
+  return_R = FALSE,
+  R0_eigen = NULL,
+  check_R0_eigen = FALSE
 )
 ```
 
@@ -144,7 +146,7 @@ susie_iw(
 
 - max_iter, tol:
 
-  CAVI iteration limit and relative ELBO tolerance, defaulting to 100
+  CAVI iteration limit and relative ELBO tolerance, defaulting to 200
   per initialization and 1e-4, respectively.
 
 - optimizer_starts:
@@ -187,6 +189,28 @@ susie_iw(
   omitted. PIPs, credible sets, and their purity summaries are still
   retained.
 
+- R0_eigen:
+
+  Optional full eigendecomposition of `R0`, as returned by
+  `eigen(R0, symmetric = TRUE)`, with `values` of length J and a J-by-J
+  `vectors` matrix. Include zero eigenvalues and their eigenvectors; a
+  truncated decomposition is not supported. It must correspond to the
+  same (symmetrized) `R0`, SNP order, and allele orientation. `R0` is
+  still required. `NULL` computes the decomposition once per call and
+  shares it across starts. A supplied decomposition can be reused across
+  different association vectors; the projection of the current working
+  `v` is recomputed on every call.
+
+- check_R0_eigen:
+
+  Whether to run three deterministic matrix-vector consistency probes on
+  a supplied decomposition (default FALSE). These O(J^2) checks detect
+  many mismatches but do not establish full consistency. Dimensions,
+  finite real entries, and eigenvalue tolerances are always checked.
+  Tiny negative eigenvalues are clipped to zero; materially negative
+  values are rejected. The caller remains responsible for supplying the
+  correct decomposition. Ignored when `R0_eigen = NULL`.
+
 ## Value
 
 An object of classes `susie_iw` and `susie`, containing:
@@ -223,6 +247,18 @@ An object of classes `susie_iw` and `susie`, containing:
   selection. Other posterior fields and traces describe the selected
   core or its reported SER fallback.
 
+- `diagnostics$timing`: wall-clock seconds measured within this call.
+  `total_seconds` covers input processing, all starts, selection, purity
+  checks, SER fallback, and optional returned matrices.
+  `eigendecomposition_seconds` measures only the internal
+  [`eigen()`](https://rdrr.io/r/base/eigen.html) call; it is zero when
+  the decomposition is supplied. `projection_seconds` measures the
+  projection of the working `v` onto the eigenvectors.
+  `without_eigendecomposition_seconds` is total minus eigendecomposition
+  time; validation, projection, and reporting remain included.
+  `eigendecomposition_source` is `"computed"` or `"supplied"`. Very
+  short phases may measure zero at the clock's resolution.
+
 - `iw`: input convention, effective sample size, and optional trace.
 
 ## Details
@@ -250,10 +286,19 @@ and projected summary statistics are shared across starts within a call.
 Candidate runtimes exclude this shared setup;
 `diagnostics$multistart$spectrum_elapsed_seconds` records its cost, and
 `diagnostics$multistart$elapsed_seconds` includes setup plus all core
-runtimes. A scalar initialization or fixed eta0 runs once and returns
-the usual fit with its convergence flag. Credible-set reporting and
-optional SER fallback occur only after selection, so fallback does not
-determine the winning start.
+runtimes. These legacy fields do not measure the complete public call:
+spectrum setup includes projection, and multistart time excludes final
+reporting. Use `diagnostics$timing` for end-to-end runtime with and
+without eigendecomposition. For both measurements from one run, leave
+`R0_eigen = NULL`. For reuse, compute the decomposition before calling
+`susie_iw()` and pass the resulting object; its external computation
+time is not recorded by the function. Passing an unevaluated
+`eigen(...)` expression as the argument evaluates it during the call and
+does not provide an eigendecomposition-free timing measurement. A scalar
+initialization or fixed eta0 runs once and returns the usual fit with
+its convergence flag. Credible-set reporting and optional SER fallback
+occur only after selection, so fallback does not determine the winning
+start.
 
 `converged` requires the relative ELBO criterion, final feasible
 parameter stationarity, and convergence of any SER fallback. A

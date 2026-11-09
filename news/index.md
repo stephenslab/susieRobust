@@ -1,5 +1,37 @@
 # Changelog
 
+## susieRobust 0.0.0.9014
+
+- Accept a full precomputed `R0_eigen` in
+  [`susie_iw()`](https://stephenslab.github.io/susieRobust/reference/susie_iw.md),
+  including zero eigenvalues. Recompute the association-vector
+  projection for every call. Optional `check_R0_eigen` probes check
+  consistency without a dense matrix reconstruction or another
+  eigendecomposition.
+- Add `diagnostics$timing` with complete call time, eigendecomposition
+  time, projection time, and total time excluding eigendecomposition.
+  Keep the existing multistart timing fields and their meanings
+  unchanged.
+- Increase the default IW iteration limit to 200 per initialization.
+
+## susieRobust 0.0.0.9013
+
+- Replace `coalescent_example` with a 500-SNP shared-growth simulation:
+  T = 200 generations, two causal variants, and 0.5% local heritability.
+  Use the original seed-4 architecture to illustrate extra RSS credible
+  sets under reference-LD mismatch, with legends placed on the left.
+- Simplify the getting-started vignette to LD, marginal associations,
+  and four RSS/IW PIP panels using
+  [`plot_pip()`](https://stephenslab.github.io/susieRobust/reference/plot_pip.md)
+  and base R `mfrow`.
+- Use
+  [`susieR::susie_ss()`](https://rdrr.io/pkg/susieR/man/susie_ss.html)
+  with `XtX = N * R` and `Xty = N * v` for the vignette RSS benchmark,
+  with susieR listed only in `Suggests`; fitting with susieRobust still
+  does not require susieR.
+- Allow PIP legends to be repositioned with `legend_position`.
+- Show the RSS benchmark fitting code and simplify the front page to IW.
+
 ## susieRobust 0.0.0.9012
 
 - Remove the susieR dependency. Compute PIPs and exact credible-set

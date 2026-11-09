@@ -24,7 +24,8 @@ plot_pip(
   credible_set_colors = c("dodgerblue2", "green4", "#6A3D9A", "#FF7F00", "gold1",
     "skyblue2", "#FB9A99", "palegreen2", "#CAB2D6", "#FDBF6F", "gray70", "khaki2",
     "maroon", "orchid1", "deeppink1", "blue1", "steelblue4", "darkturquoise", "green1",
-    "yellow4", "yellow3", "darkorange4", "brown")
+    "yellow4", "yellow3", "darkorange4", "brown"),
+  legend_position = "topright"
 )
 ```
 
@@ -77,6 +78,11 @@ plot_pip(
   Vector of colors, assigned in credible-set order and recycled when
   exhausted. The default is the 23-color palette used by
   [`susieR::susie_plot()`](https://rdrr.io/pkg/susieR/man/susie_plots.html).
+
+- legend_position:
+
+  Position of the credible-set legend, passed to
+  [`graphics::legend()`](https://rdrr.io/r/graphics/legend.html).
 
 ## Value
 

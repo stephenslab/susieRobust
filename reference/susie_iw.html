@@ -17,7 +17,7 @@ and continuous estimation of the free mismatch parameters."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">susieRobust</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9012</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9014</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -77,7 +77,7 @@ and continuous estimation of the free mismatch parameters.</p>
 <span>  partition_ser <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  max_partition_sets <span class="op">=</span> <span class="fl">3L</span>,</span>
 <span>  min_partition_probability <span class="op">=</span> <span class="fl">0.1</span>,</span>
-<span>  max_iter <span class="op">=</span> <span class="fl">100L</span>,</span>
+<span>  max_iter <span class="op">=</span> <span class="fl">200L</span>,</span>
 <span>  tol <span class="op">=</span> <span class="fl">1e-04</span>,</span>
 <span>  optimizer_starts <span class="op">=</span> <span class="fl">3L</span>,</span>
 <span>  optimizer_control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
@@ -86,7 +86,9 @@ and continuous estimation of the free mismatch parameters.</p>
 <span>  lambda_fixed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  eta0_fixed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  purity_matrix <span class="op">=</span> <span class="st">"R0"</span>,</span>
-<span>  return_R <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  return_R <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  R0_eigen <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  check_R0_eigen <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -194,7 +196,7 @@ groups need not have the requested <code>coverage</code>; inspect <code>sets$cov
 
 <dt id="arg-max-iter-tol">max_iter, tol<a class="anchor" aria-label="anchor" href="#arg-max-iter-tol"></a></dt>
 <dd><p>CAVI iteration limit and relative ELBO tolerance,
-defaulting to 100 per initialization and 1e-4, respectively.</p></dd>
+defaulting to 200 per initialization and 1e-4, respectively.</p></dd>
 
 
 <dt id="arg-optimizer-starts">optimizer_starts<a class="anchor" aria-label="anchor" href="#arg-optimizer-starts"></a></dt>
@@ -235,6 +237,27 @@ If FALSE, updates use structured products and purity checks use only
 requested set blocks; LD matrices and their reporting aliases are omitted.
 PIPs, credible sets, and their purity summaries are still retained.</p></dd>
 
+
+<dt id="arg-r-eigen">R0_eigen<a class="anchor" aria-label="anchor" href="#arg-r-eigen"></a></dt>
+<dd><p>Optional full eigendecomposition of <code>R0</code>, as returned by
+<code>eigen(R0, symmetric = TRUE)</code>, with <code>values</code> of length J and a J-by-J
+<code>vectors</code> matrix. Include zero eigenvalues and their eigenvectors; a
+truncated decomposition is not supported. It must correspond to the same
+(symmetrized) <code>R0</code>, SNP order, and allele orientation. <code>R0</code> is still required.
+<code>NULL</code> computes the decomposition once per call and shares it across starts.
+A supplied decomposition can be reused across different association vectors;
+the projection of the current working <code>v</code> is recomputed on every call.</p></dd>
+
+
+<dt id="arg-check-r-eigen">check_R0_eigen<a class="anchor" aria-label="anchor" href="#arg-check-r-eigen"></a></dt>
+<dd><p>Whether to run three deterministic matrix-vector
+consistency probes on a supplied decomposition (default FALSE). These
+O(J^2) checks detect many mismatches but do not establish full consistency.
+Dimensions, finite real entries, and eigenvalue tolerances are always checked.
+Tiny negative eigenvalues are clipped to zero; materially negative values
+are rejected. The caller remains responsible for supplying the correct
+decomposition. Ignored when <code>R0_eigen = NULL</code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -261,6 +284,16 @@ a trace for every initialization. History records requested and bounded
 initial eta0, final eta0/lambda, ELBO, iterations, runtime, convergence,
 eligibility, errors, warnings, and selection. Other posterior fields and
 traces describe the selected core or its reported SER fallback.</p></li>
+<li><p><code>diagnostics$timing</code>: wall-clock seconds measured within this call.
+<code>total_seconds</code> covers input processing, all starts, selection, purity
+checks, SER fallback, and optional returned matrices.
+<code>eigendecomposition_seconds</code> measures only the internal <code><a href="https://rdrr.io/r/base/eigen.html" class="external-link">eigen()</a></code> call;
+it is zero when the decomposition is supplied. <code>projection_seconds</code>
+measures the projection of the working <code>v</code> onto the eigenvectors.
+<code>without_eigendecomposition_seconds</code> is total minus eigendecomposition
+time; validation, projection, and reporting remain included.
+<code>eigendecomposition_source</code> is <code>"computed"</code> or <code>"supplied"</code>.
+Very short phases may measure zero at the clock's resolution.</p></li>
 <li><p><code>iw</code>: input convention, effective sample size, and optional trace.</p></li>
 </ul></div>
     <div class="section level2">
@@ -285,6 +318,14 @@ The reference eigendecomposition and projected summary statistics are shared
 across starts within a call. Candidate runtimes exclude this shared setup;
 <code>diagnostics$multistart$spectrum_elapsed_seconds</code> records its cost, and
 <code>diagnostics$multistart$elapsed_seconds</code> includes setup plus all core runtimes.
+These legacy fields do not measure the complete public call: spectrum setup
+includes projection, and multistart time excludes final reporting. Use
+<code>diagnostics$timing</code> for end-to-end runtime with and without eigendecomposition.
+For both measurements from one run, leave <code>R0_eigen = NULL</code>. For reuse, compute
+the decomposition before calling <code>susie_iw()</code> and pass the resulting object;
+its external computation time is not recorded by the function. Passing an
+unevaluated <code>eigen(...)</code> expression as the argument evaluates it during the
+call and does not provide an eigendecomposition-free timing measurement.
 A scalar initialization or fixed eta0 runs once and returns the usual fit
 with its convergence flag. Credible-set reporting and optional SER fallback
 occur only after selection, so fallback does not determine the winning start.</p>

@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">susieRobust</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9012</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9014</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -118,7 +118,7 @@ diagnostic fields rather than compare method performance.</p>
 <span>                  max_iter <span class="op">=</span> <span class="fl">500</span>, track_fit <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p>IW defaults to independent starts
 <code>c(100, 1000, 5000, 10000)</code> and relative ELBO tolerance
-<code>1e-4</code>. The iteration ceiling applies to each start. It
+<code>1e-4</code>, with <code>max_iter = 200</code> per start. It
 selects the highest-ELBO converged core before reporting or SER
 fallback. If none converges, it warns and returns the highest-ELBO
 finite fit with <code>converged = FALSE</code>. A scalar
@@ -133,10 +133,10 @@ trajectory:</p>
 <span><span class="co">#&gt; 3              3           5000         5000   99860228  1e-05 130.4374</span></span>
 <span><span class="co">#&gt; 4              4          10000        10000   99643126  1e-05 130.4375</span></span>
 <span><span class="co">#&gt;   iterations elapsed_seconds converged posterior_converged optimizer_converged</span></span>
-<span><span class="co">#&gt; 1         10           2.349      TRUE                TRUE                TRUE</span></span>
-<span><span class="co">#&gt; 2          4           1.435      TRUE                TRUE                TRUE</span></span>
-<span><span class="co">#&gt; 3          3           1.682      TRUE                TRUE                TRUE</span></span>
-<span><span class="co">#&gt; 4          3           1.597      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 1         10           2.781      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 2          4           1.705      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 3          3           1.951      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 4          3           1.847      TRUE                TRUE                TRUE</span></span>
 <span><span class="co">#&gt;   eligible selected error warnings</span></span>
 <span><span class="co">#&gt; 1     TRUE    FALSE               </span></span>
 <span><span class="co">#&gt; 2     TRUE    FALSE               </span></span>
@@ -146,9 +146,74 @@ trajectory:</p>
 <span><span class="co">#&gt;   initialization requested_eta0 initial_eta0 final_eta0 lambda     elbo</span></span>
 <span><span class="co">#&gt; 1              1            100          100   98850173  1e-05 130.4363</span></span>
 <span><span class="co">#&gt;   iterations elapsed_seconds converged posterior_converged optimizer_converged</span></span>
-<span><span class="co">#&gt; 1         10           2.199      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 1         10           2.543      TRUE                TRUE                TRUE</span></span>
 <span><span class="co">#&gt;   eligible selected error warnings</span></span>
 <span><span class="co">#&gt; 1     TRUE     TRUE</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="reuse-eigendecompositions-and-measure-runtime">Reuse eigendecompositions and measure runtime<a class="anchor" aria-label="anchor" href="#reuse-eigendecompositions-and-measure-runtime"></a>
+</h2>
+<p>A normal call records both total runtime and runtime excluding only
+the internal eigendecomposition:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">iw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">timing</span></span>
+<span><span class="co">#&gt; $total_seconds</span></span>
+<span><span class="co">#&gt; [1] 8.29</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $eigendecomposition_seconds</span></span>
+<span><span class="co">#&gt; [1] 0</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $projection_seconds</span></span>
+<span><span class="co">#&gt; [1] 0</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $without_eigendecomposition_seconds</span></span>
+<span><span class="co">#&gt; [1] 8.29</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $eigendecomposition_source</span></span>
+<span><span class="co">#&gt; [1] "computed"</span></span></code></pre></div>
+<p><code>total_seconds</code> includes input processing, all
+initializations, credible sets, any SER fallback, and optional returned
+matrices. <code>without_eigendecomposition_seconds</code> subtracts only
+the internal <code><a href="https://rdrr.io/r/base/eigen.html" class="external-link">eigen()</a></code> time. Projection of the current
+association vector and all validation stay included. Both measurements
+come from the same run.</p>
+<p>To reuse the same LD matrix across association replicates, supply its
+full <code><a href="https://rdrr.io/r/base/eigen.html" class="external-link">eigen()</a></code> result, including zero eigenvalues and their
+eigenvectors:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">eig</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/eigen.html" class="external-link">eigen</a></span><span class="op">(</span><span class="va">R0</span>, symmetric <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">iw_cached</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_iw.html">susie_iw</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>                      max_iter <span class="op">=</span> <span class="fl">500</span>, R0_eigen <span class="op">=</span> <span class="va">eig</span><span class="op">)</span></span>
+<span><span class="va">iw_cached</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">timing</span></span>
+<span><span class="co">#&gt; $total_seconds</span></span>
+<span><span class="co">#&gt; [1] 8.016</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $eigendecomposition_seconds</span></span>
+<span><span class="co">#&gt; [1] 0</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $projection_seconds</span></span>
+<span><span class="co">#&gt; [1] 0</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $without_eigendecomposition_seconds</span></span>
+<span><span class="co">#&gt; [1] 8.016</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $eigendecomposition_source</span></span>
+<span><span class="co">#&gt; [1] "supplied"</span></span></code></pre></div>
+<p>This recomputes the projection for the new <code>v</code> but skips
+eigendecomposition. The recorded eigendecomposition time is zero, and
+total time equals the time excluding eigendecomposition. Compute
+<code>eig</code> outside the timed call; do not pass an inline
+<code>eigen(...)</code> expression when benchmarking this path.</p>
+<p>The eigenpairs must match <code>R0</code> and its SNP order. Basic
+validation always runs; <code>check_R0_eigen = TRUE</code> adds
+inexpensive deterministic consistency probes. These probes are not a
+full verification. Singular LD is supported with positive shrinkage;
+only rounding-level negative eigenvalues are clipped.</p>
+<p>The older
+<code>diagnostics$multistart$spectrum_elapsed_seconds</code> includes
+both spectral preparation and projection, and multistart time excludes
+final reporting. Use the new <code>diagnostics$timing</code> fields for
+runtime comparisons.</p>
 </div>
 <div class="section level2">
 <h2 id="choose-the-matrix-for-purity-filtering">Choose the matrix for purity filtering<a class="anchor" aria-label="anchor" href="#choose-the-matrix-for-purity-filtering"></a>
@@ -178,7 +243,7 @@ lambda</td>
 </tbody>
 </table>
 <p>Choose the matrix when fitting, for example:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">iw_Rhat</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_iw.html">susie_iw</a></span><span class="op">(</span></span>
 <span>  v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>  purity_matrix <span class="op">=</span> <span class="st">"Rhat"</span>, max_iter <span class="op">=</span> <span class="fl">500</span></span>
@@ -190,8 +255,9 @@ lambda</td>
 <p>The defaults are 95% credible sets and a minimum absolute within-set
 correlation of 0.5, controlled by <code>coverage</code> and
 <code>min_abs_corr</code>. Every set is checked using all its variants,
-including when there is only one set. Singletons have purity one. The
-actual matrix is stored in <code>fit$purity_R</code>.</p>
+including when there is only one set. Singletons have purity one. With
+<code>return_R = TRUE</code>, the matrix is stored in
+<code>fit$purity_R</code>.</p>
 <p>For IW, the choice also controls whether single-effect fallback is
 triggered, so changing the matrix can change the reported PIPs. With
 <code>ser_fallback = FALSE</code>, IW retains the core posterior for all
@@ -224,7 +290,7 @@ purity values; it does not recompute or filter the sets.</p>
 credible-set counts. It can be smaller than the fitted component count,
 including zero. A successful fit reporting zero sets is different from a
 failed fit.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">iw</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"reported_L"</span>, <span class="st">"eta0"</span>, <span class="st">"lambda"</span>, <span class="st">"converged"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;   reported_L     eta0 lambda converged</span></span>
 <span><span class="co">#&gt; 1          2 99643126  1e-05      TRUE</span></span>
@@ -242,7 +308,7 @@ failed fit.</p>
 <div class="section level2">
 <h2 id="start-with-the-aggregate-status">Start with the aggregate status<a class="anchor" aria-label="anchor" href="#start-with-the-aggregate-status"></a>
 </h2>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"IW: default starts"</span>, <span class="st">"IW: eta0 init = 100"</span><span class="op">)</span>,</span>
 <span>  converged <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">iw</span><span class="op">$</span><span class="va">converged</span>, <span class="va">iw100</span><span class="op">$</span><span class="va">converged</span><span class="op">)</span>,</span>
@@ -309,12 +375,12 @@ not certify a global optimum.</p>
 </h2>
 <p>Use <code>iw$raw_fit$elbo</code> for the core IW trace. This remains
 the IW ELBO even when a fallback supplies the reported posterior.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">elbo</span> <span class="op">&lt;-</span> <span class="va">iw</span><span class="op">$</span><span class="va">raw_fit</span><span class="op">$</span><span class="va">elbo</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">elbo</span><span class="op">)</span>, <span class="va">elbo</span>, type <span class="op">=</span> <span class="st">"b"</span>, pch <span class="op">=</span> <span class="fl">16</span>,</span>
 <span>     xlab <span class="op">=</span> <span class="st">"Iteration"</span>, ylab <span class="op">=</span> <span class="st">"Core IW ELBO"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="convergence-diagnostics_files/figure-html/iw-elbo-1.png" class="r-plt" alt="" width="100%"></p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">iw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">posterior</span></span>
 <span><span class="co">#&gt; $converged</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span>
@@ -343,7 +409,7 @@ also count ELBO decreases larger than the numerical reporting
 threshold.</p>
 <p>With <code>track_fit = TRUE</code>, inspect parameter estimates and
 optimizer status alongside the ELBO:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">iw</span><span class="op">$</span><span class="va">iw</span><span class="op">$</span><span class="va">optimization_trace</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"iteration"</span>, <span class="st">"elbo"</span>, <span class="st">"eta0"</span>, <span class="st">"lambda"</span>, <span class="st">"optimizer_converged"</span></span>
 <span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
@@ -371,7 +437,7 @@ optimizer status alongside the ELBO:</p>
 <p><code>lambda_fixed = NULL</code> and <code>eta0_fixed = NULL</code>
 request estimation. Set either argument to a scalar to fix that
 parameter, or supply both to fix both:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fixed_lambda</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/susie_iw.html">susie_iw</a></span><span class="op">(</span></span>
 <span>  v <span class="op">=</span> <span class="va">v</span>, R0 <span class="op">=</span> <span class="va">R0</span>, N <span class="op">=</span> <span class="va">N</span>, L <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>  lambda_fixed <span class="op">=</span> <span class="fl">0.001</span>, max_iter <span class="op">=</span> <span class="fl">500</span></span>
@@ -401,7 +467,7 @@ regularized reference.</p>
 <div class="section level2">
 <h2 id="interpret-boundary-and-fixed-parameter-estimates">Interpret boundary and fixed parameter estimates<a class="anchor" aria-label="anchor" href="#interpret-boundary-and-fixed-parameter-estimates"></a>
 </h2>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">iw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">parameters</span></span>
 <span><span class="co">#&gt;   parameter        value estimated   status</span></span>
 <span><span class="co">#&gt; 1    lambda 1.000000e-05      TRUE    lower</span></span>
@@ -416,7 +482,7 @@ bound is recorded as a boundary solution rather than infinity.</p>
 <div class="section level2">
 <h2 id="interpret-the-reported-posterior-and-iw-fallback">Interpret the reported posterior and IW fallback<a class="anchor" aria-label="anchor" href="#interpret-the-reported-posterior-and-iw-fallback"></a>
 </h2>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">iw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">fallback</span></span>
 <span><span class="co">#&gt; $used</span></span>
 <span><span class="co">#&gt; [1] FALSE</span></span>
@@ -468,7 +534,7 @@ requested coverage. Inspect their actual probabilities in
 </h2>
 <p>Inspect each initialization before increasing the iteration
 limit:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">iw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">multistart</span><span class="op">$</span><span class="va">history</span></span>
 <span><span class="co">#&gt;   initialization requested_eta0 initial_eta0 final_eta0 lambda     elbo</span></span>
 <span><span class="co">#&gt; 1              1            100          100   98850173  1e-05 130.4363</span></span>
@@ -476,10 +542,10 @@ limit:</p>
 <span><span class="co">#&gt; 3              3           5000         5000   99860228  1e-05 130.4374</span></span>
 <span><span class="co">#&gt; 4              4          10000        10000   99643126  1e-05 130.4375</span></span>
 <span><span class="co">#&gt;   iterations elapsed_seconds converged posterior_converged optimizer_converged</span></span>
-<span><span class="co">#&gt; 1         10           2.349      TRUE                TRUE                TRUE</span></span>
-<span><span class="co">#&gt; 2          4           1.435      TRUE                TRUE                TRUE</span></span>
-<span><span class="co">#&gt; 3          3           1.682      TRUE                TRUE                TRUE</span></span>
-<span><span class="co">#&gt; 4          3           1.597      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 1         10           2.781      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 2          4           1.705      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 3          3           1.951      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 4          3           1.847      TRUE                TRUE                TRUE</span></span>
 <span><span class="co">#&gt;   eligible selected error warnings</span></span>
 <span><span class="co">#&gt; 1     TRUE    FALSE               </span></span>
 <span><span class="co">#&gt; 2     TRUE    FALSE               </span></span>
@@ -597,7 +663,7 @@ have the same structure as the default multiple-start fit.</p>
 </h2>
 <p>GitHub installation does not build vignettes by default. To install
 the tutorials for offline use:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span></span>
 <span>  <span class="st">"stephenslab/susieRobust"</span>,</span>
 <span>  build_vignettes <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -606,9 +672,10 @@ the tutorials for offline use:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/vignette.html" class="external-link">vignette</a></span><span class="op">(</span><span class="st">"convergence-diagnostics"</span>, package <span class="op">=</span> <span class="st">"susieRobust"</span><span class="op">)</span></span></code></pre></div>
 <p>Building vignettes requires Pandoc; the suggested R packages include
 <code>knitr</code> and <code>rmarkdown</code>. Runtime fitting uses only
-base and recommended R packages. IW reporting, its SER fallback, and PIW
-RSS candidate fitting are implemented internally; neither fitting nor
-these vignettes requires <code>susieR</code>.</p>
+base and recommended R packages. IW fitting and its SER fallback are
+implemented internally and do not require <code>susieR</code>. The
+getting-started vignette uses the suggested <code>susieR</code> package
+for its RSS comparison.</p>
 <p>For complete argument definitions, use <code><a href="../reference/susie_iw.html">?susie_iw</a></code>. The <a href="https://github.com/stephenslab/susieRobust/blob/main/DEVELOPMENT.md" class="external-link">development
 guide</a> describes the algorithms, source organization, and local
 development workflow. The <a href="https://github.com/stephenslab/susieRobust/tree/main/validation" class="external-link">validation

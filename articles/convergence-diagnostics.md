@@ -46,9 +46,9 @@ iw100 <- susie_iw(v = v, R0 = R0, N = N, L = 3, eta0_init = 100,
 ```
 
 IW defaults to independent starts `c(100, 1000, 5000, 10000)` and
-relative ELBO tolerance `1e-4`. The iteration ceiling applies to each
-start. It selects the highest-ELBO converged core before reporting or
-SER fallback. If none converges, it warns and returns the highest-ELBO
+relative ELBO tolerance `1e-4`, with `max_iter = 200` per start. It
+selects the highest-ELBO converged core before reporting or SER
+fallback. If none converges, it warns and returns the highest-ELBO
 finite fit with `converged = FALSE`. A scalar `eta0_init` runs once.
 Inspect the candidate history and, with `track_fit = TRUE`, each
 initialization’s trajectory:
@@ -62,10 +62,10 @@ iw$diagnostics$multistart$history
 #> 3              3           5000         5000   99860228  1e-05 130.4374
 #> 4              4          10000        10000   99643126  1e-05 130.4375
 #>   iterations elapsed_seconds converged posterior_converged optimizer_converged
-#> 1         10           2.349      TRUE                TRUE                TRUE
-#> 2          4           1.435      TRUE                TRUE                TRUE
-#> 3          3           1.682      TRUE                TRUE                TRUE
-#> 4          3           1.597      TRUE                TRUE                TRUE
+#> 1         10           2.781      TRUE                TRUE                TRUE
+#> 2          4           1.705      TRUE                TRUE                TRUE
+#> 3          3           1.951      TRUE                TRUE                TRUE
+#> 4          3           1.847      TRUE                TRUE                TRUE
 #>   eligible selected error warnings
 #> 1     TRUE    FALSE               
 #> 2     TRUE    FALSE               
@@ -75,10 +75,84 @@ iw100$diagnostics$multistart$history
 #>   initialization requested_eta0 initial_eta0 final_eta0 lambda     elbo
 #> 1              1            100          100   98850173  1e-05 130.4363
 #>   iterations elapsed_seconds converged posterior_converged optimizer_converged
-#> 1         10           2.199      TRUE                TRUE                TRUE
+#> 1         10           2.543      TRUE                TRUE                TRUE
 #>   eligible selected error warnings
 #> 1     TRUE     TRUE
 ```
+
+## Reuse eigendecompositions and measure runtime
+
+A normal call records both total runtime and runtime excluding only the
+internal eigendecomposition:
+
+``` r
+
+iw$diagnostics$timing
+#> $total_seconds
+#> [1] 8.29
+#> 
+#> $eigendecomposition_seconds
+#> [1] 0
+#> 
+#> $projection_seconds
+#> [1] 0
+#> 
+#> $without_eigendecomposition_seconds
+#> [1] 8.29
+#> 
+#> $eigendecomposition_source
+#> [1] "computed"
+```
+
+`total_seconds` includes input processing, all initializations, credible
+sets, any SER fallback, and optional returned matrices.
+`without_eigendecomposition_seconds` subtracts only the internal
+[`eigen()`](https://rdrr.io/r/base/eigen.html) time. Projection of the
+current association vector and all validation stay included. Both
+measurements come from the same run.
+
+To reuse the same LD matrix across association replicates, supply its
+full [`eigen()`](https://rdrr.io/r/base/eigen.html) result, including
+zero eigenvalues and their eigenvectors:
+
+``` r
+
+eig <- eigen(R0, symmetric = TRUE)
+iw_cached <- susie_iw(v = v, R0 = R0, N = N, L = 3,
+                      max_iter = 500, R0_eigen = eig)
+iw_cached$diagnostics$timing
+#> $total_seconds
+#> [1] 8.016
+#> 
+#> $eigendecomposition_seconds
+#> [1] 0
+#> 
+#> $projection_seconds
+#> [1] 0
+#> 
+#> $without_eigendecomposition_seconds
+#> [1] 8.016
+#> 
+#> $eigendecomposition_source
+#> [1] "supplied"
+```
+
+This recomputes the projection for the new `v` but skips
+eigendecomposition. The recorded eigendecomposition time is zero, and
+total time equals the time excluding eigendecomposition. Compute `eig`
+outside the timed call; do not pass an inline `eigen(...)` expression
+when benchmarking this path.
+
+The eigenpairs must match `R0` and its SNP order. Basic validation
+always runs; `check_R0_eigen = TRUE` adds inexpensive deterministic
+consistency probes. These probes are not a full verification. Singular
+LD is supported with positive shrinkage; only rounding-level negative
+eigenvalues are clipped.
+
+The older `diagnostics$multistart$spectrum_elapsed_seconds` includes
+both spectral preparation and projection, and multistart time excludes
+final reporting. Use the new `diagnostics$timing` fields for runtime
+comparisons.
 
 ## Choose the matrix for purity filtering
 
@@ -107,8 +181,8 @@ iw_Rbar <- susie_iw(
 The defaults are 95% credible sets and a minimum absolute within-set
 correlation of 0.5, controlled by `coverage` and `min_abs_corr`. Every
 set is checked using all its variants, including when there is only one
-set. Singletons have purity one. The actual matrix is stored in
-`fit$purity_R`.
+set. Singletons have purity one. With `return_R = TRUE`, the matrix is
+stored in `fit$purity_R`.
 
 For IW, the choice also controls whether single-effect fallback is
 triggered, so changing the matrix can change the reported PIPs. With
@@ -364,10 +438,10 @@ iw$diagnostics$multistart$history
 #> 3              3           5000         5000   99860228  1e-05 130.4374
 #> 4              4          10000        10000   99643126  1e-05 130.4375
 #>   iterations elapsed_seconds converged posterior_converged optimizer_converged
-#> 1         10           2.349      TRUE                TRUE                TRUE
-#> 2          4           1.435      TRUE                TRUE                TRUE
-#> 3          3           1.682      TRUE                TRUE                TRUE
-#> 4          3           1.597      TRUE                TRUE                TRUE
+#> 1         10           2.781      TRUE                TRUE                TRUE
+#> 2          4           1.705      TRUE                TRUE                TRUE
+#> 3          3           1.951      TRUE                TRUE                TRUE
+#> 4          3           1.847      TRUE                TRUE                TRUE
 #>   eligible selected error warnings
 #> 1     TRUE    FALSE               
 #> 2     TRUE    FALSE               
@@ -499,9 +573,9 @@ vignette("convergence-diagnostics", package = "susieRobust")
 
 Building vignettes requires Pandoc; the suggested R packages include
 `knitr` and `rmarkdown`. Runtime fitting uses only base and recommended
-R packages. IW reporting, its SER fallback, and PIW RSS candidate
-fitting are implemented internally; neither fitting nor these vignettes
-requires `susieR`.
+R packages. IW fitting and its SER fallback are implemented internally
+and do not require `susieR`. The getting-started vignette uses the
+suggested `susieR` package for its RSS comparison.
 
 For complete argument definitions, use
 [`?susie_iw`](https://stephenslab.github.io/susieRobust/reference/susie_iw.md).
