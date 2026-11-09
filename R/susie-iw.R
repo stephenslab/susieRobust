@@ -20,6 +20,21 @@
 #' @param R0 Symmetric positive-semidefinite J-by-J reference LD correlation
 #'   matrix with unit diagonal. J must be at least two.
 #' 
+#' @param R0_eigen Optional full eigendecomposition of `R0`, as returned by
+#'   `eigen(R0, symmetric = TRUE)`, with `values` of length J and a J-by-J
+#'   `vectors` matrix. Include zero eigenvalues and their eigenvectors; a
+#'   truncated decomposition is not supported. It must correspond to the same
+#'   (symmetrized) `R0`, SNP order, and allele orientation. `R0` is still required.
+#'   `NULL` computes the decomposition once per call and shares it across starts.
+#'   A supplied decomposition can be reused across different association vectors;
+#'   the projection of the current working `v` is recomputed on every call.
+#' @param check_R0_eigen Whether to run three deterministic matrix-vector
+#'   consistency probes on a supplied decomposition (default FALSE). These
+#'   O(J^2) checks detect many mismatches but do not establish full consistency.
+#'   Dimensions, finite real entries, and eigenvalue tolerances are always checked.
+#'   Tiny negative eigenvalues are clipped to zero; materially negative values
+#'   are rejected. The caller remains responsible for supplying the correct
+#'   decomposition. Ignored when `R0_eigen = NULL`.
 #' @param N GWAS sample size. Must exceed two when `z` is supplied.
 #' @param z Optional numeric vector of marginal Wald statistics. As in
 #'   `susieR::susie_rss()` with known sample size, the working statistic
@@ -70,7 +85,7 @@
 #' @param max_partition_sets Maximum number of groups for optional partitioning.
 #' @param min_partition_probability Minimum SER posterior mass per group.
 #' @param max_iter,tol CAVI iteration limit and relative ELBO tolerance,
-#'   defaulting to 100 per initialization and 1e-4, respectively.
+#'   defaulting to 200 per initialization and 1e-4, respectively.
 #' @param track_fit Whether to retain the full iteration trace in the core fit
 #'   and public `iw$optimization_trace` field, and every initialization's trace
 #'   in `diagnostics$multistart$traces`.
@@ -98,6 +113,16 @@
 #'     initial eta0, final eta0/lambda, ELBO, iterations, runtime, convergence,
 #'     eligibility, errors, warnings, and selection. Other posterior fields and
 #'     traces describe the selected core or its reported SER fallback.
+#'   * `diagnostics$timing`: wall-clock seconds measured within this call.
+#'     `total_seconds` covers input processing, all starts, selection, purity
+#'     checks, SER fallback, and optional returned matrices.
+#'     `eigendecomposition_seconds` measures only the internal `eigen()` call;
+#'     it is zero when the decomposition is supplied. `projection_seconds`
+#'     measures the projection of the working `v` onto the eigenvectors.
+#'     `without_eigendecomposition_seconds` is total minus eigendecomposition
+#'     time; validation, projection, and reporting remain included.
+#'     `eigendecomposition_source` is `"computed"` or `"supplied"`.
+#'     Very short phases may measure zero at the clock's resolution.
 #'   * `iw`: input convention, effective sample size, and optional trace.
 #' @details
 #' Every credible set, including a sole fallback set, is checked using all
@@ -122,6 +147,14 @@
 #' across starts within a call. Candidate runtimes exclude this shared setup;
 #' `diagnostics$multistart$spectrum_elapsed_seconds` records its cost, and
 #' `diagnostics$multistart$elapsed_seconds` includes setup plus all core runtimes.
+#' These legacy fields do not measure the complete public call: spectrum setup
+#' includes projection, and multistart time excludes final reporting. Use
+#' `diagnostics$timing` for end-to-end runtime with and without eigendecomposition.
+#' For both measurements from one run, leave `R0_eigen = NULL`. For reuse, compute
+#' the decomposition before calling `susie_iw()` and pass the resulting object;
+#' its external computation time is not recorded by the function. Passing an
+#' unevaluated `eigen(...)` expression as the argument evaluates it during the
+#' call and does not provide an eigendecomposition-free timing measurement.
 #' A scalar initialization or fixed eta0 runs once and returns the usual fit
 #' with its convergence flag. Credible-set reporting and optional SER fallback
 #' occur only after selection, so fallback does not determine the winning start.
@@ -157,16 +190,19 @@ susie_iw <- function(
     partition_ser = FALSE,
     max_partition_sets = 3L,
     min_partition_probability = 0.1,
-    max_iter = 100L,
+    max_iter = 200L,
     tol = 1e-4,
     optimizer_starts = 3L,
     optimizer_control = list(),
     verbose = FALSE,
     track_fit = FALSE,
     lambda_fixed = NULL, eta0_fixed = NULL,
-    purity_matrix = "R0", return_R = FALSE) {
+    purity_matrix = "R0", return_R = FALSE,
+    R0_eigen = NULL, check_R0_eigen = FALSE) {
+  total_started <- iw_elapsed_time()
   supplied_call <- match.call()
   iw_piw_validate_flag(return_R, "return_R")
+  iw_piw_validate_flag(check_R0_eigen, "check_R0_eigen")
   purity_matrix <- match.arg(purity_matrix, c("R0", "Rbar", "Rhat"))
   iw_piw_validate_scalar(coverage, "coverage", .Machine$double.eps, 1 - .Machine$double.eps)
   iw_piw_validate_scalar(min_abs_corr, "min_abs_corr", 0, 1)
@@ -197,7 +233,7 @@ susie_iw <- function(
     verbose = verbose,
     track_fit = track_fit,
     lambda_fixed = lambda_fixed, eta0_fixed = eta0_fixed
-  ))
+  ), R0_eigen = R0_eigen, check_R0_eigen = check_R0_eigen)
 
   if (return_R) {
     method_fit$selected_Rbar <- iw_make_Rbar(summary_data$R0, method_fit$selected_lambda)
@@ -268,5 +304,14 @@ susie_iw <- function(
     result$iw$selected_Rbar <- NULL
     result$purity_R <- NULL
   }
+  reference_timing <- method_fit$reference_timing
+  total_elapsed <- iw_elapsed_time() - total_started
+  result$diagnostics$timing <- list(
+    total_seconds = total_elapsed,
+    eigendecomposition_seconds = reference_timing$eigendecomposition_seconds,
+    projection_seconds = reference_timing$projection_seconds,
+    without_eigendecomposition_seconds =
+      max(0, total_elapsed - reference_timing$eigendecomposition_seconds),
+    eigendecomposition_source = reference_timing$eigendecomposition_source)
   result
 }

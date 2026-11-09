@@ -1,5 +1,5 @@
 # Independent IW cores; select before credible-set reporting or SER fallback.
-iw_fit_multistart <- function(fit_args) {
+iw_fit_multistart <- function(fit_args, R0_eigen = NULL, check_R0_eigen = FALSE) {
   fixed <- !is.null(fit_args$eta0_fixed)
   starts <- if (fixed) fit_args$eta0_fixed else fit_args$eta0_init
   if (!fixed && (!is.numeric(starts) || is.complex(starts) ||
@@ -15,9 +15,13 @@ iw_fit_multistart <- function(fit_args) {
   bounds <- inputs$eta0_bounds
   # The normalized R0 and projected v are identical across starts. Keep this
   # cache local to the current call; every core still initializes its own q(b).
-  spectrum_started <- proc.time()[3L]
-  reference_spectrum <- iw_prepare_reference_spectrum(inputs$v, inputs$R0)
-  spectrum_elapsed <- unname(proc.time()[3L] - spectrum_started)
+  spectrum_started <- iw_elapsed_time()
+  reference_spectrum <- iw_prepare_reference_spectrum(
+    inputs$v, inputs$R0, R0_eigen = R0_eigen,
+    check_R0_eigen = check_R0_eigen, record_timing = TRUE)
+  reference_timing <- reference_spectrum$timing
+  reference_spectrum$timing <- NULL
+  spectrum_elapsed <- iw_elapsed_time() - spectrum_started
   initial <- if (fixed) starts else pmin(pmax(starts, bounds[1L]), bounds[2L])
   n <- length(starts)
   history <- vector("list", n)
@@ -34,14 +38,14 @@ iw_fit_multistart <- function(fit_args) {
       message(sprintf("IW initialization %d/%d: eta0_init=%.6g", i, n, initial[i]))
     }
     warnings <- character()
-    started <- proc.time()[3L]
+    started <- iw_elapsed_time()
     core <- tryCatch(withCallingHandlers(do.call(iw_fit, args),
       warning = function(w) warnings <<- c(warnings, conditionMessage(w))),
       error = function(e) {
         if (n == 1L) stop(e)
         e
       })
-    elapsed <- unname(proc.time()[3L] - started)
+    elapsed <- iw_elapsed_time() - started
     failed <- inherits(core, "error")
     elbo <- if (failed) NA_real_ else core$lower_bound
     finite <- length(elbo) == 1L && is.finite(elbo)
@@ -103,6 +107,7 @@ iw_fit_multistart <- function(fit_args) {
     spectrum_elapsed_seconds = spectrum_elapsed,
     elapsed_seconds = spectrum_elapsed + sum(history$elapsed_seconds),
     history = history, traces = traces)
+  fit$reference_timing <- reference_timing
   fit$fit$diagnostics <- fit$diagnostics
   if (n > 1L && !any_converged) {
     warning("No IW initialization converged; returning the finite fit with ",

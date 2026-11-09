@@ -1,9 +1,9 @@
 test_that("one call-local spectrum serves all starts, scalar and fixed fits", {
   prepare <- iw_prepare_reference_spectrum
   seen <- list()
-  local_mocked_bindings(iw_prepare_reference_spectrum = function(v, R0) {
+  local_mocked_bindings(iw_prepare_reference_spectrum = function(v, R0, ...) {
     seen[[length(seen) + 1L]] <<- list(v = v, R0 = R0)
-    prepare(v, R0)
+    prepare(v, R0, ...)
   })
   R0 <- toeplitz(.6^(0:7))
   args <- list(v = .15 * R0[, 2], R0 = R0, N = 2000, L = 2,

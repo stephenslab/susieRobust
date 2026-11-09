@@ -57,11 +57,37 @@ iw_log_null_t <- function(
       log1p(N * reference_summary$quadratic_form / eta0)
 }
 
+iw_elapsed_time <- function() unname(proc.time()[3L])
+
+iw_compute_reference_eigen <- function(R0) eigen(R0, symmetric = TRUE)
+
 # Compute the spectral quantities needed by every null-t evaluation. Tiny
 # negative eigenvalues caused by roundoff are set to zero; a materially
 # negative eigenvalue indicates that R0 is not a valid LD matrix.
-iw_prepare_reference_spectrum <- function(v, R0) {
-  decomposition <- eigen(R0, symmetric = TRUE)
+iw_prepare_reference_spectrum <- function(
+    v, R0, R0_eigen = NULL, check_R0_eigen = FALSE, record_timing = FALSE) {
+  iw_piw_validate_flag(check_R0_eigen, "check_R0_eigen")
+  supplied <- !is.null(R0_eigen)
+  eigen_elapsed <- 0
+  if (supplied) {
+    decomposition <- R0_eigen
+    J <- length(v)
+    if (!is.list(decomposition)) stop("R0_eigen must be a list with values and vectors")
+    values <- decomposition[["values"]]
+    vectors <- decomposition[["vectors"]]
+    if (!is.numeric(values) || is.complex(values) || !is.null(dim(values)) ||
+        length(values) != J || any(!is.finite(values))) {
+      stop("R0_eigen$values must be a finite real vector of length ncol(R0)")
+    }
+    if (!is.matrix(vectors) || !is.numeric(vectors) || is.complex(vectors) ||
+        !identical(dim(vectors), c(J, J)) || any(!is.finite(vectors))) {
+      stop("R0_eigen$vectors must be a finite real ncol(R0)-by-ncol(R0) matrix")
+    }
+  } else {
+    if (record_timing) started <- iw_elapsed_time()
+    decomposition <- iw_compute_reference_eigen(R0)
+    if (record_timing) eigen_elapsed <- iw_elapsed_time() - started
+  }
   eigenvalues <- decomposition$values
   scale <- max(1, max(abs(eigenvalues)))
   tolerance <- sqrt(.Machine$double.eps) * scale
@@ -76,12 +102,43 @@ iw_prepare_reference_spectrum <- function(v, R0) {
     ))
   }
   eigenvalues[eigenvalues < 0] <- 0
+  if (supplied && check_R0_eigen) {
+    iw_check_reference_eigen(R0, eigenvalues, decomposition$vectors)
+  }
+  if (record_timing) started <- iw_elapsed_time()
   projected_v <- as.numeric(crossprod(decomposition$vectors, v))
+  if (record_timing) projection_elapsed <- iw_elapsed_time() - started
 
-  list(
+  spectrum <- list(
     eigenvalues = eigenvalues,
     projected_v_squared = projected_v^2
   )
+  if (record_timing) {
+    spectrum$timing <- list(
+      eigendecomposition_seconds = eigen_elapsed,
+      projection_seconds = projection_elapsed,
+      eigendecomposition_source = if (supplied) "supplied" else "computed")
+  }
+  spectrum
+}
+
+# Three fixed probes cost O(J^2), do not touch the RNG, and catch many (not all)
+# mismatched matrices or nonorthogonal bases. No J-by-J products are formed.
+iw_check_reference_eigen <- function(R0, values, vectors) {
+  J <- nrow(R0)
+  probes <- cbind(rep(1, J), sin(seq_len(J)), cos(sqrt(2) * seq_len(J)))
+  probes <- sweep(probes, 2L, sqrt(colSums(probes^2)), "/")
+  projected <- crossprod(vectors, probes)
+  orthogonal <- vectors %*% projected
+  reconstructed <- vectors %*% (values * projected)
+  target <- R0 %*% probes
+  if (any(!is.finite(orthogonal)) || any(!is.finite(reconstructed)) ||
+      any(sqrt(colSums((orthogonal - probes)^2)) > 1e-6) ||
+      any(sqrt(colSums((reconstructed - target)^2)) >
+          1e-6 * pmax(1, sqrt(colSums(target^2))))) {
+    stop("R0_eigen failed consistency checks; use the full eigendecomposition of R0 in the same SNP order")
+  }
+  invisible(NULL)
 }
 
 iw_make_Rbar <- function(R0, lambda) {

@@ -24,7 +24,7 @@ susie_iw(
   partition_ser = FALSE,
   max_partition_sets = 3L,
   min_partition_probability = 0.1,
-  max_iter = 100L,
+  max_iter = 200L,
   tol = 1e-04,
   optimizer_starts = 3L,
   optimizer_control = list(),
@@ -33,7 +33,9 @@ susie_iw(
   lambda_fixed = NULL,
   eta0_fixed = NULL,
   purity_matrix = "R0",
-  return_R = FALSE
+  return_R = FALSE,
+  R0_eigen = NULL,
+  check_R0_eigen = FALSE
 )
 }
 \arguments{
@@ -100,7 +102,7 @@ groups need not have the requested \code{coverage}; inspect \code{sets$coverage}
 \item{min_partition_probability}{Minimum SER posterior mass per group.}
 
 \item{max_iter, tol}{CAVI iteration limit and relative ELBO tolerance,
-defaulting to 100 per initialization and 1e-4, respectively.}
+defaulting to 200 per initialization and 1e-4, respectively.}
 
 \item{optimizer_starts}{Number of initial points for the bounded searches.}
 
@@ -126,6 +128,23 @@ Dense fitted matrices are constructed only for the selected fit when TRUE.
 If FALSE, updates use structured products and purity checks use only
 requested set blocks; LD matrices and their reporting aliases are omitted.
 PIPs, credible sets, and their purity summaries are still retained.}
+
+\item{R0_eigen}{Optional full eigendecomposition of \code{R0}, as returned by
+\code{eigen(R0, symmetric = TRUE)}, with \code{values} of length J and a J-by-J
+\code{vectors} matrix. Include zero eigenvalues and their eigenvectors; a
+truncated decomposition is not supported. It must correspond to the same
+(symmetrized) \code{R0}, SNP order, and allele orientation. \code{R0} is still required.
+\code{NULL} computes the decomposition once per call and shares it across starts.
+A supplied decomposition can be reused across different association vectors;
+the projection of the current working \code{v} is recomputed on every call.}
+
+\item{check_R0_eigen}{Whether to run three deterministic matrix-vector
+consistency probes on a supplied decomposition (default FALSE). These
+O(J^2) checks detect many mismatches but do not establish full consistency.
+Dimensions, finite real entries, and eigenvalue tolerances are always checked.
+Tiny negative eigenvalues are clipped to zero; materially negative values
+are rejected. The caller remains responsible for supplying the correct
+decomposition. Ignored when \code{R0_eigen = NULL}.}
 }
 \value{
 An object of classes \code{susie_iw} and \code{susie}, containing:
@@ -153,6 +172,16 @@ a trace for every initialization. History records requested and bounded
 initial eta0, final eta0/lambda, ELBO, iterations, runtime, convergence,
 eligibility, errors, warnings, and selection. Other posterior fields and
 traces describe the selected core or its reported SER fallback.
+\item \code{diagnostics$timing}: wall-clock seconds measured within this call.
+\code{total_seconds} covers input processing, all starts, selection, purity
+checks, SER fallback, and optional returned matrices.
+\code{eigendecomposition_seconds} measures only the internal \code{eigen()} call;
+it is zero when the decomposition is supplied. \code{projection_seconds}
+measures the projection of the working \code{v} onto the eigenvectors.
+\code{without_eigendecomposition_seconds} is total minus eigendecomposition
+time; validation, projection, and reporting remain included.
+\code{eigendecomposition_source} is \code{"computed"} or \code{"supplied"}.
+Very short phases may measure zero at the clock's resolution.
 \item \code{iw}: input convention, effective sample size, and optional trace.
 }
 }
@@ -184,6 +213,14 @@ The reference eigendecomposition and projected summary statistics are shared
 across starts within a call. Candidate runtimes exclude this shared setup;
 \code{diagnostics$multistart$spectrum_elapsed_seconds} records its cost, and
 \code{diagnostics$multistart$elapsed_seconds} includes setup plus all core runtimes.
+These legacy fields do not measure the complete public call: spectrum setup
+includes projection, and multistart time excludes final reporting. Use
+\code{diagnostics$timing} for end-to-end runtime with and without eigendecomposition.
+For both measurements from one run, leave \code{R0_eigen = NULL}. For reuse, compute
+the decomposition before calling \code{susie_iw()} and pass the resulting object;
+its external computation time is not recorded by the function. Passing an
+unevaluated \code{eigen(...)} expression as the argument evaluates it during the
+call and does not provide an eigendecomposition-free timing measurement.
 A scalar initialization or fixed eta0 runs once and returns the usual fit
 with its convergence flag. Credible-set reporting and optional SER fallback
 occur only after selection, so fallback does not determine the winning start.

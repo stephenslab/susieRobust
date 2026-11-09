@@ -1,7 +1,7 @@
 Encoding: UTF-8
 Package: susieRobust
 Title: Robust Fine-Mapping with Uncertain Linkage Disequilibrium
-Version: 0.0.0.9013
+Version: 0.0.0.9014
 Date: 2026-11-08
 Authors@R: c(
     person("Dat","Do",email = "dodat.stats@gmail.com",role = c("aut","cre"),

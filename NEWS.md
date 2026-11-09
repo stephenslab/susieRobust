@@ -1,3 +1,14 @@
+# susieRobust 0.0.0.9014
+
+- Accept a full precomputed `R0_eigen` in `susie_iw()`, including zero
+  eigenvalues. Recompute the association-vector projection for every call.
+  Optional `check_R0_eigen` probes check consistency without a dense matrix
+  reconstruction or another eigendecomposition.
+- Add `diagnostics$timing` with complete call time, eigendecomposition time,
+  projection time, and total time excluding eigendecomposition. Keep the
+  existing multistart timing fields and their meanings unchanged.
+- Increase the default IW iteration limit to 200 per initialization.
+
 # susieRobust 0.0.0.9013
 
 - Replace `coalescent_example` with a 500-SNP shared-growth simulation:
