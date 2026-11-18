@@ -5,12 +5,10 @@
 #
 # From the package root:
 # source("data-raw/inspect_coalescent_v.R")
-# original <- read_coalescent_example(
-#   "../experiments/32-coalescent-example-t200-j500/candidate_example.rda")
-# current <- read_coalescent_example("data/coalescent_example.rda")
-# out <- "../experiments/32-coalescent-example-t200-j500/v-screen"
+# original <- read_coalescent_example("data/coalescent_example.rda")
+# out <- file.path(tempdir(), "figure1-v-screen")
 # tab <- screen_v_candidates(original, seeds = 1:20, mode = "noise",
-#                            baselines = list(original = original, current = current),
+#                            baselines = list(original = original),
 #                            out_dir = out)
 # tab[tab$rss_mismatch_overselection, ]
 # inspect_v_candidate("original", out)       # Four panels, including IW
@@ -21,8 +19,8 @@
 # mode = "noise": keep beta and causal SNPs; change association noise only.
 # mode = "architecture": redraw causal SNPs, effects, and association noise.
 # Optional causal_pool restricts locations ONLY in architecture mode.
-# R seeds here use Mersenne-Twister/Inversion/Rejection; they do not correspond
-# to NumPy seeds in the coalescent-generation script.
+# R seeds here use Mersenne-Twister/Inversion/Rejection for effects and noise;
+# Python seeds in the coalescent-generation script govern LD only.
 
 read_coalescent_example <- function(path) {
   e <- new.env(parent = emptyenv())
