@@ -5,11 +5,11 @@
       fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
     }
   };
-</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Simulated fine-mapping locus with reference LD mismatch — coalescent_example"><meta name="description" content="A 1 Mb shared-growth coalescent simulation with 500 SNPs,
-two causal variants, and 0.5% local heritability. The study and reference
+</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Simulated fine-mapping locus with reference LD mismatch — coalescent_example"><meta name="description" content="A 1 Mb shared-growth coalescent simulation with 1,000 SNPs,
+three causal variants, and 1% local heritability. The study and reference
 populations split 200 generations ago. All vectors and LD matrices use
-the same variant order."><meta property="og:description" content="A 1 Mb shared-growth coalescent simulation with 500 SNPs,
-two causal variants, and 0.5% local heritability. The study and reference
+the same variant order."><meta property="og:description" content="A 1 Mb shared-growth coalescent simulation with 1,000 SNPs,
+three causal variants, and 1% local heritability. The study and reference
 populations split 200 generations ago. All vectors and LD matrices use
 the same variant order."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -52,8 +52,8 @@ the same variant order."></head><body>
     </div>
 
     <div class="ref-description section level2">
-    <p>A 1 Mb shared-growth coalescent simulation with 500 SNPs,
-two causal variants, and 0.5% local heritability. The study and reference
+    <p>A 1 Mb shared-growth coalescent simulation with 1,000 SNPs,
+three causal variants, and 1% local heritability. The study and reference
 populations split 200 generations ago. All vectors and LD matrices use
 the same variant order.</p>
     </div>
@@ -62,20 +62,20 @@ the same variant order.</p>
     <div class="section level2">
     <h2 id="format">Format<a class="anchor" aria-label="anchor" href="#format"></a></h2>
     <p>A list with eight elements:</p><dl><dt>R</dt>
-<dd><p>500-by-500 study LD correlation matrix.</p></dd>
+<dd><p>1,000-by-1,000 study LD correlation matrix.</p></dd>
 
 <dt>R0</dt>
-<dd><p>500-by-500 reference LD correlation matrix.</p></dd>
+<dd><p>1,000-by-1,000 reference LD correlation matrix.</p></dd>
 
 <dt>v</dt>
-<dd><p>Vector of 500 marginal associations, simulated as
+<dd><p>Vector of 1,000 marginal associations, simulated as
 \(v \sim N(R\beta, R/N)\) with residual variance one.</p></dd>
 
 <dt>N</dt>
 <dd><p>GWAS sample size: 200,000 diploid individuals.</p></dd>
 
 <dt>causal</dt>
-<dd><p>Indices of the two causal variants: 363 and 472.</p></dd>
+<dd><p>Indices of the three causal variants: 178, 518 and 835.</p></dd>
 
 <dt>beta</dt>
 <dd><p>True effects, zero at noncausal variants.</p></dd>
@@ -86,9 +86,9 @@ the same variant order.</p>
 <dt>simulation</dt>
 <dd><p>Demographic model <code>OutOfAfrica_2T12</code>,
 <code>shared_growth</code> reference branch, split time <code>T = 200</code>,
-reference size <code>N0 = 5000</code>, <code>J = 500</code>, <code>L_true = 2</code>,
-<code>h2 = 0.005</code>, region length 1,000,000 bp, recombination rate
-<code>1e-8</code>, mutation rate <code>2.36e-8</code>, and named random seeds.</p></dd>
+reference size <code>N0 = 5000</code>, <code>J = 1000</code>, <code>L_true = 3</code>,
+<code>h2 = 0.01</code>, region length 1,000,000 bp, recombination rate
+<code>5e-9</code>, mutation rate <code>2.36e-8</code>, and named random seeds.</p></dd>
 
 
 </dl></div>
@@ -99,22 +99,27 @@ reference size <code>N0 = 5000</code>, <code>J = 500</code>, <code>L_true = 2</c
 copies the study population's size and growth history until their split.
 <span class="pkg">msprime</span> simulates 100 generations of discrete-time Wright-Fisher
 ancestry followed by the standard coalescent, with JC69 mutations.</p>
-<p>The example randomly retains 500 of 2,170 eligible shared SNPs. Eligible
-sites have one non-silent mutation, study minor allele frequency at least
-1%, and are polymorphic in both cohorts. Causal variants are sampled
-without replacement, and independent normal effects are rescaled so that
-\(\beta^T R\beta = h^2/(1-h^2)\). Only rounding-level negative study-LD
-eigenvalues are clipped when generating the Gaussian summary statistics.</p>
-<p>Seeds are 1 for ancestry, 2 for mutations, 3 for SNP thinning, 4 for the
-causal architecture, 5 for association noise, and 6 for sample ordering.
-This draw is used as an illustrative example of extra RSS credible sets
-under reference-LD mismatch; it is not a performance benchmark.
-The generation environment used NumPy 2.2.6, msprime 1.3.4 and stdpopsim 0.3.0.
+<p>This is the dataset used for manuscript Figure 1 (LD pair 4, draw 3).
+It retains 1,000 variants from 1,998 shared candidates after study minor
+allele frequency filtering at 1% and checking polymorphism in both cohorts.
+Causal variants are sampled without replacement. Their effect magnitudes
+are a random permutation of \(\sqrt{1}, \sqrt{2}, \sqrt{3}\), with
+random signs, rescaled so that \(\beta^T R\beta = h^2/(1-h^2)\).
+Negative study-LD eigenvalues are clipped at zero only when generating
+Gaussian noise; the stored LD matrices are not regularized.</p>
+<p>Seeds are 4 for ancestry, 5 for mutations, 6 for SNP selection, and 5003
+for the R causal architecture and association noise. The R RNG uses
+Mersenne-Twister, Inversion and Rejection. The stored arrays are imported
+directly from the Figure 1 cache, including the actual study and reference
+LD used in fitting, rather than the figure's illustrative LD thumbnails.
+This is an illustrative example, not a performance benchmark.
 <code>sqrt(N) * v</code> gives Gaussian working z-scores, not marginal Wald
 statistics. Supply <code>v</code> directly to <code><a href="susie_iw.html">susie_iw()</a></code>.</p>
 <p><code>R0</code> is the reference input; <code>R</code> provides a study-LD benchmark.
 The regeneration recipe is <code>data-raw/coalescent_example.R</code> in the
-source repository. Python is needed only to regenerate the data.</p>
+source repository. It can import the exact Figure 1 cache, or regenerate
+LD with Python and effects and associations with R. Regeneration may differ
+at floating-point precision across numerical libraries.</p>
     </div>
 
     <div class="section level2">
@@ -124,7 +129,7 @@ source repository. Python is needed only to regenerate the data.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "R"          "R0"         "v"          "N"          "causal"    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [6] "beta"       "position"   "simulation"</span>
 <span class="r-in"><span><span class="va">coalescent_example</span><span class="op">$</span><span class="va">causal</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 363 472</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 178 518 835</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

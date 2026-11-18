@@ -1,9 +1,9 @@
 # Getting started with susieRobust
 
-This 1 Mb example has **500 SNPs, two causal variants, and 0.5%
-heritability**. The study and reference populations share a growth
-history and split 200 generations ago; their sample sizes are 200,000
-and 5,000.
+This is the dataset used in manuscript Figure 1: a 1 Mb example with
+**1,000 SNPs, three causal variants, and 1% heritability**. The study
+and reference populations share a growth history and split 200
+generations ago; their sample sizes are 200,000 and 5,000.
 
 ``` r
 
@@ -78,9 +78,12 @@ plot_pip(iw_reference, causal = causal, main = "IW: reference LD",
 par(old_par)
 ```
 
-In this illustrative example, RSS with reference LD reports four
-credible sets, two containing no causal variant. IW reports two sets
-covering both causal variants.
+In this illustrative example, RSS with reference LD reports 9 credible
+sets, 6 containing no causal variant. IW reports 3 sets covering 3 of
+the three causal variants.
+
+These fits use the same data as Figure 1; numerical settings and package
+versions can differ from the manuscript fits.
 
 See
 [`?coalescent_example`](https://stephenslab.github.io/susieRobust/reference/coalescent_example.md)

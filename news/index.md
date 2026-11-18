@@ -2,11 +2,17 @@
 
 ## susieRobust 0.0.0.9015
 
+- Replace `coalescent_example` with the exact manuscript Figure 1
+  dataset: 1,000 SNPs, three causal variants, and 1% local heritability.
+  Update the generation recipe, data help, and getting-started vignette;
+  compute the vignette CS counts from its fitted results.
+
 - Evaluate the IW null-likelihood Gamma ratio with
   [`lbeta()`](https://rdrr.io/r/base/Special.html) throughout the
   parameter range to avoid cancellation in large-eta0 optimizer
   gradients. Keep the default eta0 upper bound at 1e8 and the
   convergence criteria unchanged.
+
 - Restore the full 1e8 range in the IW convergence regression test and
   check likelihood values and finite-difference gradients against an
   independent finite-product reference.

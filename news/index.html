@@ -46,8 +46,9 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9015" id="susierobust-0009015">susieRobust 0.0.0.9015<a class="anchor" aria-label="anchor" href="#susierobust-0009015"></a></h2>
-<ul><li>Evaluate the IW null-likelihood Gamma ratio with <code><a href="https://rdrr.io/r/base/Special.html" class="external-link">lbeta()</a></code> throughout the parameter range to avoid cancellation in large-eta0 optimizer gradients. Keep the default eta0 upper bound at 1e8 and the convergence criteria unchanged.</li>
-<li>Restore the full 1e8 range in the IW convergence regression test and check likelihood values and finite-difference gradients against an independent finite-product reference.</li>
+<ul><li><p>Replace <code>coalescent_example</code> with the exact manuscript Figure 1 dataset: 1,000 SNPs, three causal variants, and 1% local heritability. Update the generation recipe, data help, and getting-started vignette; compute the vignette CS counts from its fitted results.</p></li>
+<li><p>Evaluate the IW null-likelihood Gamma ratio with <code><a href="https://rdrr.io/r/base/Special.html" class="external-link">lbeta()</a></code> throughout the parameter range to avoid cancellation in large-eta0 optimizer gradients. Keep the default eta0 upper bound at 1e8 and the convergence criteria unchanged.</p></li>
+<li><p>Restore the full 1e8 range in the IW convergence regression test and check likelihood values and finite-difference gradients against an independent finite-product reference.</p></li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9014" id="susierobust-0009014">susieRobust 0.0.0.9014<a class="anchor" aria-label="anchor" href="#susierobust-0009014"></a></h2>

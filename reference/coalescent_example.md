@@ -1,9 +1,9 @@
 # Simulated fine-mapping locus with reference LD mismatch
 
-A 1 Mb shared-growth coalescent simulation with 500 SNPs, two causal
-variants, and 0.5% local heritability. The study and reference
-populations split 200 generations ago. All vectors and LD matrices use
-the same variant order.
+A 1 Mb shared-growth coalescent simulation with 1,000 SNPs, three causal
+variants, and 1% local heritability. The study and reference populations
+split 200 generations ago. All vectors and LD matrices use the same
+variant order.
 
 ## Format
 
@@ -11,15 +11,15 @@ A list with eight elements:
 
 - R:
 
-  500-by-500 study LD correlation matrix.
+  1,000-by-1,000 study LD correlation matrix.
 
 - R0:
 
-  500-by-500 reference LD correlation matrix.
+  1,000-by-1,000 reference LD correlation matrix.
 
 - v:
 
-  Vector of 500 marginal associations, simulated as \\v \sim N(R\beta,
+  Vector of 1,000 marginal associations, simulated as \\v \sim N(R\beta,
   R/N)\\ with residual variance one.
 
 - N:
@@ -28,7 +28,7 @@ A list with eight elements:
 
 - causal:
 
-  Indices of the two causal variants: 363 and 472.
+  Indices of the three causal variants: 178, 518 and 835.
 
 - beta:
 
@@ -41,9 +41,9 @@ A list with eight elements:
 - simulation:
 
   Demographic model `OutOfAfrica_2T12`, `shared_growth` reference
-  branch, split time `T = 200`, reference size `N0 = 5000`, `J = 500`,
-  `L_true = 2`, `h2 = 0.005`, region length 1,000,000 bp, recombination
-  rate `1e-8`, mutation rate `2.36e-8`, and named random seeds.
+  branch, split time `T = 200`, reference size `N0 = 5000`, `J = 1000`,
+  `L_true = 3`, `h2 = 0.01`, region length 1,000,000 bp, recombination
+  rate `5e-9`, mutation rate `2.36e-8`, and named random seeds.
 
 ## Details
 
@@ -53,26 +53,30 @@ population's size and growth history until their split. msprime
 simulates 100 generations of discrete-time Wright-Fisher ancestry
 followed by the standard coalescent, with JC69 mutations.
 
-The example randomly retains 500 of 2,170 eligible shared SNPs. Eligible
-sites have one non-silent mutation, study minor allele frequency at
-least 1%, and are polymorphic in both cohorts. Causal variants are
-sampled without replacement, and independent normal effects are rescaled
-so that \\\beta^T R\beta = h^2/(1-h^2)\\. Only rounding-level negative
-study-LD eigenvalues are clipped when generating the Gaussian summary
-statistics.
+This is the dataset used for manuscript Figure 1 (LD pair 4, draw 3). It
+retains 1,000 variants from 1,998 shared candidates after study minor
+allele frequency filtering at 1% and checking polymorphism in both
+cohorts. Causal variants are sampled without replacement. Their effect
+magnitudes are a random permutation of \\\sqrt{1}, \sqrt{2}, \sqrt{3}\\,
+with random signs, rescaled so that \\\beta^T R\beta = h^2/(1-h^2)\\.
+Negative study-LD eigenvalues are clipped at zero only when generating
+Gaussian noise; the stored LD matrices are not regularized.
 
-Seeds are 1 for ancestry, 2 for mutations, 3 for SNP thinning, 4 for the
-causal architecture, 5 for association noise, and 6 for sample ordering.
-This draw is used as an illustrative example of extra RSS credible sets
-under reference-LD mismatch; it is not a performance benchmark. The
-generation environment used NumPy 2.2.6, msprime 1.3.4 and stdpopsim
-0.3.0. `sqrt(N) * v` gives Gaussian working z-scores, not marginal Wald
-statistics. Supply `v` directly to
+Seeds are 4 for ancestry, 5 for mutations, 6 for SNP selection, and 5003
+for the R causal architecture and association noise. The R RNG uses
+Mersenne-Twister, Inversion and Rejection. The stored arrays are
+imported directly from the Figure 1 cache, including the actual study
+and reference LD used in fitting, rather than the figure's illustrative
+LD thumbnails. This is an illustrative example, not a performance
+benchmark. `sqrt(N) * v` gives Gaussian working z-scores, not marginal
+Wald statistics. Supply `v` directly to
 [`susie_iw()`](https://stephenslab.github.io/susieRobust/reference/susie_iw.md).
 
 `R0` is the reference input; `R` provides a study-LD benchmark. The
 regeneration recipe is `data-raw/coalescent_example.R` in the source
-repository. Python is needed only to regenerate the data.
+repository. It can import the exact Figure 1 cache, or regenerate LD
+with Python and effects and associations with R. Regeneration may differ
+at floating-point precision across numerical libraries.
 
 ## Examples
 
@@ -82,5 +86,5 @@ names(coalescent_example)
 #> [1] "R"          "R0"         "v"          "N"          "causal"    
 #> [6] "beta"       "position"   "simulation"
 coalescent_example$causal
-#> [1] 363 472
+#> [1] 178 518 835
 ```

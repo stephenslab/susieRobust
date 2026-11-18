@@ -133,10 +133,10 @@ trajectory:</p>
 <span><span class="co">#&gt; 3              3           5000         5000      1e+08  1e-05 130.4374</span></span>
 <span><span class="co">#&gt; 4              4          10000        10000      1e+08  1e-05 130.4375</span></span>
 <span><span class="co">#&gt;   iterations elapsed_seconds converged posterior_converged optimizer_converged</span></span>
-<span><span class="co">#&gt; 1         10           2.602      TRUE                TRUE                TRUE</span></span>
-<span><span class="co">#&gt; 2          4           1.925      TRUE                TRUE                TRUE</span></span>
-<span><span class="co">#&gt; 3          3           1.851      TRUE                TRUE                TRUE</span></span>
-<span><span class="co">#&gt; 4          3           1.758      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 1         10           3.123      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 2          4           2.072      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 3          3           1.787      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 4          3           2.112      TRUE                TRUE                TRUE</span></span>
 <span><span class="co">#&gt;   eligible selected error warnings</span></span>
 <span><span class="co">#&gt; 1     TRUE    FALSE               </span></span>
 <span><span class="co">#&gt; 2     TRUE    FALSE               </span></span>
@@ -146,7 +146,7 @@ trajectory:</p>
 <span><span class="co">#&gt;   initialization requested_eta0 initial_eta0 final_eta0 lambda     elbo</span></span>
 <span><span class="co">#&gt; 1              1            100          100      1e+08  1e-05 130.4363</span></span>
 <span><span class="co">#&gt;   iterations elapsed_seconds converged posterior_converged optimizer_converged</span></span>
-<span><span class="co">#&gt; 1         10           2.166      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 1         10           2.911      TRUE                TRUE                TRUE</span></span>
 <span><span class="co">#&gt;   eligible selected error warnings</span></span>
 <span><span class="co">#&gt; 1     TRUE     TRUE</span></span></code></pre></div>
 </div>
@@ -158,16 +158,16 @@ the internal eigendecomposition:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">iw</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">timing</span></span>
 <span><span class="co">#&gt; $total_seconds</span></span>
-<span><span class="co">#&gt; [1] 8.143</span></span>
+<span><span class="co">#&gt; [1] 9.102</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $eigendecomposition_seconds</span></span>
-<span><span class="co">#&gt; [1] 0.001</span></span>
+<span><span class="co">#&gt; [1] 0</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $projection_seconds</span></span>
 <span><span class="co">#&gt; [1] 0</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $without_eigendecomposition_seconds</span></span>
-<span><span class="co">#&gt; [1] 8.142</span></span>
+<span><span class="co">#&gt; [1] 9.102</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $eigendecomposition_source</span></span>
 <span><span class="co">#&gt; [1] "computed"</span></span></code></pre></div>
@@ -186,7 +186,7 @@ eigenvectors:</p>
 <span>                      max_iter <span class="op">=</span> <span class="fl">500</span>, R0_eigen <span class="op">=</span> <span class="va">eig</span><span class="op">)</span></span>
 <span><span class="va">iw_cached</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">timing</span></span>
 <span><span class="co">#&gt; $total_seconds</span></span>
-<span><span class="co">#&gt; [1] 7.462</span></span>
+<span><span class="co">#&gt; [1] 9.406</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $eigendecomposition_seconds</span></span>
 <span><span class="co">#&gt; [1] 0</span></span>
@@ -195,7 +195,7 @@ eigenvectors:</p>
 <span><span class="co">#&gt; [1] 0</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $without_eigendecomposition_seconds</span></span>
-<span><span class="co">#&gt; [1] 7.462</span></span>
+<span><span class="co">#&gt; [1] 9.406</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $eigendecomposition_source</span></span>
 <span><span class="co">#&gt; [1] "supplied"</span></span></code></pre></div>
@@ -542,10 +542,10 @@ limit:</p>
 <span><span class="co">#&gt; 3              3           5000         5000      1e+08  1e-05 130.4374</span></span>
 <span><span class="co">#&gt; 4              4          10000        10000      1e+08  1e-05 130.4375</span></span>
 <span><span class="co">#&gt;   iterations elapsed_seconds converged posterior_converged optimizer_converged</span></span>
-<span><span class="co">#&gt; 1         10           2.602      TRUE                TRUE                TRUE</span></span>
-<span><span class="co">#&gt; 2          4           1.925      TRUE                TRUE                TRUE</span></span>
-<span><span class="co">#&gt; 3          3           1.851      TRUE                TRUE                TRUE</span></span>
-<span><span class="co">#&gt; 4          3           1.758      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 1         10           3.123      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 2          4           2.072      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 3          3           1.787      TRUE                TRUE                TRUE</span></span>
+<span><span class="co">#&gt; 4          3           2.112      TRUE                TRUE                TRUE</span></span>
 <span><span class="co">#&gt;   eligible selected error warnings</span></span>
 <span><span class="co">#&gt; 1     TRUE    FALSE               </span></span>
 <span><span class="co">#&gt; 2     TRUE    FALSE               </span></span>

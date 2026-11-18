@@ -62,10 +62,10 @@ iw$diagnostics$multistart$history
 #> 3              3           5000         5000      1e+08  1e-05 130.4374
 #> 4              4          10000        10000      1e+08  1e-05 130.4375
 #>   iterations elapsed_seconds converged posterior_converged optimizer_converged
-#> 1         10           2.602      TRUE                TRUE                TRUE
-#> 2          4           1.925      TRUE                TRUE                TRUE
-#> 3          3           1.851      TRUE                TRUE                TRUE
-#> 4          3           1.758      TRUE                TRUE                TRUE
+#> 1         10           3.123      TRUE                TRUE                TRUE
+#> 2          4           2.072      TRUE                TRUE                TRUE
+#> 3          3           1.787      TRUE                TRUE                TRUE
+#> 4          3           2.112      TRUE                TRUE                TRUE
 #>   eligible selected error warnings
 #> 1     TRUE    FALSE               
 #> 2     TRUE    FALSE               
@@ -75,7 +75,7 @@ iw100$diagnostics$multistart$history
 #>   initialization requested_eta0 initial_eta0 final_eta0 lambda     elbo
 #> 1              1            100          100      1e+08  1e-05 130.4363
 #>   iterations elapsed_seconds converged posterior_converged optimizer_converged
-#> 1         10           2.166      TRUE                TRUE                TRUE
+#> 1         10           2.911      TRUE                TRUE                TRUE
 #>   eligible selected error warnings
 #> 1     TRUE     TRUE
 ```
@@ -89,16 +89,16 @@ internal eigendecomposition:
 
 iw$diagnostics$timing
 #> $total_seconds
-#> [1] 8.143
+#> [1] 9.102
 #> 
 #> $eigendecomposition_seconds
-#> [1] 0.001
+#> [1] 0
 #> 
 #> $projection_seconds
 #> [1] 0
 #> 
 #> $without_eigendecomposition_seconds
-#> [1] 8.142
+#> [1] 9.102
 #> 
 #> $eigendecomposition_source
 #> [1] "computed"
@@ -122,7 +122,7 @@ iw_cached <- susie_iw(v = v, R0 = R0, N = N, L = 3,
                       max_iter = 500, R0_eigen = eig)
 iw_cached$diagnostics$timing
 #> $total_seconds
-#> [1] 7.462
+#> [1] 9.406
 #> 
 #> $eigendecomposition_seconds
 #> [1] 0
@@ -131,7 +131,7 @@ iw_cached$diagnostics$timing
 #> [1] 0
 #> 
 #> $without_eigendecomposition_seconds
-#> [1] 7.462
+#> [1] 9.406
 #> 
 #> $eigendecomposition_source
 #> [1] "supplied"
@@ -438,10 +438,10 @@ iw$diagnostics$multistart$history
 #> 3              3           5000         5000      1e+08  1e-05 130.4374
 #> 4              4          10000        10000      1e+08  1e-05 130.4375
 #>   iterations elapsed_seconds converged posterior_converged optimizer_converged
-#> 1         10           2.602      TRUE                TRUE                TRUE
-#> 2          4           1.925      TRUE                TRUE                TRUE
-#> 3          3           1.851      TRUE                TRUE                TRUE
-#> 4          3           1.758      TRUE                TRUE                TRUE
+#> 1         10           3.123      TRUE                TRUE                TRUE
+#> 2          4           2.072      TRUE                TRUE                TRUE
+#> 3          3           1.787      TRUE                TRUE                TRUE
+#> 4          3           2.112      TRUE                TRUE                TRUE
 #>   eligible selected error warnings
 #> 1     TRUE    FALSE               
 #> 2     TRUE    FALSE               
