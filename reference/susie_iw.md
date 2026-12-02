@@ -29,7 +29,7 @@ susie_iw(
   max_partition_sets = 3L,
   min_partition_probability = 0.1,
   max_iter = 200L,
-  tol = 1e-04,
+  tol = 0.0001,
   optimizer_starts = 3L,
   optimizer_control = list(),
   verbose = FALSE,

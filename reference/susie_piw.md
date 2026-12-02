@@ -18,7 +18,7 @@ susie_piw(
   lambda_min = 1e-05,
   lambda_max = 0.2,
   lambda_init = NULL,
-  rss_ridge = 1e-04,
+  rss_ridge = 0.0001,
   scaled_prior_variance = 0.2,
   estimate_prior_variance = TRUE,
   prior_weights = NULL,
