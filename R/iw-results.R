@@ -41,6 +41,7 @@ iw_build_result <- function(
 
   internal_fit <- list(
     alpha = alpha,
+    lbf = vapply(effects, `[[`, numeric(1), "lbf"),
     pip = pip,
     gamma_hat = apply(alpha, 1L, which.max),
     effects = effects,

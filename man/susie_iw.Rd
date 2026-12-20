@@ -150,6 +150,9 @@ decomposition. Ignored when \code{R0_eigen = NULL}.}
 An object of classes \code{susie_iw} and \code{susie}, containing:
 \itemize{
 \item \code{alpha}, \code{mu}, \code{mu2}, \code{V}, and \code{pip}: final reported posterior.
+\item \code{lbf}: natural log Bayes factor for each single effect at its last
+update, in the row order of \code{alpha}. After SER fallback this contains
+one value. \code{raw_fit$lbf} always contains all \code{L} IW values.
 \item \code{sets}: credible sets with purity, component indices, and coverage.
 \item \code{reported_L}: number of final credible sets, possibly zero.
 \item \code{eta0}, \code{selected_lambda}: fitted or fixed mismatch parameters.

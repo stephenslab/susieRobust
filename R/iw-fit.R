@@ -200,12 +200,16 @@ iw_update_effect <- function(
     0.5 * N * inverse_omega_mean *
       working_diagonal * posterior_second_moment
 
-  alpha <- iw_softmax(
-    log(prior_weights) + log_bayes_factor
-  )
+  # The normalizer of the SNP posterior is the single-effect Bayes factor.
+  log_weights <- log(prior_weights) + log_bayes_factor
+  offset <- max(log_weights)
+  weights <- exp(log_weights - offset)
+  total <- sum(weights)
+  alpha <- weights / total
 
   list(
     alpha = alpha,
+    lbf = offset + log(total),
     mu = posterior_mean,
     variance = posterior_variance,
     second_moment = posterior_second_moment,
@@ -252,10 +256,4 @@ iw_negative_effect_kl <- function(
   }
 
   value
-}
-
-iw_softmax <- function(log_weights) {
-  shifted <- log_weights - max(log_weights)
-  weights <- exp(shifted)
-  weights / sum(weights)
 }

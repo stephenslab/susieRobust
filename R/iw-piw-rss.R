@@ -31,6 +31,7 @@ iw_as_susie_object <- function(fit) {
   }
   result <- list(
     alpha = as.matrix(fit$alpha),
+    lbf = fit$lbf,
     mu = do.call(rbind, lapply(fit$effects, `[[`, "mu")),
     mu2 = do.call(rbind, lapply(fit$effects, `[[`, "m2")),
     V = as.numeric(fit$sigma2),
