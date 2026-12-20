@@ -1,43 +1,13 @@
-# IW generalized inverse-Gaussian integrals, moments, and numerical fallbacks.
+# GIG normalizer and moments for SuSiE-IW. Center and rescale the integral
+# directly: exp(x) K_a(x) can overflow at large a, and even adaptive integration
+# on a fixed log-omega interval can miss the peak as eta0 grows.
 
 iw_gig_inverse_omega_mean <- function(shape, chi) {
-  stopifnot(shape > 1, chi >= 0)
-  if (chi == 0 || iw_small_chi(shape, chi)) {
-    return(1 / (2 * (shape - 1)))
-  }
-
-  value <- exp(
-    iw_log_bessel_k(sqrt(chi), shape - 1) -
-      iw_log_bessel_k(sqrt(chi), shape) -
-      0.5 * log(chi)
-  )
-  if (is.finite(value) && value > 0) return(value)
-
-  iw_gig_numeric_summary(shape, chi)$inverse_omega_mean
+  iw_gig_centered(shape, chi)[[2L]]
 }
 
 iw_gig_log_integral <- function(shape, chi) {
-  stopifnot(shape > 1, chi >= 0)
-  if (chi == 0) return(0)
-
-  # This expansion is accurate when chi is small relative to shape^2 and
-  # avoids loss of precision in high-order Bessel functions.
-  if (iw_small_chi(shape, chi)) {
-    first_order <- -chi / (4 * (shape - 1))
-    second_order <- if (shape > 2) {
-      chi^2 / (32 * (shape - 1)^2 * (shape - 2))
-    } else {
-      0
-    }
-    return(min(first_order + second_order, 0))
-  }
-
-  value <- log(2) + shape / 2 * log(chi) +
-    iw_log_bessel_k(sqrt(chi), shape) -
-    shape * log(2) - lgamma(shape)
-
-  if (is.finite(value) && value <= 1e-8) return(min(value, 0))
-  iw_gig_numeric_summary(shape, chi)$log_integral
+  iw_gig_centered(shape, chi, log_only = TRUE)
 }
 
 iw_gig_chisq_kl <- function(
@@ -46,76 +16,90 @@ iw_gig_chisq_kl <- function(
   max(0, -chi * inverse_omega_mean / 2 - log_integral)
 }
 
-iw_log_bessel_k <- function(x, order) {
-  log(besselK(x, order, expon.scaled = TRUE)) - x
-}
+# Z = E[exp(-chi / (2 omega))] under omega ~ chi-square(2 a).
+# Return log Z, E[1/omega] and E[log(omega/2)] - digamma(a), where the
+# expectations are under the tilted distribution. These give d log Z / d chi
+# (minus half the inverse moment) and d log Z / d a (the last entry).
+# The scalar optimizer requests just log Z.
+iw_gig_centered <- local({
+  # Trapezoid grids in units of peak width. The left tail of the inverse
+  # moment decays slowest at the IW shape limit a = 1.5 and chi near zero.
+  fine <- (-384:48) / 4
+  medium <- (-66:36) / 3
+  coarse <- (-27:21) / 2
 
-iw_small_chi <- function(shape, chi) {
-  chi <= max(1e-10, 1e-4 * shape^2)
-}
-
-# Numerically evaluate
-#
-#   E_{omega ~ chi-square(2 * shape)} exp{-chi / (2 omega)}
-#
-# when direct Bessel-function evaluation is unstable.
-iw_gig_numeric_summary <- function(
-    shape, chi, relative_tolerance = 1e-9) {
-  stopifnot(shape > 1, chi >= 0)
-  if (chi == 0) {
-    return(list(
-      log_integral = 0,
-      inverse_omega_mean = 1 / (2 * (shape - 1))
-    ))
-  }
-
-  integrate_log_kernel <- function(power) {
-    log_integrand <- function(log_y) {
-      y <- exp(log_y)
-      power * log_y - y - chi / (4 * y)
+  function(shape, chi, log_only = FALSE) {
+    a <- as.numeric(shape)
+    chi <- as.numeric(chi)
+    if (!is.finite(a) || a < 1.5 || !is.finite(chi) || chi < 0) {
+      stop("IW requires finite shape >= 1.5 and finite chi >= 0")
+    }
+    if (chi == 0) {
+      if (log_only) return(0)
+      return(c(0, 0.5 / (a - 1), 0))
     }
 
-    mode_y <- (power + sqrt(power^2 + chi)) / 2
-    mode_log_y <- log(mode_y)
-    maximum <- log_integrand(mode_log_y)
-    target <- maximum - 45
-
-    find_bound <- function(direction) {
-      bound <- mode_log_y
+    # In s = log(omega/2), the log kernel is a*s - exp(s) - chi*exp(-s)/4.
+    # Its mode is log(a + u), with curvature -D. Rationalizing D - a gives
+    # 2*u without subtracting nearly equal values.
+    D <- sqrt(a * a + chi)
+    if (!is.finite(D)) D <- a * sqrt(1 + (chi / a) / a)
+    u <- (chi / D) / (2 * (1 + a / D))
+    if (D > 64) {
+      t <- coarse
       step <- 0.5
-      for (attempt in seq_len(100L)) {
-        bound <- bound + direction * step
-        value <- log_integrand(bound)
-        if (!is.finite(value) || value <= target) return(bound)
-        step <- min(4, 1.35 * step)
+    } else if (D > 8) {
+      t <- medium
+      step <- 1 / 3
+    } else {
+      t <- fine
+      step <- 0.25
+    }
+
+    # x = s - log(a + u). Subtract the log kernel at the mode analytically.
+    x <- t / sqrt(D)
+    if (D > 1e4) {
+      # Here |x| <= 0.135. Expand sinh(x) - x to avoid cancellation.
+      x2 <- x * x
+      skew <- x * x2 / 6 * (1 + x2 / 20 * (1 + x2 / 42 * (1 + x2 / 72)))
+      log_weights <- -D * (2 * sinh(x / 2)^2) - a * skew
+    } else {
+      log_weights <- -a * (expm1(x) - x) - 4 * u * sinh(x / 2)^2
+    }
+    weights <- exp(log_weights)
+    total <- sum(weights)
+
+    # Combine the mode height, Jacobian and gamma normalizer. For large a
+    # evaluate the Stirling remainder directly, preserving low-order digits.
+    if (a > 32) {
+      r <- 1 / a
+      r2 <- r * r
+      constant <- -0.5 * log(2 * pi) -
+        r * (1/12 - r2 * (1/360 - r2 * (1/1260 - r2/1680)))
+    } else {
+      constant <- (a - 0.5) * log(a) - a - lgamma(a)
+    }
+    shift <- log1p(u / a)
+    log_z <- constant + a * shift - 2 * u - 0.5 * log1p(2 * u / a) +
+      log(step * total)
+    # Near chi = 0 rounding can exceed the distance to either bound.
+    # The lower bound follows by Jensen's inequality under the prior.
+    lower <- -0.25 * chi / (a - 1)
+    if (log_z < lower || log_z >= 0) {
+      if (max(lower - log_z, log_z) > 1e-12 * max(1, abs(log_z))) {
+        stop("IW log normalizer violates its analytical bounds")
       }
-      stop("Could not bracket the GIG log-integral")
+      log_z <- lower
     }
+    if (log_only) return(log_z)
 
-    lower <- find_bound(-1)
-    upper <- find_bound(1)
-    scaled_integrand <- function(log_y) {
-      exp(vapply(log_y, log_integrand, numeric(1)) - maximum)
+    log_minus_psi <- if (a > 32) {
+      r / 2 + r2 * (1/12 - r2 * (1/120 - r2 * (1/252 - r2/240)))
+    } else {
+      log(a) - digamma(a)
     }
-    integral <- stats::integrate(
-      scaled_integrand,
-      lower = lower,
-      upper = upper,
-      rel.tol = relative_tolerance,
-      subdivisions = 500L,
-      stop.on.error = TRUE
-    )$value
-
-    log(integral) + maximum
+    c(log_z,
+      0.5 * (sum(weights * exp(-x)) / total) / (a + u),
+      log_minus_psi + shift + sum(weights * x) / total)
   }
-
-  log_denominator <- integrate_log_kernel(shape)
-  log_numerator_without_half <- integrate_log_kernel(shape - 1)
-
-  list(
-    log_integral = log_denominator - lgamma(shape),
-    inverse_omega_mean = 0.5 * exp(
-      log_numerator_without_half - log_denominator
-    )
-  )
-}
+})
