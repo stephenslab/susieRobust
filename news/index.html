@@ -45,6 +45,10 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="susierobust-development-version">susieRobust (development version)<a class="anchor" aria-label="anchor" href="#susierobust-development-version"></a></h2>
+<ul><li>Fix inaccurate <code><a href="../reference/susie_iw.html">susie_iw()</a></code> objective values at large <code>eta0</code>. Centering and rescaling the integral avoids Bessel overflow and resolves narrow peaks.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9015" id="susierobust-0009015">susieRobust 0.0.0.9015<a class="anchor" aria-label="anchor" href="#susierobust-0009015"></a></h2>
 <ul><li><p>Replace <code>coalescent_example</code> with the exact manuscript Figure 1 dataset: 1,000 SNPs, three causal variants, and 1% local heritability. Update the generation recipe, data help, and getting-started vignette; compute the vignette CS counts from its fitted results.</p></li>
 <li><p>Evaluate the IW null-likelihood Gamma ratio with <code><a href="https://rdrr.io/r/base/Special.html" class="external-link">lbeta()</a></code> throughout the parameter range to avoid cancellation in large-eta0 optimizer gradients. Keep the default eta0 upper bound at 1e8 and the convergence criteria unchanged.</p></li>

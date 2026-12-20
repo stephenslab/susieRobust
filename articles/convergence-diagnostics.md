@@ -62,10 +62,10 @@ iw$diagnostics$multistart$history
 #> 3              3           5000         5000      1e+08  1e-05 130.4374
 #> 4              4          10000        10000      1e+08  1e-05 130.4375
 #>   iterations elapsed_seconds converged posterior_converged optimizer_converged
-#> 1         10           3.405      TRUE                TRUE                TRUE
-#> 2          4           2.288      TRUE                TRUE                TRUE
-#> 3          3           1.946      TRUE                TRUE                TRUE
-#> 4          3           2.337      TRUE                TRUE                TRUE
+#> 1         10           0.047      TRUE                TRUE                TRUE
+#> 2          4           0.019      TRUE                TRUE                TRUE
+#> 3          3           0.011      TRUE                TRUE                TRUE
+#> 4          3           0.010      TRUE                TRUE                TRUE
 #>   eligible selected error warnings
 #> 1     TRUE    FALSE               
 #> 2     TRUE    FALSE               
@@ -75,7 +75,7 @@ iw100$diagnostics$multistart$history
 #>   initialization requested_eta0 initial_eta0 final_eta0 lambda     elbo
 #> 1              1            100          100      1e+08  1e-05 130.4363
 #>   iterations elapsed_seconds converged posterior_converged optimizer_converged
-#> 1         10           3.414      TRUE                TRUE                TRUE
+#> 1         10           0.041      TRUE                TRUE                TRUE
 #>   eligible selected error warnings
 #> 1     TRUE     TRUE
 ```
@@ -89,7 +89,7 @@ internal eigendecomposition:
 
 iw$diagnostics$timing
 #> $total_seconds
-#> [1] 9.984
+#> [1] 0.093
 #> 
 #> $eigendecomposition_seconds
 #> [1] 0
@@ -98,7 +98,7 @@ iw$diagnostics$timing
 #> [1] 0
 #> 
 #> $without_eigendecomposition_seconds
-#> [1] 9.984
+#> [1] 0.093
 #> 
 #> $eigendecomposition_source
 #> [1] "computed"
@@ -122,7 +122,7 @@ iw_cached <- susie_iw(v = v, R0 = R0, N = N, L = 3,
                       max_iter = 500, R0_eigen = eig)
 iw_cached$diagnostics$timing
 #> $total_seconds
-#> [1] 9.351
+#> [1] 0.086
 #> 
 #> $eigendecomposition_seconds
 #> [1] 0
@@ -131,7 +131,7 @@ iw_cached$diagnostics$timing
 #> [1] 0
 #> 
 #> $without_eigendecomposition_seconds
-#> [1] 9.351
+#> [1] 0.086
 #> 
 #> $eigendecomposition_source
 #> [1] "supplied"
@@ -284,7 +284,7 @@ iw$diagnostics$posterior
 #> [1] 1e-04
 #> 
 #> $relative_change
-#> [1] 1.103498e-05
+#> [1] 1.103944e-05
 #> 
 #> $elbo_decreases
 #> [1] 0
@@ -319,7 +319,7 @@ iw$diagnostics$optimizer[c("converged", "status", "stationarity_error",
 #> [1] 0
 #> 
 #> $stationarity_tolerance
-#> [1] 0.003640996
+#> [1] 0.00364103
 ```
 
 ## Fix or estimate mismatch parameters
@@ -438,10 +438,10 @@ iw$diagnostics$multistart$history
 #> 3              3           5000         5000      1e+08  1e-05 130.4374
 #> 4              4          10000        10000      1e+08  1e-05 130.4375
 #>   iterations elapsed_seconds converged posterior_converged optimizer_converged
-#> 1         10           3.405      TRUE                TRUE                TRUE
-#> 2          4           2.288      TRUE                TRUE                TRUE
-#> 3          3           1.946      TRUE                TRUE                TRUE
-#> 4          3           2.337      TRUE                TRUE                TRUE
+#> 1         10           0.047      TRUE                TRUE                TRUE
+#> 2          4           0.019      TRUE                TRUE                TRUE
+#> 3          3           0.011      TRUE                TRUE                TRUE
+#> 4          3           0.010      TRUE                TRUE                TRUE
 #>   eligible selected error warnings
 #> 1     TRUE    FALSE               
 #> 2     TRUE    FALSE               
@@ -464,7 +464,7 @@ iw$diagnostics$posterior
 #> [1] 1e-04
 #> 
 #> $relative_change
-#> [1] 1.103498e-05
+#> [1] 1.103944e-05
 #> 
 #> $elbo_decreases
 #> [1] 0
@@ -485,7 +485,7 @@ iw$diagnostics$optimizer
 #> [1] 0
 #> 
 #> $stationarity_tolerance
-#> [1] 0.003640996
+#> [1] 0.00364103
 #> 
 #> $attempts
 #> $attempts[[1]]
@@ -493,7 +493,7 @@ iw$diagnostics$optimizer
 #> [1]  18.42068 -11.51293
 #> 
 #> $attempts[[1]]$value
-#> [1] 36.40996
+#> [1] 36.4103
 #> 
 #> $attempts[[1]]$counts
 #> function gradient 
@@ -511,7 +511,7 @@ iw$diagnostics$optimizer
 #> [1]  18.42068 -11.51293
 #> 
 #> $attempts[[2]]$value
-#> [1] 36.40996
+#> [1] 36.4103
 #> 
 #> $attempts[[2]]$counts
 #> function gradient 
@@ -529,7 +529,7 @@ iw$diagnostics$optimizer
 #> [1]  18.42068 -11.51293
 #> 
 #> $attempts[[3]]$value
-#> [1] 36.40996
+#> [1] 36.4103
 #> 
 #> $attempts[[3]]$counts
 #> function gradient 

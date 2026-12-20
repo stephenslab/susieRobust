@@ -66,7 +66,7 @@ details only under `$piw`.
 | [iw-inputs.R](https://stephenslab.github.io/susieRobust/R/iw-inputs.R) | IW input normalization, fixed-parameter precedence, and parameter domains |
 | [iw-likelihood.R](https://stephenslab.github.io/susieRobust/R/iw-likelihood.R) | Profiled objective in eta0/lambda, null t density, spectral summaries, and posterior moments |
 | [iw-optimization.R](https://stephenslab.github.io/susieRobust/R/iw-optimization.R) | Bounded parameter search and feasible stationarity checks |
-| [iw-gig.R](https://stephenslab.github.io/susieRobust/R/iw-gig.R) | GIG integrals, inverse moments, and numerical fallbacks |
+| [iw-gig.R](https://stephenslab.github.io/susieRobust/R/iw-gig.R) | Centered GIG quadrature and moments |
 | [iw-results.R](https://stephenslab.github.io/susieRobust/R/iw-results.R) | Internal result assembly and iteration diagnostics |
 | [iw-reporting.R](https://stephenslab.github.io/susieRobust/R/iw-reporting.R) | Public-result assembly, purity reference, and set construction |
 | [iw-ser-fallback.R](https://stephenslab.github.io/susieRobust/R/iw-ser-fallback.R) | Optional single-effect replacement and experimental set partitioning |
@@ -254,12 +254,12 @@ The GIG factor has shape `(eta0 + 3) / 2` and quadratic parameter
 
 \[ = N E_q. \]
 
-`R/iw-gig.R` evaluates its log integral and inverse-omega mean with
-scaled Bessel functions. A small-chi branch uses a second-order
-expansion for the log integral and the prior inverse moment. Those are
-numerical approximations, and the quadrature tests account explicitly
-for their small-chi truncation error. Numerical integration is available
-when the direct Bessel calculation is unstable.
+`iw_gig_centered()` computes the log normalizer and inverse moment on
+the same quadrature grid. It centers `log(omega / 2)` at the mode and
+measures distance in units of the peak width `(shape^2 + chi)^(-1/4)`.
+This avoids overflow in high-order Bessel functions and resolves narrow
+peaks at large `eta0`. At zero tilt it returns the exact chi-square
+values.
 
 IW accepts only finite concentrations, so its loop needs no separate
 infinite-concentration branch. Large finite concentrations retain the

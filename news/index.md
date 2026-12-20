@@ -1,5 +1,12 @@
 # Changelog
 
+## susieRobust (development version)
+
+- Fix inaccurate
+  [`susie_iw()`](https://stephenslab.github.io/susieRobust/reference/susie_iw.md)
+  objective values at large `eta0`. Centering and rescaling the integral
+  avoids Bessel overflow and resolves narrow peaks.
+
 ## susieRobust 0.0.0.9015
 
 - Replace `coalescent_example` with the exact manuscript Figure 1

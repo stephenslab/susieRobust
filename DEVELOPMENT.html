@@ -96,7 +96,7 @@
 </tr><tr><td><a href="R/iw-optimization.R">iw-optimization.R</a></td>
 <td>Bounded parameter search and feasible stationarity checks</td>
 </tr><tr><td><a href="R/iw-gig.R">iw-gig.R</a></td>
-<td>GIG integrals, inverse moments, and numerical fallbacks</td>
+<td>Centered GIG quadrature and moments</td>
 </tr><tr><td><a href="R/iw-results.R">iw-results.R</a></td>
 <td>Internal result assembly and iteration diagnostics</td>
 </tr><tr><td><a href="R/iw-reporting.R">iw-reporting.R</a></td>
@@ -185,7 +185,7 @@
 <h3 id="id_5-update-omega-and-the-next-surrogate-matrix">5. Update omega and the next surrogate matrix<a class="anchor" aria-label="anchor" href="#id_5-update-omega-and-the-next-surrogate-matrix"></a></h3>
 <p>The GIG factor has shape <code>(eta0 + 3) / 2</code> and quadratic parameter</p>
 <p>[ = N E_q. ]</p>
-<p><code>R/iw-gig.R</code> evaluates its log integral and inverse-omega mean with scaled Bessel functions. A small-chi branch uses a second-order expansion for the log integral and the prior inverse moment. Those are numerical approximations, and the quadrature tests account explicitly for their small-chi truncation error. Numerical integration is available when the direct Bessel calculation is unstable.</p>
+<p><code>iw_gig_centered()</code> computes the log normalizer and inverse moment on the same quadrature grid. It centers <code>log(omega / 2)</code> at the mode and measures distance in units of the peak width <code>(shape^2 + chi)^(-1/4)</code>. This avoids overflow in high-order Bessel functions and resolves narrow peaks at large <code>eta0</code>. At zero tilt it returns the exact chi-square values.</p>
 <p>IW accepts only finite concentrations, so its loop needs no separate infinite-concentration branch. Large finite concentrations retain the stable null-likelihood calculation using <code><a href="https://rdrr.io/r/base/Special.html" class="external-link">lbeta()</a></code>.</p>
 </div>
 <div class="section level3">
