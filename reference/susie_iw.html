@@ -262,6 +262,9 @@ decomposition. Ignored when <code>R0_eigen = NULL</code>.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An object of classes <code>susie_iw</code> and <code>susie</code>, containing:</p><ul><li><p><code>alpha</code>, <code>mu</code>, <code>mu2</code>, <code>V</code>, and <code>pip</code>: final reported posterior.</p></li>
+<li><p><code>lbf</code>: natural log Bayes factor for each single effect at its last
+update, in the row order of <code>alpha</code>. After SER fallback this contains
+one value. <code>raw_fit$lbf</code> always contains all <code>L</code> IW values.</p></li>
 <li><p><code>sets</code>: credible sets with purity, component indices, and coverage.</p></li>
 <li><p><code>reported_L</code>: number of final credible sets, possibly zero.</p></li>
 <li><p><code>eta0</code>, <code>selected_lambda</code>: fitted or fixed mismatch parameters.</p></li>

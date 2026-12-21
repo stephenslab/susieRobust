@@ -2,6 +2,9 @@
 
 ## susieRobust (development version)
 
+- Return one log Bayes factor per single effect in `susie_iw()$lbf`. The
+  full IW vector remains in `raw_fit$lbf` after SER fallback
+  ([\#1](https://github.com/stephenslab/susieRobust/issues/1)).
 - Fix inaccurate
   [`susie_iw()`](https://stephenslab.github.io/susieRobust/reference/susie_iw.md)
   objective values at large `eta0`. Centering and rescaling the integral

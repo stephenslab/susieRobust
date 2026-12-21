@@ -217,6 +217,10 @@ An object of classes `susie_iw` and `susie`, containing:
 
 - `alpha`, `mu`, `mu2`, `V`, and `pip`: final reported posterior.
 
+- `lbf`: natural log Bayes factor for each single effect at its last
+  update, in the row order of `alpha`. After SER fallback this contains
+  one value. `raw_fit$lbf` always contains all `L` IW values.
+
 - `sets`: credible sets with purity, component indices, and coverage.
 
 - `reported_L`: number of final credible sets, possibly zero.
