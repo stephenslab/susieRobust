@@ -2,8 +2,12 @@
 
 - Return one log Bayes factor per single effect in `susie_iw()$lbf`.
   The full IW vector remains in `raw_fit$lbf` after SER fallback (#1).
+- Add optional spectral shrinkage to `susie_iw()`. Use `eigen_bins = 5` or
+  `eigen_bins = 10` to fit separate shrinkage weights. The default remains one.
 - Fix inaccurate `susie_iw()` objective values at large `eta0`. Centering and
   rescaling the integral avoids Bessel overflow and resolves narrow peaks.
+- Reject clearly impure large IW sets after checking a single failing pair.
+  Retained sets still undergo the complete pairwise purity check.
 
 # susieRobust 0.0.0.9015
 

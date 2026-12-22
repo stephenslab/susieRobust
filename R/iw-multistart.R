@@ -7,8 +7,8 @@ iw_fit_multistart <- function(fit_args, R0_eigen = NULL, check_R0_eigen = FALSE)
       any(!is.finite(starts)) || any(starts <= 0))) {
     stop("eta0_init must be a nonempty numeric vector of positive finite numbers")
   }
-  # Fail on invalid shared arguments before attempting any candidate. Each core
-  # still performs its usual normalization and starts from the original priors.
+  # Validate shared arguments before attempting any candidate. Each core
+  # starts from the original priors.
   args <- fit_args
   args$eta0_init <- starts[1L]
   inputs <- do.call(iw_prepare_inputs, args)
@@ -18,7 +18,8 @@ iw_fit_multistart <- function(fit_args, R0_eigen = NULL, check_R0_eigen = FALSE)
   spectrum_started <- iw_elapsed_time()
   reference_spectrum <- iw_prepare_reference_spectrum(
     inputs$v, inputs$R0, R0_eigen = R0_eigen,
-    check_R0_eigen = check_R0_eigen, record_timing = TRUE)
+    check_R0_eigen = check_R0_eigen, record_timing = TRUE,
+    eigen_bins = inputs$eigen_bins, lambda_fixed = inputs$lambda_fixed)
   reference_timing <- reference_spectrum$timing
   reference_spectrum$timing <- NULL
   spectrum_elapsed <- iw_elapsed_time() - spectrum_started
@@ -34,6 +35,12 @@ iw_fit_multistart <- function(fit_args, R0_eigen = NULL, check_R0_eigen = FALSE)
     args$eta0_init <- starts[i]
     args$reference_spectrum <- reference_spectrum
     args$return_R <- FALSE
+    if (inputs$eigen_bins > 1L) {
+      # Only eta0 differs across starts. Avoid validating and copying a
+      # dense reference matrix four more times in the binned fit.
+      args$prepared_inputs <- inputs
+      args$prepared_inputs$eta0 <- initial[i]
+    }
     if (isTRUE(fit_args$verbose)) {
       message(sprintf("IW initialization %d/%d: eta0_init=%.6g", i, n, initial[i]))
     }
@@ -58,7 +65,8 @@ iw_fit_multistart <- function(fit_args, R0_eigen = NULL, check_R0_eigen = FALSE)
     history[[i]] <- data.frame(
       initialization = i, requested_eta0 = starts[i], initial_eta0 = initial[i],
       final_eta0 = if (failed) NA_real_ else core$eta0,
-      lambda = if (failed) NA_real_ else core$selected_lambda, elbo = elbo,
+      lambda = iw_lambda_column(if (failed) rep(NA_real_, inputs$eigen_bins) else core$selected_lambda),
+      elbo = elbo,
       iterations = if (failed) NA_integer_ else length(core$fit$elbo),
       elapsed_seconds = elapsed, converged = converged,
       posterior_converged = posterior_converged,
@@ -108,6 +116,8 @@ iw_fit_multistart <- function(fit_args, R0_eigen = NULL, check_R0_eigen = FALSE)
     elapsed_seconds = spectrum_elapsed + sum(history$elapsed_seconds),
     history = history, traces = traces)
   fit$reference_timing <- reference_timing
+  # Only the reporting layer needs the positive eigenvectors after fitting.
+  fit$bins <- reference_spectrum$bins
   fit$fit$diagnostics <- fit$diagnostics
   if (n > 1L && !any_converged) {
     warning("No IW initialization converged; returning the finite fit with ",

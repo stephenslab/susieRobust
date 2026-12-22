@@ -35,6 +35,10 @@
 #'   Tiny negative eigenvalues are clipped to zero; materially negative values
 #'   are rejected. The caller remains responsible for supplying the correct
 #'   decomposition. Ignored when `R0_eigen = NULL`.
+#' @param eigen_bins Total number of spectral shrinkage bins (1 to J + 1). The default of 1 uses
+#'   scalar shrinkage. For larger values, the first bin is the numerical null
+#'   space. The remaining bins use empirical quantiles of positive eigenvalues,
+#'   ordered from smallest to largest. See Details.
 #' @param N GWAS sample size. Must exceed two when `z` is supplied.
 #' @param z Optional numeric vector of marginal Wald statistics. As in
 #'   `susieR::susie_rss()` with known sample size, the working statistic
@@ -44,10 +48,12 @@
 #'   `0 <= lambda_min <= lambda_max <= 1`. Equal bounds fix lambda. A singular
 #'   reference requires positive shrinkage. Ignored when `lambda_fixed` is set.
 #' @param lambda_init Initial shrinkage within the search bounds, or `NULL`
-#'   for an automatically chosen start. Ignored when `lambda_fixed` is set.
+#'   for an automatically chosen start. Supply a scalar or one value per bin.
+#'   Ignored when `lambda_fixed` is set.
 #' @param lambda_fixed,eta0_fixed `NULL` estimates the corresponding parameter;
 #'   a scalar fixes it exactly, overriding its search bounds and initialization.
-#'   Fixed lambda is in `[0, 1]`; fixed eta0 must be positive and finite.
+#'   Fixed lambda is in `[0, 1]` and can also be a vector of length `eigen_bins`.
+#'   A scalar applies to all bins. Fixed eta0 must be positive and finite.
 #' @param estimate_prior_variance Whether to update effect prior variances.
 #' @param coverage Requested credible-set posterior probability, strictly
 #'   between zero and one. Defaults to 0.95.
@@ -68,8 +74,8 @@
 #' @param prior_weights Positive variant prior weights, normalized internally;
 #'   `NULL` uses uniform weights.
 #' @param purity_matrix Reference for purity: `"R0"` (default), `"Rbar"`, or
-#'   `"Rhat"`. Rbar is `(1 - lambda) * R0 + lambda * I`; Rhat is the
-#'   correlation-normalized fitted IW surrogate.
+#'   `"Rhat"`. These use the original reference, the fitted IW mean or
+#'   the fitted IW surrogate, each converted to correlations for purity.
 #' @param return_R Whether to retain LD matrices in the result (default FALSE).
 #'   If TRUE, `raw_fit` includes `R0`, `Rbar`, and unnormalized `Rhat`.
 #'   Dense fitted matrices are constructed only for the selected fit when TRUE.
@@ -96,7 +102,12 @@
 #'     one value. `raw_fit$lbf` always contains all `L` IW values.
 #'   * `sets`: credible sets with purity, component indices, and coverage.
 #'   * `reported_L`: number of final credible sets, possibly zero.
-#'   * `eta0`, `selected_lambda`: fitted or fixed mismatch parameters.
+#'   * `eta0`, `selected_lambda`: fitted or fixed mismatch parameters. The
+#'     weight vector has length `eigen_bins`. For multiple bins, `iw$bins` gives
+#'     each eigenvalue's bin `index` in decomposition order, bin counts
+#'     `size`, numerical eigenvalues `d`, fitted eigenvalues `r`, and the
+#'     fitted mean's `diagonal`. The lambda columns in the
+#'     summary, trace and start history are list columns for multiple bins.
 #'   * `lambda_estimated`, `eta0_estimated`: parameter estimation flags.
 #'   * `selected_Rbar`, `purity_matrix`, and `purity_R`: fitted reference and
 #'     the selected purity rule and correlation matrix. Matrix fields are only
@@ -128,6 +139,24 @@
 #'     Very short phases may measure zero at the clock's resolution.
 #'   * `iw`: input convention, effective sample size, and optional trace.
 #' @details
+#' By default the inverse-Wishart mean is `(1 - lambda) * R0 + lambda * I`.
+#' With `eigen_bins > 1`, IW-bins keeps the eigenvectors of `R0` and replaces
+#' each eigenvalue `d` in bin `b` by `d + (1 - d) * lambda[b]`. Values below
+#' `1e-9` belong to the first bin and are treated as zero. Fixing every
+#' weight to one common value retains even tiny positive eigenvalues, giving
+#' exactly the original linear shrinkage model. The remaining eigenvalues
+#' are assigned by ascending midrank. For rank r among m positive eigenvalues,
+#' the bin is `2 + floor((eigen_bins - 1) * ((r - 0.5) / m))`.
+#' Ties stay together. Empty bins retain their initial
+#' or fixed value and are marked `empty` in `diagnostics$parameters`.
+#' Bins containing only eigenvalues equal to one have no effect on the fit.
+#'
+#' Free weights are estimated jointly with the concentration using the
+#' association data. The mean can have a non-unit diagonal and its trace can
+#' change. Only purity uses correlations. The bin count is a modeling choice.
+#' Compare results across plausible counts, especially with strong signals or
+#' population divergence. No reference sample size is needed.
+#'
 #' Every credible set, including a sole fallback set, is checked using all
 #' its variants. Changing the purity reference affects reporting and can also
 #' change whether SER fallback is triggered. With `ser_fallback = FALSE`, it
@@ -176,6 +205,9 @@
 #' summary(fit)
 #' credible_sets(fit)
 #' fit$diagnostics$parameters
+#' binned <- susie_iw(v, R0, 2000, L = 3, eigen_bins = 5, eta0_init = 100)
+#' binned$selected_lambda
+#' binned$iw$bins$size
 susie_iw <- function(
     v = NULL, R0, N, z = NULL,
     L = min(10L, ncol(R0) - 1L),
@@ -201,7 +233,7 @@ susie_iw <- function(
     track_fit = FALSE,
     lambda_fixed = NULL, eta0_fixed = NULL,
     purity_matrix = "R0", return_R = FALSE,
-    R0_eigen = NULL, check_R0_eigen = FALSE) {
+    R0_eigen = NULL, check_R0_eigen = FALSE, eigen_bins = 1L) {
   total_started <- iw_elapsed_time()
   supplied_call <- match.call()
   iw_piw_validate_flag(return_R, "return_R")
@@ -235,11 +267,12 @@ susie_iw <- function(
     optimizer_control = optimizer_control,
     verbose = verbose,
     track_fit = track_fit,
-    lambda_fixed = lambda_fixed, eta0_fixed = eta0_fixed
+    lambda_fixed = lambda_fixed, eta0_fixed = eta0_fixed, eigen_bins = eigen_bins
   ), R0_eigen = R0_eigen, check_R0_eigen = check_R0_eigen)
 
   if (return_R) {
-    method_fit$selected_Rbar <- iw_make_Rbar(summary_data$R0, method_fit$selected_lambda)
+    method_fit$selected_Rbar <- iw_make_Rbar(summary_data$R0, method_fit$selected_lambda,
+                                             method_fit$bins)
     method_fit$fit$Rbar <- method_fit$selected_Rbar
   }
 
@@ -263,13 +296,22 @@ susie_iw <- function(
     effective_N = summary_data$effective_N
   )
 
+  if (!is.null(method_fit$bins)) {
+    bins <- method_fit$bins
+    d <- numeric(length(bins$bin))
+    d[bins$pos] <- bins$d
+    r <- d + (1 - d) * method_fit$selected_lambda[bins$bin]
+    diagnostics$bins <- list(index = bins$bin, size = bins$size, d = d, r = r,
+                             diagonal = iw_bin_diagonal(bins, method_fit$selected_lambda))
+  }
   purity_R <- iw_purity_reference(method_fit, summary_data$R0, purity_matrix, materialize = FALSE)
   result <- iw_finalize_public_fit(
     method_fit = method_fit,
     v = summary_data$v,
     N = summary_data$effective_N,
     R = purity_R,
-    method = "SuSiE-IW (collapsed-R)",
+    method = if (eigen_bins == 1L) "SuSiE-IW (collapsed-R)" else
+      sprintf("SuSiE-IW (%d bins)", eigen_bins),
     subclass = "susie_iw",
     coverage = coverage,
     min_abs_corr = min_abs_corr,
@@ -284,6 +326,7 @@ susie_iw <- function(
     diagnostics = diagnostics
   )
   result$selected_lambda <- method_fit$selected_lambda
+  if (eigen_bins > 1L) result$eigen_bins <- as.integer(eigen_bins)
   result$selected_Rbar <- method_fit$selected_Rbar
   result$eta0 <- method_fit$eta0
   result$L <- method_fit$L

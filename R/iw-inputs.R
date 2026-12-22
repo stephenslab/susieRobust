@@ -17,7 +17,7 @@ iw_prepare_inputs <- function(
     optimizer_control = list(),
     verbose = FALSE,
     track_fit = FALSE,
-    lambda_fixed = NULL, eta0_fixed = NULL) {
+    lambda_fixed = NULL, eta0_fixed = NULL, eigen_bins = 1L) {
   for (name in c("estimate_prior_variance", "verbose", "track_fit")) {
     iw_piw_validate_flag(get(name), name)
   }
@@ -27,15 +27,17 @@ iw_prepare_inputs <- function(
       (is.null(names(optimizer_control)) || any(!nzchar(names(optimizer_control)))))) {
     stop("optimizer_control must be a named list")
   }
-  iw_validate_fixed(lambda_fixed, eta0_fixed)
+  iw_piw_validate_scalar(eigen_bins, "eigen_bins", 1, length(v) + 1, integer = TRUE)
+  eigen_bins <- as.integer(eigen_bins)
+  iw_validate_fixed(lambda_fixed, eta0_fixed, eigen_bins)
   if (is.null(lambda_fixed) && length(lambda_min) == 1L &&
       length(lambda_max) == 1L && isTRUE(lambda_min == lambda_max)) {
     lambda_fixed <- lambda_min
   }
   checked <- iw_validate_inputs(
     v, R0, N, L,
-    if (is.null(lambda_fixed)) lambda_min else lambda_fixed,
-    if (is.null(lambda_fixed)) lambda_max else lambda_fixed,
+    if (is.null(lambda_fixed)) lambda_min else min(lambda_fixed),
+    if (is.null(lambda_fixed)) lambda_max else max(lambda_fixed),
     if (is.null(eta0_fixed)) eta0_bounds else c(1, 1e8)
   )
   v <- checked$v
@@ -56,7 +58,10 @@ iw_prepare_inputs <- function(
     min(max(eta0_init, eta0_bounds[1L]), eta0_bounds[2L])
   } else eta0_fixed
 
-  if (!is.null(lambda_fixed)) lambda_init <- lambda_fixed
+  if (!is.null(lambda_fixed)) {
+    lambda_fixed <- rep_len(lambda_fixed, eigen_bins)
+    lambda_init <- lambda_fixed
+  }
   if (is.null(lambda_init)) {
     lambda_init <- if (lambda_min > 0) {
       sqrt(lambda_min * lambda_max)
@@ -64,11 +69,12 @@ iw_prepare_inputs <- function(
       (lambda_min + lambda_max) / 2
     }
   }
-  if (length(lambda_init) != 1L || !is.finite(lambda_init) ||
-      lambda_init < lambda_min || lambda_init > lambda_max) {
-    stop("lambda_init must lie between lambda_min and lambda_max")
+  if (!is.numeric(lambda_init) || is.complex(lambda_init) || !is.null(dim(lambda_init)) ||
+      !length(lambda_init) %in% c(1L, eigen_bins) || any(!is.finite(lambda_init)) ||
+      any(lambda_init < lambda_min | lambda_init > lambda_max)) {
+    stop("lambda_init must lie between lambda_min and lambda_max and have length 1 or eigen_bins")
   }
-  lambda <- as.numeric(lambda_init)
+  lambda <- rep_len(as.numeric(lambda_init), eigen_bins)
 
   if (length(prior_variance) == 1L) {
     prior_variances <- rep(as.numeric(prior_variance), L)
@@ -103,7 +109,7 @@ iw_prepare_inputs <- function(
        lambda_min = lambda_min, lambda_max = lambda_max, eta0_bounds = eta0_bounds,
        eta0 = eta0, lambda = lambda, prior_variances = prior_variances,
        prior_weights = prior_weights, max_iter = max_iter, tol = tol,
-       lambda_fixed = lambda_fixed, eta0_fixed = eta0_fixed)
+       lambda_fixed = lambda_fixed, eta0_fixed = eta0_fixed, eigen_bins = eigen_bins)
 }
 
 iw_validate_inputs <- function(
@@ -154,12 +160,13 @@ iw_validate_inputs <- function(
   )
 }
 
-iw_validate_fixed <- function(lambda_fixed, eta0_fixed) {
+iw_validate_fixed <- function(lambda_fixed, eta0_fixed, eigen_bins = 1L) {
   if (!is.null(lambda_fixed) &&
       (!is.numeric(lambda_fixed) || is.complex(lambda_fixed) ||
-       length(lambda_fixed) != 1L || !is.finite(lambda_fixed) ||
-       lambda_fixed < 0 || lambda_fixed > 1)) {
-    stop("lambda_fixed must be NULL or one finite number in [0, 1]")
+       !is.null(dim(lambda_fixed)) || !length(lambda_fixed) %in% c(1L, eigen_bins) ||
+       any(!is.finite(lambda_fixed)) || any(lambda_fixed < 0 | lambda_fixed > 1))) {
+    stop("lambda_fixed must be NULL or one finite number in [0, 1]",
+         " or a vector of eigen_bins such numbers")
   }
   if (!is.null(eta0_fixed) &&
       (!is.numeric(eta0_fixed) || is.complex(eta0_fixed) ||

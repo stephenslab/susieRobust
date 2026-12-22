@@ -18,13 +18,13 @@ iw_fit <- function(
     verbose = FALSE,
     track_fit = FALSE,
     lambda_fixed = NULL, eta0_fixed = NULL, reference_spectrum = NULL,
-    return_R = TRUE) {
+    return_R = TRUE, eigen_bins = 1L, prepared_inputs = NULL) {
   supplied_call <- match.call()
-  inputs <- iw_prepare_inputs(
+  inputs <- if (!is.null(prepared_inputs)) prepared_inputs else iw_prepare_inputs(
     v, R0, N, L, lambda_min, lambda_max, lambda_init, eta0_init, eta0_bounds,
     prior_variance, estimate_prior_variance, prior_weights, max_iter, tol,
     optimizer_starts, optimizer_control, verbose, track_fit,
-    lambda_fixed, eta0_fixed)
+    lambda_fixed, eta0_fixed, eigen_bins)
   v <- inputs$v
   R0 <- inputs$R0
   N <- inputs$N
@@ -52,7 +52,8 @@ iw_fit <- function(
   })
 
   if (is.null(reference_spectrum)) {
-    reference_spectrum <- iw_prepare_reference_spectrum(v, R0)
+    reference_spectrum <- iw_prepare_reference_spectrum(
+      v, R0, eigen_bins = eigen_bins, lambda_fixed = lambda_fixed)
   }
   if (is.null(iw_reference_summary(
     reference_spectrum, lambda
@@ -62,8 +63,11 @@ iw_fit <- function(
       "use a positive lambda_fixed, or increase lambda_init or lambda_min"
     )
   }
+  bins <- reference_spectrum$bins
   reference_diagonal <- diag(R0)
-  reference_means <- lapply(effects, function(effect) numeric(number_of_variants))
+  # Cache R0 m_l in the scalar model, U_+' m_l in the binned model.
+  cache_size <- if (is.null(bins)) number_of_variants else ncol(bins$U)
+  reference_means <- lapply(effects, function(effect) numeric(cache_size))
 
   # Start q(omega) at its
   # chi-square prior, then update it after the first effect sweep.
@@ -79,28 +83,42 @@ iw_fit <- function(
   for (iteration in seq_len(max_iter)) {
     total_mean <- Reduce(`+`, lapply(effects, `[[`, "mean"))
     total_reference_mean <- Reduce(`+`, reference_means)
-    working_diagonal <- eta0 * ((1 - lambda) * reference_diagonal + lambda) + N * v^2
+    if (is.null(bins)) {
+      diagonal <- (1 - lambda) * reference_diagonal + lambda
+    } else {
+      diagonal <- iw_bin_diagonal(bins, lambda)
+      weights <- iw_bin_weights(bins, lambda)
+    }
+    working_diagonal <- eta0 * diagonal + N * v^2
 
     # 2. Update each single-effect posterior with the current surrogate covariance.
     for (effect_index in seq_len(L)) {
       mean_without_effect <- total_mean - effects[[effect_index]]$mean
       old_mean <- effects[[effect_index]]$mean
+      other <- total_reference_mean - reference_means[[effect_index]]
+      reference_product <- if (is.null(bins)) {
+        (1 - lambda) * other + lambda * mean_without_effect
+      } else {
+        lambda[1L] * mean_without_effect + drop(bins$U %*% (weights * other))
+      }
 
       effects[[effect_index]] <- iw_update_effect(
         mean_without_effect = mean_without_effect,
         v = v,
-        contribution_from_other_effects = eta0 * (
-          (1 - lambda) * (total_reference_mean - reference_means[[effect_index]]) +
-          lambda * mean_without_effect) + N * v * sum(v * mean_without_effect),
+        contribution_from_other_effects = eta0 * reference_product +
+          N * v * sum(v * mean_without_effect),
         working_diagonal = working_diagonal,
         N = N,
         prior_variance = prior_variances[effect_index],
         inverse_omega_mean = inverse_omega_mean,
         prior_weights = prior_weights
       )
-      updated_reference_mean <- as.numeric(R0 %*% effects[[effect_index]]$mean)
-      total_reference_mean <- total_reference_mean - reference_means[[effect_index]] +
-        updated_reference_mean
+      updated_reference_mean <- if (is.null(bins)) {
+        as.numeric(R0 %*% effects[[effect_index]]$mean)
+      } else {
+        as.numeric(crossprod(bins$U, effects[[effect_index]]$mean))
+      }
+      total_reference_mean <- other + updated_reference_mean
       reference_means[[effect_index]] <- updated_reference_mean
       total_mean <- total_mean - old_mean + effects[[effect_index]]$mean
     }
@@ -114,7 +132,11 @@ iw_fit <- function(
 
     # 4. Hold q(b) fixed and update only free eta0/lambda coordinates,
     # profiling q(omega). If both are fixed, just evaluate that parameter pair.
-    optimized <- iw_optimize_parameters(
+    optimized <- if (!is.null(bins)) {
+      moments <- iw_bin_moments(bins, effects, reference_means, v)
+      iw_optimize_bins(eta0, lambda, reference_spectrum, N, moments,
+                       inputs, optimizer_starts, optimizer_control)
+    } else iw_optimize_parameters(
       current_eta0 = eta0,
       current_lambda = lambda,
       v = v,
@@ -140,7 +162,8 @@ iw_fit <- function(
     shape <- optimized$shape
     chi <- optimized$chi
     log_integral <- optimized$log_integral
-    inverse_omega_mean <- iw_gig_inverse_omega_mean(shape, chi)
+    inverse_omega_mean <- if (is.null(bins)) iw_gig_inverse_omega_mean(shape, chi) else
+      optimized$inverse_omega_mean
     omega_kl <- iw_gig_chisq_kl(chi, inverse_omega_mean, log_integral)
 
     # 6. Evaluate the full ELBO and check the relative improvement.
@@ -167,7 +190,7 @@ iw_fit <- function(
     }
   }
 
-  Rbar <- if (isTRUE(return_R)) iw_make_Rbar(R0, lambda) else NULL
+  Rbar <- if (isTRUE(return_R)) iw_make_Rbar(R0, lambda, bins) else NULL
   iw_build_result(
     effects, prior_variances, eta0, lambda, Rbar, inverse_omega_mean,
     shape, chi, omega_kl, elbo, trace_rows, inputs, converged, track_fit,

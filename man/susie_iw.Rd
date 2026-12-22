@@ -25,7 +25,7 @@ susie_iw(
   max_partition_sets = 3L,
   min_partition_probability = 0.1,
   max_iter = 200L,
-  tol = 0.0001,
+  tol = 1e-04,
   optimizer_starts = 3L,
   optimizer_control = list(),
   verbose = FALSE,
@@ -35,7 +35,8 @@ susie_iw(
   purity_matrix = "R0",
   return_R = FALSE,
   R0_eigen = NULL,
-  check_R0_eigen = FALSE
+  check_R0_eigen = FALSE,
+  eigen_bins = 1L
 )
 }
 \arguments{
@@ -66,7 +67,8 @@ Defaults to \code{min(10, J - 1)}. This is not the reported credible-set count.}
 reference requires positive shrinkage. Ignored when \code{lambda_fixed} is set.}
 
 \item{lambda_init}{Initial shrinkage within the search bounds, or \code{NULL}
-for an automatically chosen start. Ignored when \code{lambda_fixed} is set.}
+for an automatically chosen start. Supply a scalar or one value per bin.
+Ignored when \code{lambda_fixed} is set.}
 
 \item{eta0_init}{Positive finite initial concentration or vector of independent
 starts, defaulting to \code{c(100, 1000, 5000, 10000)}. A scalar runs one fit.
@@ -116,11 +118,12 @@ in \code{diagnostics$multistart$traces}.}
 
 \item{lambda_fixed, eta0_fixed}{\code{NULL} estimates the corresponding parameter;
 a scalar fixes it exactly, overriding its search bounds and initialization.
-Fixed lambda is in \verb{[0, 1]}; fixed eta0 must be positive and finite.}
+Fixed lambda is in \verb{[0, 1]} and can also be a vector of length \code{eigen_bins}.
+A scalar applies to all bins. Fixed eta0 must be positive and finite.}
 
 \item{purity_matrix}{Reference for purity: \code{"R0"} (default), \code{"Rbar"}, or
-\code{"Rhat"}. Rbar is \code{(1 - lambda) * R0 + lambda * I}; Rhat is the
-correlation-normalized fitted IW surrogate.}
+\code{"Rhat"}. These use the original reference, the fitted IW mean or
+the fitted IW surrogate, each converted to correlations for purity.}
 
 \item{return_R}{Whether to retain LD matrices in the result (default FALSE).
 If TRUE, \code{raw_fit} includes \code{R0}, \code{Rbar}, and unnormalized \code{Rhat}.
@@ -145,6 +148,11 @@ Dimensions, finite real entries, and eigenvalue tolerances are always checked.
 Tiny negative eigenvalues are clipped to zero; materially negative values
 are rejected. The caller remains responsible for supplying the correct
 decomposition. Ignored when \code{R0_eigen = NULL}.}
+
+\item{eigen_bins}{Total number of spectral shrinkage bins (1 to J + 1). The default of 1 uses
+scalar shrinkage. For larger values, the first bin is the numerical null
+space. The remaining bins use empirical quantiles of positive eigenvalues,
+ordered from smallest to largest. See Details.}
 }
 \value{
 An object of classes \code{susie_iw} and \code{susie}, containing:
@@ -155,7 +163,12 @@ update, in the row order of \code{alpha}. After SER fallback this contains
 one value. \code{raw_fit$lbf} always contains all \code{L} IW values.
 \item \code{sets}: credible sets with purity, component indices, and coverage.
 \item \code{reported_L}: number of final credible sets, possibly zero.
-\item \code{eta0}, \code{selected_lambda}: fitted or fixed mismatch parameters.
+\item \code{eta0}, \code{selected_lambda}: fitted or fixed mismatch parameters. The
+weight vector has length \code{eigen_bins}. For multiple bins, \code{iw$bins} gives
+each eigenvalue's bin \code{index} in decomposition order, bin counts
+\code{size}, numerical eigenvalues \code{d}, fitted eigenvalues \code{r}, and the
+fitted mean's \code{diagonal}. The lambda columns in the
+summary, trace and start history are list columns for multiple bins.
 \item \code{lambda_estimated}, \code{eta0_estimated}: parameter estimation flags.
 \item \code{selected_Rbar}, \code{purity_matrix}, and \code{purity_R}: fitted reference and
 the selected purity rule and correlation matrix. Matrix fields are only
@@ -194,6 +207,24 @@ through an inverse-Wishart model. Coordinate ascent alternates effect updates
 and continuous estimation of the free mismatch parameters.
 }
 \details{
+By default the inverse-Wishart mean is \code{(1 - lambda) * R0 + lambda * I}.
+With \code{eigen_bins > 1}, IW-bins keeps the eigenvectors of \code{R0} and replaces
+each eigenvalue \code{d} in bin \code{b} by \code{d + (1 - d) * lambda[b]}. Values below
+\code{1e-9} belong to the first bin and are treated as zero. Fixing every
+weight to one common value retains even tiny positive eigenvalues, giving
+exactly the original linear shrinkage model. The remaining eigenvalues
+are assigned by ascending midrank. For rank r among m positive eigenvalues,
+the bin is \code{2 + floor((eigen_bins - 1) * ((r - 0.5) / m))}.
+Ties stay together. Empty bins retain their initial
+or fixed value and are marked \code{empty} in \code{diagnostics$parameters}.
+Bins containing only eigenvalues equal to one have no effect on the fit.
+
+Free weights are estimated jointly with the concentration using the
+association data. The mean can have a non-unit diagonal and its trace can
+change. Only purity uses correlations. The bin count is a modeling choice.
+Compare results across plausible counts, especially with strong signals or
+population divergence. No reference sample size is needed.
+
 Every credible set, including a sole fallback set, is checked using all
 its variants. Changing the purity reference affects reporting and can also
 change whether SER fallback is triggered. With \code{ser_fallback = FALSE}, it
@@ -241,6 +272,9 @@ fit <- susie_iw(v = v, R0 = R0, N = 2000, L = 3,
 summary(fit)
 credible_sets(fit)
 fit$diagnostics$parameters
+binned <- susie_iw(v, R0, 2000, L = 3, eigen_bins = 5, eta0_init = 100)
+binned$selected_lambda
+binned$iw$bins$size
 }
 \seealso{
 \code{\link[=susie_piw]{susie_piw()}}, \code{\link[=credible_sets]{credible_sets()}}, \code{\link[=summarize_fit]{summarize_fit()}}, \code{\link[=plot_pip]{plot_pip()}}

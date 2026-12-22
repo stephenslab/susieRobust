@@ -19,9 +19,11 @@ iw_build_result <- function(
   optimization_trace <- do.call(rbind, trace_rows)
   posterior_converged <- converged
   converged <- posterior_converged && isTRUE(optimized$converged)
+  lambda_names <- if (length(lambda) == 1L) "lambda" else paste0("lambda_", seq_along(lambda))
   parameter_diagnostics <- data.frame(
-    parameter = c("lambda", "eta0"), value = c(lambda, eta0),
-    estimated = c(is.null(inputs$lambda_fixed), is.null(inputs$eta0_fixed)),
+    parameter = c(lambda_names, "eta0"), value = c(lambda, eta0),
+    estimated = c(!optimized$lambda_boundary %in% c("fixed", "empty", "flat"),
+                  is.null(inputs$eta0_fixed)),
     status = c(optimized$lambda_boundary, optimized$eta0_boundary))
   diagnostics <- list(
     converged = converged,
@@ -77,7 +79,7 @@ iw_build_result <- function(
     selected_Rbar = Rbar,
     eta0 = eta0,
     eta0_estimated = is.null(inputs$eta0_fixed),
-    lambda_estimated = is.null(inputs$lambda_fixed),
+    lambda_estimated = any(parameter_diagnostics$estimated[seq_along(lambda)]),
     lambda_fixed = inputs$lambda_fixed, eta0_fixed = inputs$eta0_fixed,
     lambda_min = lambda_min,
     lambda_max = lambda_max,
@@ -93,6 +95,11 @@ iw_build_result <- function(
   result
 }
 
+# Keep one row per iteration, fit or initialization for either model.
+iw_lambda_column <- function(x) {
+  if (length(x) > 1L) I(list(x)) else x
+}
+
 # Record and optionally print a completed iteration; no inference occurs here.
 iw_iteration_diagnostics <- function(
     iteration, elbo, optimized, inverse_omega_mean, effects, verbose) {
@@ -100,8 +107,8 @@ iw_iteration_diagnostics <- function(
     iteration = iteration,
     elbo = elbo,
     eta0 = optimized$eta0,
-    lambda = optimized$lambda,
-    lambda_boundary = optimized$lambda_boundary,
+    lambda = iw_lambda_column(optimized$lambda),
+    lambda_boundary = iw_lambda_column(optimized$lambda_boundary),
     eta0_boundary = optimized$eta0_boundary,
     optimizer_source = optimized$source,
     optimizer_convergence = optimized$convergence,
@@ -121,10 +128,10 @@ iw_iteration_diagnostics <- function(
     }, integer(1))
     message(sprintf(
       paste0(
-        "iteration=%d elbo=%.6f eta0=%.5g lambda=%.5g ",
+        "iteration=%d elbo=%.6f eta0=%.5g lambda=%s ",
         "E(1/omega)=%.5g top=(%s)"
       ),
-      iteration, elbo, optimized$eta0, optimized$lambda,
+      iteration, elbo, optimized$eta0, paste(sprintf("%.5g", optimized$lambda), collapse = ","),
       inverse_omega_mean, paste(top_variants, collapse = ",")
     ))
   }

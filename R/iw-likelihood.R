@@ -54,7 +54,8 @@ iw_compute_reference_eigen <- function(R0) eigen(R0, symmetric = TRUE)
 # negative eigenvalues caused by roundoff are set to zero; a materially
 # negative eigenvalue indicates that R0 is not a valid LD matrix.
 iw_prepare_reference_spectrum <- function(
-    v, R0, R0_eigen = NULL, check_R0_eigen = FALSE, record_timing = FALSE) {
+    v, R0, R0_eigen = NULL, check_R0_eigen = FALSE, record_timing = FALSE,
+    eigen_bins = 1L, lambda_fixed = NULL) {
   iw_piw_validate_flag(check_R0_eigen, "check_R0_eigen")
   supplied <- !is.null(R0_eigen)
   eigen_elapsed <- 0
@@ -102,6 +103,14 @@ iw_prepare_reference_spectrum <- function(
     eigenvalues = eigenvalues,
     projected_v_squared = projected_v^2
   )
+  if (eigen_bins > 1L) {
+    # A fixed common weight specifies exactly the original linear mean.
+    # Retain even tiny positive values in that submodel (including lambda=0).
+    if (length(unique(lambda_fixed)) != 1L) {
+      spectrum$eigenvalues[eigenvalues < 1e-9] <- 0
+    }
+    spectrum$bins <- iw_bin_design(spectrum$eigenvalues, decomposition$vectors, eigen_bins)
+  }
   if (record_timing) {
     spectrum$timing <- list(
       eigendecomposition_seconds = eigen_elapsed,
@@ -130,7 +139,13 @@ iw_check_reference_eigen <- function(R0, values, vectors) {
   invisible(NULL)
 }
 
-iw_make_Rbar <- function(R0, lambda) {
+iw_make_Rbar <- function(R0, lambda, bins = NULL) {
+  if (!is.null(bins)) {
+    Rbar <- tcrossprod(sweep(bins$U, 2L, iw_bin_weights(bins, lambda), "*"), bins$U)
+    diag(Rbar) <- diag(Rbar) + lambda[1L]
+    dimnames(Rbar) <- dimnames(R0)
+    return((Rbar + t(Rbar)) / 2)
+  }
   Rbar <- (1 - lambda) * R0
   diag(Rbar) <- diag(Rbar) + lambda
   (Rbar + t(Rbar)) / 2
@@ -138,6 +153,7 @@ iw_make_Rbar <- function(R0, lambda) {
 
 # Evaluate log|Rbar(lambda)| and v' Rbar(lambda)^{-1} v using the spectrum.
 iw_reference_summary <- function(reference_spectrum, lambda) {
+  if (!is.null(reference_spectrum$bins)) lambda <- lambda[reference_spectrum$bins$bin]
   regularized_eigenvalues <-
     (1 - lambda) * reference_spectrum$eigenvalues + lambda
   if (any(!is.finite(regularized_eigenvalues)) ||

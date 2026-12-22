@@ -22,7 +22,8 @@ credible_sets <- function(fit) {
 #' @param causal Optional vector of known causal variant indices, for simulations.
 #' @return A one-row data frame with method, lambda, eta0, model component count,
 #'   reported credible-set count, convergence, purity reference, and fallback
-#'   status. If `causal` is supplied, also report the fraction of causal variants
+#'   status. For IW-bins, `lambda` is a list column containing the vector
+#'   of weights. If `causal` is supplied, also report the fraction of causal variants
 #'   in the set union, whether all are covered, and the number of sets containing
 #'   no causal variant. Detailed diagnostics remain in `object$diagnostics`.
 #' @seealso [summary.susie_iw()], [credible_sets()]
@@ -36,7 +37,7 @@ summarize_fit <- function(object, postprocessed = NULL, causal = NULL) {
   }
   result <- data.frame(
     method = iw_piw_method_label(object),
-    lambda = if (is.null(object$selected_lambda)) NA_real_ else object$selected_lambda,
+    lambda = if (is.null(object$selected_lambda)) NA_real_ else iw_lambda_column(object$selected_lambda),
     eta0 = if (is.null(object$eta0)) NA_real_ else object$eta0,
     model_L = if (!is.null(object$selected_L)) {
       object$selected_L

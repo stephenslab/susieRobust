@@ -63,6 +63,8 @@ objects use `susie_piw` and store candidate details only under `$piw`.
 | [iw-likelihood.R](R/iw-likelihood.R) | Profiled objective in eta0/lambda, null t density, spectral summaries, and posterior moments |
 | [iw-optimization.R](R/iw-optimization.R) | Bounded parameter search and feasible stationarity checks |
 | [iw-gig.R](R/iw-gig.R) | Centered GIG quadrature and moments |
+| [iw-bins.R](R/iw-bins.R) | Spectral bins, conditional moments and analytic scores |
+| [iw-bin-optimization.R](R/iw-bin-optimization.R) | Bounded joint optimization of binned weights and concentration |
 | [iw-results.R](R/iw-results.R) | Internal result assembly and iteration diagnostics |
 | [iw-reporting.R](R/iw-reporting.R) | Public-result assembly, purity reference, and set construction |
 | [iw-ser-fallback.R](R/iw-ser-fallback.R) | Optional single-effect replacement and experimental set partitioning |
@@ -134,7 +136,7 @@ retains the supplied sample size `N`. The cross-product conversion agrees,
 while the fitting settings also include each method's model, prior, and LD
 conventions.
 
-The regularized reference is
+The default regularized reference is
 
 \[
 \bar R(\lambda) = (1-\lambda)R_0 + \lambda I.
@@ -149,11 +151,34 @@ PIW retains an explicit calculation for fixed or estimated infinite eta0.
 Equal lambda bounds also represent a fixed parameter. Fixing parameters does
 not freeze the posterior updates.
 
+### Optional binned IW mean
+
+Use `susie_iw(..., eigen_bins = 10)` for one null bin (eigenvalues below
+`1e-9`, set to zero) and nine quantile bins of positive eigenvalues, keeping ties together.
+For fixed, equal weights we retain the original positive eigenvalues even
+below this threshold to preserve the scalar model.
+No reference sample size enters this parameterization. A scalar start or fixed
+weight applies to all bins. A vector supplies one value per bin. The mean
+shares its eigenvectors with R0 and has eigenvalues
+`r[j] = d[j] + (1 - d[j]) * lambda[bin[j]]`. Empty bins have no likelihood
+contribution. The fitted matrix need not have unit diagonal. Treating it
+as a correlation matrix during inference would change the model.
+
+The driver shares a spectral design across starts. Each effect caches its
+mean projected onto positive eigenvectors. Matrix products use the common
+null weight times the identity plus a correction on the positive spectrum.
+The diagonal and posterior quadratic moment are affine in lambda. Optimization
+uses analytic derivatives of the profiled objective and shifted log parameters.
+Only free, identifiable coordinates enter the search. The per-bin status and
+weights are in `diagnostics$parameters`. With multiple bins, the lambda
+column in each start or iteration record is a list containing a vector.
+The stored fit contains no eigenvectors. PIW continues to use a scalar weight.
+
 ## IW inference
 
 The public wrapper defaults to concentrations `c(100, 1000, 5000, 10000)`
 and calls `iw_fit_multistart()` before reporting. Each independent core uses
-the supplied priors and lambda initialization, up to 100 iterations and a
+the supplied priors and lambda initialization, up to 200 iterations and a
 relative ELBO tolerance of `1e-4`. All starts run. Select the highest finite
 core ELBO among candidates passing both convergence checks; if none converges,
 warn and select the highest finite ELBO while retaining `converged = FALSE`.
@@ -231,7 +256,7 @@ The reference eigendecomposition gives determinants and inverse quadratic
 forms through the regularized eigenvalues `(1 - lambda) * d + lambda`.
 Parameter evaluations therefore avoid repeatedly factorizing the full matrix.
 
-The optimizer uses bounded L-BFGS-B on `log(eta0)` and `log(lambda)`. If the
+The scalar optimizer uses bounded L-BFGS-B on `log(eta0)` and `log(lambda)`. If the
 lambda lower bound is zero, the numerical coordinate is
 `log(lambda + 1e-6)` while the original parameter bounds remain exact.
 Finite-difference steps default to `1e-4` in log coordinates. The current
@@ -256,6 +281,9 @@ same quadrature grid. It centers `log(omega / 2)` at the mode and measures
 distance in units of the peak width `(shape^2 + chi)^(-1/4)`. This avoids
 overflow in high-order Bessel functions and resolves narrow peaks at large
 `eta0`. At zero tilt it returns the exact chi-square values.
+
+The scalar optimizer requests only the log normalizer. The binned optimizer
+also uses the inverse moment and shape derivative for its analytic gradient.
 
 IW accepts only finite concentrations, so its loop needs no separate
 infinite-concentration branch. Large finite concentrations retain the stable
@@ -431,8 +459,10 @@ there. Neither the accessor nor plotting functions silently recomputes sets.
 For IW, Rhat purity is computed from
 `cov2cor(eta0 * Rbar + N * tcrossprod(v))`, with scaling to prevent excessively
 large entries. The positive scalar E(1/omega) cancels on conversion to
-correlation. The chosen matrix is always
-stored as `purity_R` and determines both the fallback trigger and final filter.
+correlation. The chosen matrix determines both the fallback trigger
+and final filter. The field `purity_R` is stored only with `return_R = TRUE`.
+In lean fits the operator computes requested blocks as needed. One failing
+pair suffices to reject a diffuse set before constructing a full block.
 
 The single-effect fallback uses an identity reference for the RSS fit:
 under a one-effect model, its marginal posterior does not require the
@@ -496,6 +526,7 @@ with an installed upstream package version.
 | `test-piw-fit.R` | Ordered modes against enumeration; Schur complements; normal initialization; Student-t scores; exact RSS call counts; selection and failures |
 | `test-piw-parameter-method.R` | Default and explicit method selection, analytic profiling end to end, fixed parameters, unidentified concentration, and failure diagnostics |
 | `test-piw-optimization.R` | Aggregated moments versus original effects; null components; joint gradients and infinity; independent dense optimizer benchmarks |
+| `test-iw-bins.R` | Scalar equivalence, analytic gradients, posterior moments, null rotations, fixed and estimated weights, diagnostics and purity |
 | `test-iw-fit.R`, `test-iw-gig.R` | First-sweep initialization and objectives against saved reference values; spectral moments; continuous optimization against saved dense benchmarks; independent GIG quadrature |
 | `test-iw-multistart.R` | Independent starts against explicit core calls, converged selection, best nonconverged return, candidate errors, scalar/fixed behavior, and fallback ordering |
 | `test-iw-spectrum-cache.R` | One decomposition per public call; fresh caches for changed LD or associations; exact cached/uncached posterior, trace and reporting comparisons; singular and invalid reference handling |

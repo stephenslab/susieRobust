@@ -9,8 +9,9 @@ print.susie_iw <- function(x, ...) {
   cat("  reported CS:", length(credible_sets(x)),
       " SER fallback:", isTRUE(x$postprocess$fallback_used), "\n")
   cat("  purity matrix:", x$purity_matrix, "\n")
-  cat("  parameter status: lambda", x$diagnostics$parameters$status[1L],
-      "; eta0", x$diagnostics$parameters$status[2L], "\n")
+  status <- x$diagnostics$parameters$status
+  cat("  parameter status: lambda", status[seq_along(x$selected_lambda)],
+      "; eta0", status[length(status)], "\n")
   cat("  converged:", isTRUE(x$converged), "\n")
   invisible(x)
 }

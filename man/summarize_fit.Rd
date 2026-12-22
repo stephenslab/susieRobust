@@ -17,7 +17,8 @@ leave as \code{NULL} to summarize the public fit.}
 \value{
 A one-row data frame with method, lambda, eta0, model component count,
 reported credible-set count, convergence, purity reference, and fallback
-status. If \code{causal} is supplied, also report the fraction of causal variants
+status. For IW-bins, \code{lambda} is a list column containing the vector
+of weights. If \code{causal} is supplied, also report the fraction of causal variants
 in the set union, whether all are covered, and the number of sets containing
 no causal variant. Detailed diagnostics remain in \code{object$diagnostics}.
 }

@@ -82,19 +82,34 @@ iw_purity_reference <- function(method_fit, R0, purity_matrix = "R0",
                                 materialize = TRUE) {
   purity_matrix <- match.arg(purity_matrix, c("R0", "Rbar", "Rhat"))
   core <- method_fit$fit
-  coefficients <- switch(purity_matrix,
-    R0 = c(1, 0, 0),
-    Rbar = c(1 - core$lambda, core$lambda, 0),
-    Rhat = {
-      scale <- max(core$eta0, core$N)
-      c(core$eta0 / scale * (1 - core$lambda),
-        core$eta0 / scale * core$lambda, core$N / scale)
-    })
-  diagonal <- coefficients[1] * diag(R0) + coefficients[2] + coefficients[3] * core$v^2
+  U <- weights <- NULL
+  reference <- R0
+  if (purity_matrix == "R0") {
+    coefficients <- c(1, 0, 0)
+    diagonal <- diag(R0)
+  } else {
+    scale <- max(core$eta0, core$N)
+    a <- if (purity_matrix == "Rbar") 1 else core$eta0 / scale
+    b <- if (purity_matrix == "Rbar") 0 else core$N / scale
+    if (is.null(method_fit$bins)) {
+      coefficients <- c(a * (1 - core$lambda), a * core$lambda, b)
+      diagonal <- coefficients[1] * diag(R0) + coefficients[2] + b * core$v^2
+    } else if (!is.null(core$Rbar)) {
+      reference <- core$Rbar
+      coefficients <- c(a, 0, b)
+      diagonal <- a * diag(reference) + b * core$v^2
+    } else {
+      U <- method_fit$bins$U
+      weights <- iw_bin_weights(method_fit$bins, core$lambda)
+      coefficients <- c(a, a * core$lambda[1L], b)
+      diagonal <- a * iw_bin_diagonal(method_fit$bins, core$lambda) + b * core$v^2
+    }
+  }
   if (any(!is.finite(diagonal)) || any(diagonal <= 0)) {
     stop("The chosen purity matrix must have finite entries and a positive diagonal")
   }
-  operator <- structure(list(reference = R0, v = core$v, coefficients = coefficients,
+  operator <- structure(list(reference = reference, v = core$v, coefficients = coefficients,
+    U = U, weights = weights,
     inverse_sd = 1 / sqrt(diagonal)), class = "iw_ld_operator")
   if (materialize) operator[, , drop = FALSE] else operator
 }
@@ -111,7 +126,11 @@ dim.iw_ld_operator <- function(x) dim(x$reference)
   ii <- seq_len(nrow(x$reference))[i]
   jj <- seq_len(ncol(x$reference))[j]
   a <- x$coefficients
-  block <- x$reference[i, j, drop = FALSE]
+  block <- if (is.null(x$U)) x$reference[i, j, drop = FALSE] else {
+    value <- x$U[ii, , drop = FALSE] %*% (x$weights * t(x$U[jj, , drop = FALSE]))
+    dimnames(value) <- dimnames(x$reference[i, j, drop = FALSE])
+    value
+  }
   if (a[1] != 1) block <- a[1] * block
   if (a[2] != 0) block <- block + a[2] * outer(ii, jj, `==`)
   if (a[3] != 0) block <- block + a[3] * outer(x$v[i], x$v[j])

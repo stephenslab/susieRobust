@@ -9,7 +9,7 @@ iw_piw_get_pip <- function(res, prior_tol = 1e-9) {
 
 iw_piw_get_cs <- function(res, Xcorr, coverage = 0.95, min_abs_corr = 0.5,
                           n_purity = ncol(Xcorr), check_symmetric = TRUE) {
-  # All pairwise correlations are evaluated, including for lazy LD blocks.
+  # Retained sets always use all pairwise correlations, including for lazy LD blocks.
   # n_purity is accepted for compatibility with existing internal callers.
   if (check_symmetric && !isSymmetric(Xcorr)) Xcorr <- (Xcorr + t(Xcorr)) / 2
   alpha <- as.matrix(res$alpha)
@@ -27,6 +27,12 @@ iw_piw_get_cs <- function(res, Xcorr, coverage = 0.95, min_abs_corr = 0.5,
   mass <- vapply(seq_along(cs), function(i) sum(alpha[indices[i], cs[[i]]]), numeric(1))
   purity <- t(vapply(cs, function(set) {
     if (length(set) == 1L) return(c(1, 1, 1))
+    # A single failing pair proves impurity. Avoid a large square block for
+    # diffuse components when one row of the reference already rules them out.
+    if (inherits(Xcorr, "iw_ld_operator") && length(set) > 32L && min_abs_corr > 0 &&
+        any(abs(Xcorr[set[1L], set[-1L], drop = FALSE]) < min_abs_corr)) {
+      return(c(0, 0, 0))
+    }
     block <- abs(Xcorr[set, set, drop = FALSE])
     values <- block[upper.tri(block)]
     c(min(values), sum(values) / length(values), stats::median(values))
