@@ -20,7 +20,7 @@ test_that("IW null likelihood is accurate across the full concentration range", 
 })
 
 test_that("IW null likelihood preserves finite-difference gradients near 1e8", {
-  h <- 1e-4 # Same log-parameter step as the optimizer and stationarity check.
+  h <- 1e-4 # Same log-parameter step as the independent stationarity check.
   for (J in c(2, 14, 500)) {
     reference <- list(quadratic_form = .05, log_determinant = -.3 * J)
     for (eta0 in c(1e4, 1e6, 1e8)) {

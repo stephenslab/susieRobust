@@ -14,14 +14,15 @@ iw_optimize_parameters <- function(
     expected_b_squared = iw_second_moment_identity(effects),
     expected_v_b_squared = iw_second_moment_along_v(effects, v))
 
-  # Use comparable relative steps for eta0 and shrinkage. The default optim
-  # difference of 0.001 on raw lambda is as large as many fitted lambdas.
   # A numerical offset supports an exact zero lower bound without changing
   # the model or its admissible lambda interval.
   lambda_offset <- if (lambda_min > 0) 0 else 1e-6
   objective_evaluations <- 0L
 
+  # L-BFGS-B asks for the value and gradient at the same point.
+  last <- value <- NULL
   evaluate <- function(parameters) {
+    if (identical(parameters, last)) return(value)
     objective_evaluations <<- objective_evaluations + 1L
     eta0 <- if (free[1L]) {
       min(max(exp(parameters[1L]), eta0_bounds[1L]), eta0_bounds[2L])
@@ -29,13 +30,22 @@ iw_optimize_parameters <- function(
     lambda <- if (free[2L]) {
       min(max(exp(parameters[2L]) - lambda_offset, lambda_min), lambda_max)
     } else lambda_fixed
-    iw_profiled_objective(eta0, lambda, v, N, reference_spectrum,
-                          posterior_moments)
+    value <<- iw_profiled_objective(eta0, lambda, v, N, reference_spectrum,
+                                    posterior_moments)
+    last <<- parameters
+    value
   }
 
   negative_objective <- function(parameters) {
     value <- evaluate(parameters)$objective
     if (is.finite(value)) -value else 1e100
+  }
+
+  negative_gradient <- function(parameters) {
+    fit <- evaluate(expand_parameters(parameters))
+    if (!is.finite(fit$objective)) return(numeric(sum(free)))
+    # The first score is already in log eta0 coordinates.
+    -(fit$gradient * c(1, fit$lambda + lambda_offset))[free]
   }
 
   log_eta0_bounds <- log(eta0_bounds)
@@ -70,7 +80,7 @@ iw_optimize_parameters <- function(
   ]
 
   control <- utils::modifyList(
-    list(maxit = 100L, factr = 1e7, ndeps = c(1e-4, 1e-4)),
+    list(maxit = 100L, factr = 1e7),
     optimizer_control
   )
   # Keep the two-dimensional convention for controls, but optimize only free
@@ -101,6 +111,7 @@ iw_optimize_parameters <- function(
       stats::optim(
         par = start[free],
         fn = function(parameters) negative_objective(expand_parameters(parameters)),
+        gr = negative_gradient,
         method = "L-BFGS-B",
         lower = lower[free],
         upper = upper[free],

@@ -198,8 +198,9 @@ spectrum. Shared setup time is recorded in `spectrum_elapsed_seconds` and
 included in the multi-start `elapsed_seconds`; individual candidate timings
 exclude the shared setup. No posterior or optimizer state is shared.
 
-`iw_fit()` validates the core inputs and initializes L single-effect
-factors from their priors. Each effect stores its
+The driver validates the core inputs once and sets the initial concentration
+for each start. Direct calls to `iw_fit()` validate their own inputs.
+Every start initializes L single-effect factors from their priors. Each effect stores its
 assignment probabilities `alpha`, conditional means `mu`, variances, second
 moments, and the unconditional mean `alpha * mu`.
 
@@ -230,6 +231,13 @@ s_{\ell j}^2 = \left(V_\ell^{-1}+N\widehat R_{jj}\right)^{-1},
 prior weights and single-effect log Bayes factors. The total mean is updated
 immediately after each effect, so this is a sequential coordinate sweep.
 
+Scalar IW caches each product `R0 %*% m`. For numerical rank r below
+half the number of variants p, it caches U and the weighted transpose
+`diag(d) %*% t(U)` once across starts and applies two rectangular products.
+The multiplication cutoff is `min(1e-9, p * .Machine$double.eps * max(1, max(abs(d))))`.
+The likelihood retains all positive eigenvalues. Fixed zero shrinkage
+and negative eigenvalues beyond the multiplication cutoff use dense products.
+
 ### 3. Update effect prior variances
 
 When enabled, each prior variance becomes its posterior expected squared
@@ -259,9 +267,10 @@ Parameter evaluations therefore avoid repeatedly factorizing the full matrix.
 The scalar optimizer uses bounded L-BFGS-B on `log(eta0)` and `log(lambda)`. If the
 lambda lower bound is zero, the numerical coordinate is
 `log(lambda + 1e-6)` while the original parameter bounds remain exact.
-Finite-difference steps default to `1e-4` in log coordinates. The current
-iterate and additional starts protect against a poor single initialization;
-this remains a local numerical search, not a global-optimality certificate.
+The optimizer reuses the objective and analytic score at each point and
+applies the chain rule to the shifted lambda coordinate. It retains an
+independent finite-difference stationarity check after selection. Multiple
+starting points reduce sensitivity to the initial values.
 
 Only free coordinates are passed to the optimizer. Both fixed parameters
 bypass numerical optimization entirely. A feasible directional-derivative
@@ -282,8 +291,8 @@ distance in units of the peak width `(shape^2 + chi)^(-1/4)`. This avoids
 overflow in high-order Bessel functions and resolves narrow peaks at large
 `eta0`. At zero tilt it returns the exact chi-square values.
 
-The scalar optimizer requests only the log normalizer. The binned optimizer
-also uses the inverse moment and shape derivative for its analytic gradient.
+Both optimizers use the inverse moment and shape derivative for their
+analytic gradients. The selected inverse moment is reused in the next sweep.
 
 IW accepts only finite concentrations, so its loop needs no separate
 infinite-concentration branch. Large finite concentrations retain the stable

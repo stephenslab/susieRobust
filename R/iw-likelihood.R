@@ -5,8 +5,11 @@
 # q(b) is fixed; its three quadratic moments are cached by the caller.
 iw_profiled_objective <- function(
     eta0, lambda, v, N, reference_spectrum, posterior_moments) {
-  reference <- iw_reference_summary(reference_spectrum, lambda)
-  if (is.null(reference)) return(list(objective = -Inf))
+  d <- reference_spectrum$eigenvalues
+  r <- (1 - lambda) * d + lambda
+  if (any(r <= 0)) return(list(objective = -Inf))
+  projected <- reference_spectrum$projected_v_squared / r
+  reference <- list(quadratic_form = sum(projected), log_determinant = sum(log(r)))
 
   expected_b_Rbar_b <-
     (1 - lambda) * posterior_moments$expected_b_R0_b +
@@ -14,11 +17,18 @@ iw_profiled_objective <- function(
   chi <- max(0, N * (
     eta0 * expected_b_Rbar_b + N * posterior_moments$expected_v_b_squared))
   shape <- (eta0 + 3) / 2
-  log_integral <- iw_gig_log_integral(shape, chi)
+  gig <- iw_gig_centered(shape, chi)
+  log_integral <- gig[1L]
+  Q <- N * reference$quadratic_form
+  slope <- posterior_moments$expected_b_squared - posterior_moments$expected_b_R0_b
+  gradient <- iw_profiled_gradient(eta0, N, expected_b_Rbar_b, slope, gig, d, r,
+                                   N * projected, Q, log1p(Q / eta0))
   objective <- iw_log_null_t(v, N, eta0, reference) + log_integral
 
   list(
     objective = objective,
+    inverse_omega_mean = gig[2L],
+    gradient = gradient,
     eta0 = eta0,
     lambda = lambda,
     shape = shape,
@@ -30,6 +40,30 @@ iw_profiled_objective <- function(
     expected_v_b_squared = posterior_moments$expected_v_b_squared,
     reference = reference
   )
+}
+
+# Score in log eta0 and ordinary lambda coordinates for both IW models.
+# w contains the contributions to Q = N v' Rbar^{-1} v. The slope is
+# d E[b' Rbar b] / d lambda with the current effect factors held fixed.
+iw_profiled_gradient <- function(eta0, N, ref, slope, gig, d, r, w, Q, log_term,
+                                 groups = NULL) {
+  p <- length(d)
+  factor <- (eta0 + p + 2) / (eta0 + Q)
+  eta_score <- 0.5 * (eta0 * (iw_digamma_diff((eta0 + 2) / 2, p / 2) -
+    log_term + gig[3L] - N * ref * gig[2L]) - p + factor * Q)
+  terms <- (factor * w - 1) * (1 - d) / r
+  # Sum each bin separately to avoid cancellation against the null space.
+  sums <- if (is.null(groups)) sum(terms) else
+    vapply(groups, function(i) sum(terms[i]), 0, USE.NAMES = FALSE)
+  c(eta_score, 0.5 * (sums - N * eta0 * gig[2L] * slope))
+}
+
+# psi(x + h) - psi(x), avoiding subtraction of nearly equal values before
+# multiplication by eta0. Above 10^4 the omitted x^-4 term is below 1e-18.
+iw_digamma_diff <- function(x, h) {
+  y <- x + h
+  if (x < 1e4) return(digamma(y) - digamma(x))
+  log1p(h / x) + (h / x) / y * (0.5 + (1 / x + 1 / y) / 12)
 }
 
 iw_log_null_t <- function(
@@ -110,6 +144,18 @@ iw_prepare_reference_spectrum <- function(
       spectrum$eigenvalues[eigenvalues < 1e-9] <- 0
     }
     spectrum$bins <- iw_bin_design(spectrum$eigenvalues, decomposition$vectors, eigen_bins)
+  } else if (is.null(lambda_fixed) || lambda_fixed > 0) {
+    # Two rectangular products cost about 2pr versus p^2. Discard
+    # roundoff only for multiplication, keeping every eigenvalue in the
+    # likelihood (including tiny positive values at fixed lambda = 0).
+    p <- length(eigenvalues)
+    cutoff <- min(1e-9, p * .Machine$double.eps * scale)
+    keep <- which(eigenvalues > cutoff)
+    if (2 * length(keep) < p && min(decomposition$values) >= -cutoff) {
+      U <- decomposition$vectors[, keep, drop = FALSE]
+      # Cache diag(d) U' once so each sweep uses two ordinary products.
+      spectrum$low_rank <- list(U = U, weighted_t = eigenvalues[keep] * t(U))
+    }
   }
   if (record_timing) {
     spectrum$timing <- list(

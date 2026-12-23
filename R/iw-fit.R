@@ -64,6 +64,7 @@ iw_fit <- function(
     )
   }
   bins <- reference_spectrum$bins
+  low_rank <- reference_spectrum$low_rank
   reference_diagonal <- diag(R0)
   # Cache R0 m_l in the scalar model, U_+' m_l in the binned model.
   cache_size <- if (is.null(bins)) number_of_variants else ncol(bins$U)
@@ -113,10 +114,13 @@ iw_fit <- function(
         inverse_omega_mean = inverse_omega_mean,
         prior_weights = prior_weights
       )
-      updated_reference_mean <- if (is.null(bins)) {
-        as.numeric(R0 %*% effects[[effect_index]]$mean)
+      m <- effects[[effect_index]]$mean
+      updated_reference_mean <- if (!is.null(bins)) {
+        as.numeric(crossprod(bins$U, m))
+      } else if (!is.null(low_rank)) {
+        as.numeric(low_rank$U %*% (low_rank$weighted_t %*% m))
       } else {
-        as.numeric(crossprod(bins$U, effects[[effect_index]]$mean))
+        as.numeric(R0 %*% m)
       }
       total_reference_mean <- other + updated_reference_mean
       reference_means[[effect_index]] <- updated_reference_mean
@@ -162,8 +166,7 @@ iw_fit <- function(
     shape <- optimized$shape
     chi <- optimized$chi
     log_integral <- optimized$log_integral
-    inverse_omega_mean <- if (is.null(bins)) iw_gig_inverse_omega_mean(shape, chi) else
-      optimized$inverse_omega_mean
+    inverse_omega_mean <- optimized$inverse_omega_mean
     omega_kl <- iw_gig_chisq_kl(chi, inverse_omega_mean, log_integral)
 
     # 6. Evaluate the full ELBO and check the relative improvement.

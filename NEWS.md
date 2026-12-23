@@ -1,5 +1,8 @@
 # susieRobust (development version)
 
+- Speed up scalar `susie_iw()` with analytic gradients, shared validation
+  across starts and low-rank LD products when the numerical rank is below
+  half the number of variants. The likelihood keeps all positive eigenvalues.
 - Return one log Bayes factor per single effect in `susie_iw()$lbf`.
   The full IW vector remains in `raw_fit$lbf` after SER fallback (#1).
 - Add optional spectral shrinkage to `susie_iw()`. Use `eigen_bins = 5` or

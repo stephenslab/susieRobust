@@ -79,25 +79,12 @@ iw_bin_target <- function(spectrum, N, moments) {
     shape <- (eta0 + 3) / 2
     gig <- iw_gig_centered(shape, chi)
     log_term <- log1p(Q / eta0)
-    factor <- (eta0 + p + 2) / (eta0 + Q)
     objective <- constant - lbeta((eta0 + 2) / 2, p / 2) - p / 2 * log(eta0) -
       0.5 * (sum(log(r)) + (eta0 + p + 2) * log_term) + gig[1L]
-    eta_score <- 0.5 * (eta0 * (iw_digamma_diff((eta0 + 2) / 2, p / 2) -
-      log_term + gig[3L] - N * ref * gig[2L]) - p + factor * Q)
-    # A large null-space score can swamp later bins in a cumulative sum.
-    terms <- (factor * w - 1) * (1 - d) / r
-    sums <- vapply(groups, function(i) sum(terms[i]), 0, USE.NAMES = FALSE)
-    lambda_score <- 0.5 * (sums - N * eta0 * gig[2L] * moments$slope)
+    gradient <- iw_profiled_gradient(eta0, N, ref, moments$slope, gig, d, r, w,
+                                     Q, log_term, groups)
     list(objective = objective, eta0 = eta0, lambda = lambda, shape = shape, chi = chi,
          log_integral = gig[1L], inverse_omega_mean = gig[2L],
-         gradient = c(eta_score, lambda_score))
+         gradient = gradient)
   }
-}
-
-# psi(x + h) - psi(x), avoiding subtraction of nearly equal values before
-# multiplication by eta0. Above 10^4 the omitted x^-4 term is below 1e-18.
-iw_digamma_diff <- function(x, h) {
-  y <- x + h
-  if (x < 1e4) return(digamma(y) - digamma(x))
-  log1p(h / x) + (h / x) / y * (0.5 + (1 / x + 1 / y) / 12)
 }

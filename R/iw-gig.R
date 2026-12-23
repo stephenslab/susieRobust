@@ -20,7 +20,6 @@ iw_gig_chisq_kl <- function(
 # Return log Z, E[1/omega] and E[log(omega/2)] - digamma(a), where the
 # expectations are under the tilted distribution. These give d log Z / d chi
 # (minus half the inverse moment) and d log Z / d a (the last entry).
-# The scalar optimizer requests just log Z.
 iw_gig_centered <- local({
   # Trapezoid grids in units of peak width. The left tail of the inverse
   # moment decays slowest at the IW shape limit a = 1.5 and chi near zero.

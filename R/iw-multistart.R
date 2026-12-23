@@ -35,12 +35,9 @@ iw_fit_multistart <- function(fit_args, R0_eigen = NULL, check_R0_eigen = FALSE)
     args$eta0_init <- starts[i]
     args$reference_spectrum <- reference_spectrum
     args$return_R <- FALSE
-    if (inputs$eigen_bins > 1L) {
-      # Only eta0 differs across starts. Avoid validating and copying a
-      # dense reference matrix four more times in the binned fit.
-      args$prepared_inputs <- inputs
-      args$prepared_inputs$eta0 <- initial[i]
-    }
+    # Only the concentration changes. Share validated inputs, never posteriors.
+    args$prepared_inputs <- inputs
+    args$prepared_inputs$eta0 <- initial[i]
     if (isTRUE(fit_args$verbose)) {
       message(sprintf("IW initialization %d/%d: eta0_init=%.6g", i, n, initial[i]))
     }
