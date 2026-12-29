@@ -24,6 +24,25 @@ plot_pip(fit, legend_position = "topleft")
 Supply marginal associations `v`, reference LD `R0`, and GWAS sample size `N`.
 You can also supply Wald z-scores through `z`.
 
+### Double shrinkage
+
+Use the reference panel size `N0` to estimate the Ledoit-Wolf eigenvalues.
+Then use the association data to learn a second weight toward the identity.
+
+```r
+R0 <- d$R0
+N0 <- d$simulation$N0
+R_LW <- ledoit_wolf(R0, N0)
+fit <- susie_iw(v = d$v, R0 = R_LW, N = d$N,
+                lambda_min = 0, purity_matrix = R0)
+fit$selected_lambda
+```
+
+Pass `R_LW` directly to keep its estimated diagonal. The fitted mean is
+`(1 - lambda) * R_LW + lambda * I`. Setting `lambda_min = 0` allows the fit
+to choose the Ledoit-Wolf estimate alone. The original `R0` determines
+credible-set purity and the single-effect fallback decision.
+
 ### Optional spectral shrinkage
 
 The default `eigen_bins = 1` estimates a single shrinkage weight. IW-bins learns

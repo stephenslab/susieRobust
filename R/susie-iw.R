@@ -18,7 +18,8 @@
 #'   summary statistics and \code{R0}.
 #' 
 #' @param R0 Symmetric positive-semidefinite J-by-J reference LD correlation
-#'   matrix with unit diagonal. J must be at least two.
+#'   matrix with unit diagonal, or the unnormalized estimate returned by
+#'   [ledoit_wolf()]. J must be at least two.
 #' 
 #' @param R0_eigen Optional full eigendecomposition of `R0`, as returned by
 #'   `eigen(R0, symmetric = TRUE)`, with `values` of length J and a J-by-J
@@ -76,6 +77,10 @@
 #' @param purity_matrix Reference for purity: `"R0"` (default), `"Rbar"`, or
 #'   `"Rhat"`. These use the original reference, the fitted IW mean or
 #'   the fitted IW surrogate, each converted to correlations for purity.
+#'   Alternatively supply a J-by-J LD correlation matrix in the same variant
+#'   order. It controls credible-set purity and SER fallback only. For double
+#'   shrinkage, pass the original LD matrix here and the result of
+#'   [ledoit_wolf()] as `R0`.
 #' @param return_R Whether to retain LD matrices in the result (default FALSE).
 #'   If TRUE, `raw_fit` includes `R0`, `Rbar`, and unnormalized `Rhat`.
 #'   Dense fitted matrices are constructed only for the selected fit when TRUE.
@@ -111,7 +116,8 @@
 #'   * `lambda_estimated`, `eta0_estimated`: parameter estimation flags.
 #'   * `selected_Rbar`, `purity_matrix`, and `purity_R`: fitted reference and
 #'     the selected purity rule and correlation matrix. Matrix fields are only
-#'     retained when `return_R = TRUE`.
+#'     retained when `return_R = TRUE`. A supplied purity matrix is labeled
+#'     `"custom"` in `purity_matrix` and `diagnostics$purity$matrix`.
 #'   * `raw_fit`, `raw_alpha`, `raw_pip`, `raw_sets`, `postprocess`: core
 #'     results and any fallback processing.
 #'     When `return_R = TRUE`, `raw_fit$Rhat` stores the unnormalized surrogate
@@ -238,16 +244,29 @@ susie_iw <- function(
   supplied_call <- match.call()
   iw_piw_validate_flag(return_R, "return_R")
   iw_piw_validate_flag(check_R0_eigen, "check_R0_eigen")
-  purity_matrix <- match.arg(purity_matrix, c("R0", "Rbar", "Rhat"))
   iw_piw_validate_scalar(coverage, "coverage", .Machine$double.eps, 1 - .Machine$double.eps)
   iw_piw_validate_scalar(min_abs_corr, "min_abs_corr", 0, 1)
   iw_piw_validate_flag(ser_fallback, "ser_fallback")
   iw_piw_validate_flag(partition_ser, "partition_ser")
   iw_piw_validate_scalar(max_partition_sets, "max_partition_sets", 2, integer = TRUE)
   iw_piw_validate_scalar(min_partition_probability, "min_partition_probability", 0, 1)
+  lw <- inherits(R0, "iw_ledoit_wolf")
   summary_data <- iw_piw_prepare_summary_inputs(
-    v = v, R0 = R0, N = N, z = z
+    v = v, R0 = if (lw) unclass(R0) else R0, N = N, z = z, unit_diagonal = !lw
   )
+  # Reuse the reference correlation operator for a separate purity panel.
+  purity_reference <- summary_data$R0
+  if (is.matrix(purity_matrix)) {
+    purity_reference <- iw_piw_validate_reference_matrix(
+      purity_matrix, length(summary_data$v), name = "purity_matrix")
+    if (max(abs(purity_reference)) > 1 + 1e-6) {
+      stop("purity_matrix correlations must be in [-1, 1]")
+    }
+    purity_matrix <- "custom"
+    purity_rule <- "R0"
+  } else {
+    purity_rule <- purity_matrix <- match.arg(purity_matrix, c("R0", "Rbar", "Rhat"))
+  }
   method_fit <- iw_fit_multistart(list(
     v = summary_data$v,
     R0 = summary_data$R0,
@@ -304,7 +323,7 @@ susie_iw <- function(
     diagnostics$bins <- list(index = bins$bin, size = bins$size, d = d, r = r,
                              diagonal = iw_bin_diagonal(bins, method_fit$selected_lambda))
   }
-  purity_R <- iw_purity_reference(method_fit, summary_data$R0, purity_matrix, materialize = FALSE)
+  purity_R <- iw_purity_reference(method_fit, purity_reference, purity_rule, materialize = FALSE)
   result <- iw_finalize_public_fit(
     method_fit = method_fit,
     v = summary_data$v,

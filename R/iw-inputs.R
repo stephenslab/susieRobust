@@ -115,7 +115,9 @@ iw_prepare_inputs <- function(
 iw_validate_inputs <- function(
     v, R0, N, L, lambda_min, lambda_max, eta0_bounds) {
   iw_piw_validate_summary_vector(v, "v")
-  R0 <- iw_piw_validate_reference_matrix(R0, length(v))
+  # The public interface checks the input type before passing the numeric
+  # matrix to the core. A Ledoit-Wolf estimate can have non-unit diagonal.
+  R0 <- iw_piw_validate_reference_matrix(R0, length(v), unit_diagonal = FALSE)
   iw_piw_validate_scalar(N, "N", lower = 0)
   v <- as.numeric(v)
   R0 <- as.matrix(R0)

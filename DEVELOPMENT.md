@@ -39,6 +39,7 @@ inference or silently recomputing credible sets.
 
 | Export | Contract |
 |---|---|
+| `ledoit_wolf()` | Estimate unnormalized LD from a centered reference panel for IW |
 | `susie_iw()` | Fit IW and apply its reporting policy; return a `susie_iw`/`susie` object |
 | `susie_piw()` | Compare PIW candidates and retain the selected RSS posterior; return a `susie_piw`/`susie` object |
 | `credible_sets()` | Extract the stored credible-set membership vectors |
@@ -57,6 +58,7 @@ objects use `susie_piw` and store candidate details only under `$piw`.
 | File | Responsibility |
 |---|---|
 | [susie-iw.R](R/susie-iw.R) | Public interface, documentation, and orchestration of fitting and reporting |
+| [iw-ledoit-wolf.R](R/iw-ledoit-wolf.R) | Analytical nonlinear shrinkage of reference eigenvalues |
 | [iw-multistart.R](R/iw-multistart.R) | Independent concentration initializations, convergence-aware ELBO selection, and candidate diagnostics |
 | [iw-fit.R](R/iw-fit.R) | Coordinate-ascent loop, single-effect update, initialization, and effect KL |
 | [iw-inputs.R](R/iw-inputs.R) | IW input normalization, fixed-parameter precedence, and parameter domains |
@@ -112,7 +114,11 @@ stays with public functions and generates the corresponding `man/` pages.
 
 The model uses the marginal association vector `v = X'y/N`, with standardized
 genotypes and phenotype variance one. `R0` must be a symmetric positive
-semidefinite correlation matrix. Variant order and effect-allele orientation
+semidefinite correlation matrix for ordinary LD inputs. IW also accepts
+the matrix returned by `ledoit_wolf()`. The public interface recognizes
+its `iw_ledoit_wolf` class and passes the numeric matrix to the core,
+preserving its positive diagonal. A separate correlation matrix supplied
+as `purity_matrix` controls reporting and SER fallback. Variant order and effect-allele orientation
 must already agree with the summary statistics. The package validates matrix
 structure; it does not align variants or infer allele flips.
 
@@ -190,7 +196,7 @@ fitting; summaries and optional traces do not duplicate dense LD matrices.
 
 ### 1. Initialize the variational factors
 
-The multi-start driver computes the spectrum of the normalized R0 and the
+The multi-start driver computes the spectrum of the symmetrized R0 and the
 squared projections of v once, then passes this call-local cache to every
 `iw_fit()` invocation. It is never reused for another locus or association
 vector. A direct internal core call without the cache computes its own

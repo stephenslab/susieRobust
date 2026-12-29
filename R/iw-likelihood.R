@@ -112,20 +112,7 @@ iw_prepare_reference_spectrum <- function(
     decomposition <- iw_compute_reference_eigen(R0)
     if (record_timing) eigen_elapsed <- iw_elapsed_time() - started
   }
-  eigenvalues <- decomposition$values
-  scale <- max(1, max(abs(eigenvalues)))
-  tolerance <- sqrt(.Machine$double.eps) * scale
-
-  if (min(eigenvalues) < -tolerance) {
-    stop(sprintf(
-      paste0(
-        "R0 is not positive semidefinite: its smallest eigenvalue is %.4g. ",
-        "Repair R0 before fitting."
-      ),
-      min(eigenvalues)
-    ))
-  }
-  eigenvalues[eigenvalues < 0] <- 0
+  eigenvalues <- iw_check_reference_values(decomposition$values)
   if (supplied && check_R0_eigen) {
     iw_check_reference_eigen(R0, eigenvalues, decomposition$vectors)
   }
@@ -149,6 +136,7 @@ iw_prepare_reference_spectrum <- function(
     # roundoff only for multiplication, keeping every eigenvalue in the
     # likelihood (including tiny positive values at fixed lambda = 0).
     p <- length(eigenvalues)
+    scale <- max(1, max(eigenvalues))
     cutoff <- min(1e-9, p * .Machine$double.eps * scale)
     keep <- which(eigenvalues > cutoff)
     if (2 * length(keep) < p && min(decomposition$values) >= -cutoff) {
@@ -164,6 +152,23 @@ iw_prepare_reference_spectrum <- function(
       eigendecomposition_source = if (supplied) "supplied" else "computed")
   }
   spectrum
+}
+
+iw_check_reference_values <- function(eigenvalues) {
+  scale <- max(1, max(abs(eigenvalues)))
+  tolerance <- sqrt(.Machine$double.eps) * scale
+
+  if (min(eigenvalues) < -tolerance) {
+    stop(sprintf(
+      paste0(
+        "R0 is not positive semidefinite: its smallest eigenvalue is %.4g. ",
+        "Repair R0 before fitting."
+      ),
+      min(eigenvalues)
+    ))
+  }
+  eigenvalues[eigenvalues < 0] <- 0
+  eigenvalues
 }
 
 # Three fixed probes cost O(J^2), do not touch the RNG, and catch many (not all)

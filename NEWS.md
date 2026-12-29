@@ -1,5 +1,8 @@
 # susieRobust (development version)
 
+- Add `ledoit_wolf(R0, N0)` for unnormalized nonlinear shrinkage. Pass the
+  result to `susie_iw()` with `lambda_min = 0` for double shrinkage.
+  Supply raw LD as `purity_matrix` to assess credible sets and SER fallback.
 - Speed up scalar `susie_iw()` with analytic gradients, shared validation
   across starts and low-rank LD products when the numerical rank is below
   half the number of variants. The likelihood keeps all positive eigenvalues.

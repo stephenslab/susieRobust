@@ -44,13 +44,14 @@ susie_iw(
 should be \code{v = drop(t(X) \%*\% y)/N}, where \code{X} and
 \code{y} are the centered and rescaled versions of the X, y
 inputs to \code{susieR::susie()}, \code{X = scale(X,center
-  = TRUE,scale = TRUE)}, \code{y = scale(y,center = TRUE,scale =
-  TRUE).} Supply exactly one of \code{v} and \code{z}; variants must
+= TRUE,scale = TRUE)}, \code{y = scale(y,center = TRUE,scale =
+TRUE).} Supply exactly one of \code{v} and \code{z}; variants must
 have the same order and effect-allele orientation in the
 summary statistics and \code{R0}.}
 
 \item{R0}{Symmetric positive-semidefinite J-by-J reference LD correlation
-matrix with unit diagonal. J must be at least two.}
+matrix with unit diagonal, or the unnormalized estimate returned by
+\code{\link[=ledoit_wolf]{ledoit_wolf()}}. J must be at least two.}
 
 \item{N}{GWAS sample size. Must exceed two when \code{z} is supplied.}
 
@@ -123,7 +124,11 @@ A scalar applies to all bins. Fixed eta0 must be positive and finite.}
 
 \item{purity_matrix}{Reference for purity: \code{"R0"} (default), \code{"Rbar"}, or
 \code{"Rhat"}. These use the original reference, the fitted IW mean or
-the fitted IW surrogate, each converted to correlations for purity.}
+the fitted IW surrogate, each converted to correlations for purity.
+Alternatively supply a J-by-J LD correlation matrix in the same variant
+order. It controls credible-set purity and SER fallback only. For double
+shrinkage, pass the original LD matrix here and the result of
+\code{\link[=ledoit_wolf]{ledoit_wolf()}} as \code{R0}.}
 
 \item{return_R}{Whether to retain LD matrices in the result (default FALSE).
 If TRUE, \code{raw_fit} includes \code{R0}, \code{Rbar}, and unnormalized \code{Rhat}.
@@ -172,7 +177,8 @@ summary, trace and start history are list columns for multiple bins.
 \item \code{lambda_estimated}, \code{eta0_estimated}: parameter estimation flags.
 \item \code{selected_Rbar}, \code{purity_matrix}, and \code{purity_R}: fitted reference and
 the selected purity rule and correlation matrix. Matrix fields are only
-retained when \code{return_R = TRUE}.
+retained when \code{return_R = TRUE}. A supplied purity matrix is labeled
+\code{"custom"} in \code{purity_matrix} and \code{diagnostics$purity$matrix}.
 \item \code{raw_fit}, \code{raw_alpha}, \code{raw_pip}, \code{raw_sets}, \code{postprocess}: core
 results and any fallback processing.
 When \code{return_R = TRUE}, \code{raw_fit$Rhat} stores the unnormalized surrogate
