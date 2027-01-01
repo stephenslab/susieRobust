@@ -86,12 +86,23 @@ iw_purity_reference <- function(method_fit, R0, purity_matrix = "R0",
   reference <- R0
   if (purity_matrix == "R0") {
     coefficients <- c(1, 0, 0)
+    # Mixture always takes raw correlations. Preserve their off-diagonal
+    # values for purity ties when diag(R0) differs from one by roundoff.
     diagonal <- diag(R0)
+    if (!is.null(method_fit$mixture) && max(abs(diagonal - 1)) < 1e-12) {
+      diagonal[] <- 1
+    }
   } else {
     scale <- max(core$eta0, core$N)
     a <- if (purity_matrix == "Rbar") 1 else core$eta0 / scale
     b <- if (purity_matrix == "Rbar") 0 else core$N / scale
-    if (is.null(method_fit$bins)) {
+    if (!is.null(method_fit$mixture)) {
+      op <- method_fit$mixture
+      U <- op$U
+      weights <- op$weights
+      coefficients <- c(a, a * op$anchor, b)
+      diagonal <- a * op$diagonal + b * core$v^2
+    } else if (is.null(method_fit$bins)) {
       coefficients <- c(a * (1 - core$lambda), a * core$lambda, b)
       diagonal <- coefficients[1] * diag(R0) + coefficients[2] + b * core$v^2
     } else if (!is.null(core$Rbar)) {

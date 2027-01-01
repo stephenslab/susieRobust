@@ -25,6 +25,11 @@ iw_build_result <- function(
     estimated = c(!optimized$lambda_boundary %in% c("fixed", "empty", "flat"),
                   is.null(inputs$eta0_fixed)),
     status = c(optimized$lambda_boundary, optimized$eta0_boundary))
+  if (!is.null(optimized$w)) {
+    parameter_diagnostics <- rbind(parameter_diagnostics, data.frame(
+      parameter = "w_mix", value = optimized$w, estimated = TRUE,
+      status = optimized$weight_boundary))
+  }
   diagnostics <- list(
     converged = converged,
     posterior = list(converged = posterior_converged, criterion = "relative_elbo",
@@ -91,6 +96,7 @@ iw_build_result <- function(
     diagnostics = diagnostics,
     call = supplied_call
   )
+  if (!is.null(optimized$w)) result$w_mix <- result$fit$w_mix <- optimized$w
   class(result) <- "collapsed_r_fit"
   result
 }
@@ -121,6 +127,11 @@ iw_iteration_diagnostics <- function(
     stringsAsFactors = FALSE
     )
 
+  if (!is.null(optimized$w)) {
+    row$w_mix <- optimized$w
+    row$weight_status <- optimized$weight_boundary
+    row$inner_starts <- length(optimized$optimizer_results)
+  }
   if (isTRUE(verbose) &&
       (iteration == 1L || iteration %% 10L == 0L)) {
     top_variants <- vapply(effects, function(effect) {

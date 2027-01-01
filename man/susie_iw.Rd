@@ -36,7 +36,9 @@ susie_iw(
   return_R = FALSE,
   R0_eigen = NULL,
   check_R0_eigen = FALSE,
-  eigen_bins = 1L
+  eigen_bins = 1L,
+  mixture = FALSE,
+  N0 = NULL
 )
 }
 \arguments{
@@ -107,7 +109,9 @@ groups need not have the requested \code{coverage}; inspect \code{sets$coverage}
 \item{max_iter, tol}{CAVI iteration limit and relative ELBO tolerance,
 defaulting to 200 per initialization and 1e-4, respectively.}
 
-\item{optimizer_starts}{Number of initial points for the bounded searches.}
+\item{optimizer_starts}{Maximum number of initial points for bounded
+searches. Mixture uses up to three starts on the first sweep and up to
+two on later sweeps.}
 
 \item{optimizer_control}{Named list of numerical optimizer controls.}
 
@@ -158,6 +162,15 @@ decomposition. Ignored when \code{R0_eigen = NULL}.}
 scalar shrinkage. For larger values, the first bin is the numerical null
 space. The remaining bins use empirical quantiles of positive eigenvalues,
 ordered from smallest to largest. See Details.}
+
+\item{mixture}{If TRUE, jointly estimate the weight on linear IW relative
+to the unnormalized \code{\link[=ledoit_wolf]{ledoit_wolf()}} estimate. Supply the raw reference
+correlation matrix as \code{R0}, set \code{N0}, use \code{eigen_bins = 1}, and keep the
+lower bound on lambda (or its fixed value) strictly positive.}
+
+\item{N0}{Reference sample size before centering for \code{mixture = TRUE}.
+Use an integer of at least 14. The rank of \code{R0} must be at most \code{N0 - 1}.
+Leave this argument NULL for other models.}
 }
 \value{
 An object of classes \code{susie_iw} and \code{susie}, containing:
@@ -174,6 +187,10 @@ each eigenvalue's bin \code{index} in decomposition order, bin counts
 \code{size}, numerical eigenvalues \code{d}, fitted eigenvalues \code{r}, and the
 fitted mean's \code{diagonal}. The lambda columns in the
 summary, trace and start history are list columns for multiple bins.
+\item For Mixture, \code{w_mix} is the weight on linear IW. \code{iw$mixture} records
+\code{N0}, numerical rank, the coefficients of LW, raw LD and the identity,
+and the LW and fitted null eigenvalues \code{L0} and \code{g0} (both missing at
+full rank). The start history and iteration traces include \code{w_mix}.
 \item \code{lambda_estimated}, \code{eta0_estimated}: parameter estimation flags.
 \item \code{selected_Rbar}, \code{purity_matrix}, and \code{purity_R}: fitted reference and
 the selected purity rule and correlation matrix. Matrix fields are only
@@ -214,6 +231,17 @@ and continuous estimation of the free mismatch parameters.
 }
 \details{
 By default the inverse-Wishart mean is \code{(1 - lambda) * R0 + lambda * I}.
+
+With \code{mixture = TRUE}, the mean is
+\code{(1 - w) * R_LW + w * ((1 - lambda) * R0 + lambda * I)}.
+Here \code{R_LW} is the unnormalized nonlinear estimate from the same panel.
+The first effect sweep uses linear IW at \code{lambda_init}. Subsequent sweeps
+estimate \code{w} in \verb{[0, 1]} jointly with any free lambda and eta0.
+At \code{w = 0} the mean is purely nonlinear and free lambda is unidentified
+(status \code{flat}). At \code{w = 1} it is linear IW. The bounds apply to lambda.
+There is no additional cap on \code{g0 = (1 - w) * L0 + w * lambda}.
+The default purity and fallback reference remains the raw panel LD.
+
 With \code{eigen_bins > 1}, IW-bins keeps the eigenvectors of \code{R0} and replaces
 each eigenvalue \code{d} in bin \code{b} by \code{d + (1 - d) * lambda[b]}. Values below
 \code{1e-9} belong to the first bin and are treated as zero. Fixing every
@@ -281,6 +309,9 @@ fit$diagnostics$parameters
 binned <- susie_iw(v, R0, 2000, L = 3, eigen_bins = 5, eta0_init = 100)
 binned$selected_lambda
 binned$iw$bins$size
+mix <- susie_iw(v, R0, N = 2000, L = 3, mixture = TRUE, N0 = 100)
+mix$w_mix
+mix$iw$mixture
 }
 \seealso{
 \code{\link[=susie_piw]{susie_piw()}}, \code{\link[=credible_sets]{credible_sets()}}, \code{\link[=summarize_fit]{summarize_fit()}}, \code{\link[=plot_pip]{plot_pip()}}

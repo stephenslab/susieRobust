@@ -57,6 +57,8 @@ objects use `susie_piw` and store candidate details only under `$piw`.
 
 | File | Responsibility |
 |---|---|
+| [iw-mixture.R](R/iw-mixture.R) | Shared LW eigensystem, spectral products, moments and profiled score for Mixture |
+| [iw-mixture-optimization.R](R/iw-mixture-optimization.R) | Bounded joint search and endpoint stationarity for Mixture |
 | [susie-iw.R](R/susie-iw.R) | Public interface, documentation, and orchestration of fitting and reporting |
 | [iw-ledoit-wolf.R](R/iw-ledoit-wolf.R) | Analytical nonlinear shrinkage of reference eigenvalues |
 | [iw-multistart.R](R/iw-multistart.R) | Independent concentration initializations, convergence-aware ELBO selection, and candidate diagnostics |

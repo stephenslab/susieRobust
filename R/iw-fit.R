@@ -64,10 +64,17 @@ iw_fit <- function(
     )
   }
   bins <- reference_spectrum$bins
+  mix <- reference_spectrum$mixture
+  if (!is.null(mix)) {
+    mix_spectrum <- iw_mixture_spectrum(mix, N)
+    w <- 1
+    theta <- c(eta0, .05, .1)
+  }
   low_rank <- reference_spectrum$low_rank
   reference_diagonal <- diag(R0)
-  # Cache R0 m_l in the scalar model, U_+' m_l in the binned model.
-  cache_size <- if (is.null(bins)) number_of_variants else ncol(bins$U)
+  # Cache R0 m_l for scalar IW and U_+' m_l for both spectral models.
+  basis <- if (!is.null(mix)) mix$U else bins$U
+  cache_size <- if (is.null(basis)) number_of_variants else ncol(basis)
   reference_means <- lapply(effects, function(effect) numeric(cache_size))
 
   # Start q(omega) at its
@@ -82,13 +89,23 @@ iw_fit <- function(
   trace_rows <- vector("list", as.integer(max_iter))
 
   for (iteration in seq_len(max_iter)) {
-    total_mean <- Reduce(`+`, lapply(effects, `[[`, "mean"))
-    total_reference_mean <- Reduce(`+`, reference_means)
-    if (is.null(bins)) {
-      diagonal <- (1 - lambda) * reference_diagonal + lambda
+    if (!is.null(mix)) {
+      total_mean <- rowSums(do.call(cbind, lapply(effects, `[[`, "mean")))
+      total_reference_mean <- rowSums(do.call(cbind, reference_means))
+      op <- iw_mixture_operator(mix, w, lambda)
+      diagonal <- op$diagonal
+      weights <- op$weights
+      anchor <- op$anchor
     } else {
-      diagonal <- iw_bin_diagonal(bins, lambda)
-      weights <- iw_bin_weights(bins, lambda)
+      total_mean <- Reduce(`+`, lapply(effects, `[[`, "mean"))
+      total_reference_mean <- Reduce(`+`, reference_means)
+      if (is.null(bins)) {
+        diagonal <- (1 - lambda) * reference_diagonal + lambda
+      } else {
+        diagonal <- iw_bin_diagonal(bins, lambda)
+        weights <- iw_bin_weights(bins, lambda)
+        anchor <- lambda[1L]
+      }
     }
     working_diagonal <- eta0 * diagonal + N * v^2
 
@@ -97,10 +114,10 @@ iw_fit <- function(
       mean_without_effect <- total_mean - effects[[effect_index]]$mean
       old_mean <- effects[[effect_index]]$mean
       other <- total_reference_mean - reference_means[[effect_index]]
-      reference_product <- if (is.null(bins)) {
+      reference_product <- if (is.null(basis)) {
         (1 - lambda) * other + lambda * mean_without_effect
       } else {
-        lambda[1L] * mean_without_effect + drop(bins$U %*% (weights * other))
+        anchor * mean_without_effect + drop(basis %*% (weights * other))
       }
 
       effects[[effect_index]] <- iw_update_effect(
@@ -115,8 +132,8 @@ iw_fit <- function(
         prior_weights = prior_weights
       )
       m <- effects[[effect_index]]$mean
-      updated_reference_mean <- if (!is.null(bins)) {
-        as.numeric(crossprod(bins$U, m))
+      updated_reference_mean <- if (!is.null(basis)) {
+        as.numeric(crossprod(basis, m))
       } else if (!is.null(low_rank)) {
         as.numeric(low_rank$U %*% (low_rank$weighted_t %*% m))
       } else {
@@ -134,9 +151,12 @@ iw_fit <- function(
       }, numeric(1))
     }
 
-    # 4. Hold q(b) fixed and update only free eta0/lambda coordinates,
-    # profiling q(omega). If both are fixed, just evaluate that parameter pair.
-    optimized <- if (!is.null(bins)) {
+    # 4. Hold q(b) fixed and profile q(omega) over free parameters.
+    optimized <- if (!is.null(mix)) {
+      moments <- iw_mixture_moments(mix, effects, do.call(cbind, reference_means), v)
+      iw_optimize_mixture(theta, mix_spectrum, moments, inputs, iteration == 1L,
+                          optimizer_starts, optimizer_control)
+    } else if (!is.null(bins)) {
       moments <- iw_bin_moments(bins, effects, reference_means, v)
       iw_optimize_bins(eta0, lambda, reference_spectrum, N, moments,
                        inputs, optimizer_starts, optimizer_control)
@@ -163,6 +183,10 @@ iw_fit <- function(
     # 5. Update q(omega) and the surrogate covariance for the next sweep.
     eta0 <- optimized$eta0
     lambda <- optimized$lambda
+    if (!is.null(mix)) {
+      w <- optimized$w
+      theta <- c(eta0, w, lambda)
+    }
     shape <- optimized$shape
     chi <- optimized$chi
     log_integral <- optimized$log_integral
@@ -173,7 +197,7 @@ iw_fit <- function(
     negative_effect_kl <- iw_negative_effect_kl(
       effects, prior_variances, prior_weights
     )
-    total_mean <- Reduce(`+`, lapply(effects, `[[`, "mean"))
+    if (is.null(mix)) total_mean <- Reduce(`+`, lapply(effects, `[[`, "mean"))
     elbo[iteration] <- optimized$objective +
       N * sum(v * total_mean) +
       negative_effect_kl
@@ -193,7 +217,9 @@ iw_fit <- function(
     }
   }
 
-  Rbar <- if (isTRUE(return_R)) iw_make_Rbar(R0, lambda, bins) else NULL
+  Rbar <- if (isTRUE(return_R)) {
+    iw_make_Rbar(R0, lambda, bins, if (!is.null(mix)) iw_mixture_operator(mix, w, lambda))
+  } else NULL
   iw_build_result(
     effects, prior_variances, eta0, lambda, Rbar, inverse_omega_mean,
     shape, chi, omega_kl, elbo, trace_rows, inputs, converged, track_fit,

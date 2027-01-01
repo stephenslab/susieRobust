@@ -43,6 +43,27 @@ Pass `R_LW` directly to keep its estimated diagonal. The fitted mean is
 to choose the Ledoit-Wolf estimate alone. The original `R0` determines
 credible-set purity and the single-effect fallback decision.
 
+### Mixture
+
+Supply the original reference correlation matrix and the reference sample
+size before centering. The fit estimates the weight on linear IW together
+with lambda and the concentration.
+
+```r
+mix <- susie_iw(v = d$v, R0 = d$R0, N = d$N,
+                mixture = TRUE, N0 = d$simulation$N0)
+mix$w_mix
+mix$selected_lambda
+mix$iw$mixture
+```
+
+The fitted mean is
+`(1 - w) * R_LW + w * ((1 - lambda) * R0 + lambda * I)`.
+At `w = 1` this is linear IW. At `w = 0` it is the unnormalized Ledoit-Wolf
+estimate and lambda has no effect. The bounds on lambda apply to the linear
+component. For rank-deficient panels, `mix$iw$mixture$g0` gives the fitted
+null-space variance. By default the raw panel determines purity and fallback.
+
 ### Optional spectral shrinkage
 
 The default `eigen_bins = 1` estimates a single shrinkage weight. IW-bins learns

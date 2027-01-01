@@ -23,7 +23,8 @@ credible_sets <- function(fit) {
 #' @return A one-row data frame with method, lambda, eta0, model component count,
 #'   reported credible-set count, convergence, purity reference, and fallback
 #'   status. For IW-bins, `lambda` is a list column containing the vector
-#'   of weights. If `causal` is supplied, also report the fraction of causal variants
+#'   of weights. For Mixture, `w_mix` gives the linear weight.
+#'   If `causal` is supplied, also report the fraction of causal variants
 #'   in the set union, whether all are covered, and the number of sets containing
 #'   no causal variant. Detailed diagnostics remain in `object$diagnostics`.
 #' @seealso [summary.susie_iw()], [credible_sets()]
@@ -59,6 +60,7 @@ summarize_fit <- function(object, postprocessed = NULL, causal = NULL) {
     } else postprocessed$partition_used,
     stringsAsFactors = FALSE
   )
+  if (!is.null(object$w_mix)) result$w_mix <- object$w_mix
   if (!is.null(causal)) {
     covered <- vapply(as.integer(causal), function(j) {
       any(vapply(sets, function(set) j %in% set, logical(1)))

@@ -89,7 +89,7 @@ iw_compute_reference_eigen <- function(R0) eigen(R0, symmetric = TRUE)
 # negative eigenvalue indicates that R0 is not a valid LD matrix.
 iw_prepare_reference_spectrum <- function(
     v, R0, R0_eigen = NULL, check_R0_eigen = FALSE, record_timing = FALSE,
-    eigen_bins = 1L, lambda_fixed = NULL) {
+    eigen_bins = 1L, lambda_fixed = NULL, mixture_N0 = NULL) {
   iw_piw_validate_flag(check_R0_eigen, "check_R0_eigen")
   supplied <- !is.null(R0_eigen)
   eigen_elapsed <- 0
@@ -124,7 +124,10 @@ iw_prepare_reference_spectrum <- function(
     eigenvalues = eigenvalues,
     projected_v_squared = projected_v^2
   )
-  if (eigen_bins > 1L) {
+  if (!is.null(mixture_N0)) {
+    spectrum$mixture <- iw_mixture_design(eigenvalues, decomposition$vectors,
+                                          projected_v, v, mixture_N0)
+  } else if (eigen_bins > 1L) {
     # A fixed common weight specifies exactly the original linear mean.
     # Retain even tiny positive values in that submodel (including lambda=0).
     if (length(unique(lambda_fixed)) != 1L) {
@@ -190,10 +193,13 @@ iw_check_reference_eigen <- function(R0, values, vectors) {
   invisible(NULL)
 }
 
-iw_make_Rbar <- function(R0, lambda, bins = NULL) {
-  if (!is.null(bins)) {
-    Rbar <- tcrossprod(sweep(bins$U, 2L, iw_bin_weights(bins, lambda), "*"), bins$U)
-    diag(Rbar) <- diag(Rbar) + lambda[1L]
+iw_make_Rbar <- function(R0, lambda, bins = NULL, mixture = NULL) {
+  if (!is.null(bins) || !is.null(mixture)) {
+    op <- if (is.null(mixture)) {
+      list(U = bins$U, weights = iw_bin_weights(bins, lambda), anchor = lambda[1L])
+    } else mixture
+    Rbar <- tcrossprod(sweep(op$U, 2L, op$weights, "*"), op$U)
+    diag(Rbar) <- diag(Rbar) + op$anchor
     dimnames(Rbar) <- dimnames(R0)
     return((Rbar + t(Rbar)) / 2)
   }

@@ -4,6 +4,10 @@
 #' @noRd
 print.susie_iw <- function(x, ...) {
   cat("SuSiE-IW (collapsed-R) fit\n")
+  if (!is.null(x$w_mix)) {
+    cat("  linear mixture weight: ", format(x$w_mix),
+        " (", x$diagnostics$parameters$status[3L], ")\n", sep = "")
+  }
   cat("  lambda:", format(x$selected_lambda), "\n")
   cat("  eta0:", format(x$eta0), "\n")
   cat("  reported CS:", length(credible_sets(x)),
@@ -11,7 +15,7 @@ print.susie_iw <- function(x, ...) {
   cat("  purity matrix:", x$purity_matrix, "\n")
   status <- x$diagnostics$parameters$status
   cat("  parameter status: lambda", status[seq_along(x$selected_lambda)],
-      "; eta0", status[length(status)], "\n")
+      "; eta0", status[length(x$selected_lambda) + 1L], "\n")
   cat("  converged:", isTRUE(x$converged), "\n")
   invisible(x)
 }

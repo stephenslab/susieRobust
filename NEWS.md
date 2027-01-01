@@ -1,5 +1,8 @@
 # susieRobust (development version)
 
+- Add `susie_iw(..., mixture = TRUE, N0 = N0)` to learn a mixture of
+  linear IW and unnormalized Ledoit-Wolf LD from the raw reference panel.
+  The fitted linear weight is available as `w_mix`.
 - Add `ledoit_wolf(R0, N0)` for unnormalized nonlinear shrinkage. Pass the
   result to `susie_iw()` with `lambda_min = 0` for double shrinkage.
   Supply raw LD as `purity_matrix` to assess credible sets and SER fallback.

@@ -1,5 +1,6 @@
 # Independent IW cores; select before credible-set reporting or SER fallback.
-iw_fit_multistart <- function(fit_args, R0_eigen = NULL, check_R0_eigen = FALSE) {
+iw_fit_multistart <- function(fit_args, R0_eigen = NULL, check_R0_eigen = FALSE,
+                              mixture_N0 = NULL) {
   fixed <- !is.null(fit_args$eta0_fixed)
   starts <- if (fixed) fit_args$eta0_fixed else fit_args$eta0_init
   if (!fixed && (!is.numeric(starts) || is.complex(starts) ||
@@ -12,6 +13,9 @@ iw_fit_multistart <- function(fit_args, R0_eigen = NULL, check_R0_eigen = FALSE)
   args <- fit_args
   args$eta0_init <- starts[1L]
   inputs <- do.call(iw_prepare_inputs, args)
+  if (!is.null(mixture_N0) && inputs$lambda_min <= 0) {
+    stop("Mixture requires positive lambda_min or positive lambda_fixed")
+  }
   bounds <- inputs$eta0_bounds
   # The normalized R0 and projected v are identical across starts. Keep this
   # cache local to the current call; every core still initializes its own q(b).
@@ -19,7 +23,8 @@ iw_fit_multistart <- function(fit_args, R0_eigen = NULL, check_R0_eigen = FALSE)
   reference_spectrum <- iw_prepare_reference_spectrum(
     inputs$v, inputs$R0, R0_eigen = R0_eigen,
     check_R0_eigen = check_R0_eigen, record_timing = TRUE,
-    eigen_bins = inputs$eigen_bins, lambda_fixed = inputs$lambda_fixed)
+    eigen_bins = inputs$eigen_bins, lambda_fixed = inputs$lambda_fixed,
+    mixture_N0 = mixture_N0)
   reference_timing <- reference_spectrum$timing
   reference_spectrum$timing <- NULL
   spectrum_elapsed <- iw_elapsed_time() - spectrum_started
@@ -72,6 +77,9 @@ iw_fit_multistart <- function(fit_args, R0_eigen = NULL, check_R0_eigen = FALSE)
       error = if (failed) conditionMessage(core) else if (!finite)
         "Non-finite final ELBO" else "",
       warnings = paste(unique(warnings), collapse = " | "))
+    if (!is.null(mixture_N0)) {
+      history[[i]]$w_mix <- if (failed) NA_real_ else core$w_mix
+    }
     if (!is.null(traces)) {
       traces[i] <- list(if (failed) NULL else core$optimization_trace)
     }
@@ -115,6 +123,12 @@ iw_fit_multistart <- function(fit_args, R0_eigen = NULL, check_R0_eigen = FALSE)
   fit$reference_timing <- reference_timing
   # Only the reporting layer needs the positive eigenvectors after fitting.
   fit$bins <- reference_spectrum$bins
+  if (!is.null(mixture_N0)) {
+    ref <- reference_spectrum$mixture
+    fit$mixture <- iw_mixture_operator(ref, fit$w_mix, fit$selected_lambda)
+    fit$mixture$rank <- ncol(ref$U)
+    fit$mixture$L0 <- if (ncol(ref$U) < ref$p) ref$anchor else NA_real_
+  }
   fit$fit$diagnostics <- fit$diagnostics
   if (n > 1L && !any_converged) {
     warning("No IW initialization converged; returning the finite fit with ",
