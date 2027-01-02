@@ -4,14 +4,16 @@
 # The v interface uses N directly. The z interface uses working cross-products
 # XtX = (N - 1) R0, Xty = (N - 1) v, and yty = N - 1. Preserve both the
 # supplied sample size and the working size in the returned metadata.
-iw_piw_prepare_summary_inputs <- function(v = NULL, R0, N, z = NULL) {
+iw_piw_prepare_summary_inputs <- function(v = NULL, R0, N, z = NULL,
+                                          unit_diagonal = TRUE) {
   has_v <- !is.null(v)
   has_z <- !is.null(z)
   if (has_v == has_z) {
     stop("Provide exactly one of v and z")
   }
   iw_piw_validate_summary_vector(if (has_v) v else z, if (has_v) "v" else "z")
-  R0 <- iw_piw_validate_reference_matrix(R0, length(if (has_v) v else z))
+  R0 <- iw_piw_validate_reference_matrix(R0, length(if (has_v) v else z),
+                                         unit_diagonal = unit_diagonal)
   iw_piw_validate_scalar(N, "N", lower = 2)
   summary_statistic <- if (has_v) as.numeric(v) else as.numeric(z)
 
@@ -75,7 +77,7 @@ iw_piw_validate_summary_vector <- function(x, name) {
   invisible(x)
 }
 
-iw_piw_validate_reference_matrix <- function(R0, J) {
+iw_piw_validate_reference_matrix <- function(R0, J, unit_diagonal = TRUE) {
   R0 <- as.matrix(R0)
   if (!is.numeric(R0) || is.complex(R0) || !identical(dim(R0), c(J, J)) ||
       any(!is.finite(R0))) {
@@ -84,9 +86,10 @@ iw_piw_validate_reference_matrix <- function(R0, J) {
   if (max(abs(R0 - t(R0))) > 1e-8 * max(1, max(abs(R0)))) {
     stop("R0 must be symmetric")
   }
-  if (max(abs(diag(R0) - 1)) > 1e-6) {
+  if (unit_diagonal && max(abs(diag(R0) - 1)) > 1e-6) {
     stop("R0 must have unit diagonal for the standardized model")
   }
+  if (any(diag(R0) <= 0)) stop("R0 must have a strictly positive diagonal")
   # Eigenvalue validation is deferred to the cached decomposition in each
   # method, so validation does not require an additional factorization.
   R0

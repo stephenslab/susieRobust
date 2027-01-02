@@ -17,8 +17,12 @@
 #'   have the same order and effect-allele orientation in the
 #'   summary statistics and \code{R0}.
 #' 
-#' @param R0 Symmetric positive-semidefinite J-by-J reference LD correlation
-#'   matrix with unit diagonal. J must be at least two.
+#' @param R0 Symmetric positive-semidefinite J-by-J reference LD matrix.
+#'   J must be at least two. The diagonal must be one by default.
+#' @param non_unit_diag_R Set to `TRUE` to allow any strictly positive diagonal
+#'   in `R0`, for example after nonlinear shrinkage. The fit uses the supplied
+#'   scale and shrinks toward the identity. Supply an estimate on the scale
+#'   of the standardized summary statistics. Purity uses correlations.
 #' 
 #' @param R0_eigen Optional full eigendecomposition of `R0`, as returned by
 #'   `eigen(R0, symmetric = TRUE)`, with `values` of length J and a J-by-J
@@ -201,11 +205,12 @@ susie_iw <- function(
     track_fit = FALSE,
     lambda_fixed = NULL, eta0_fixed = NULL,
     purity_matrix = "R0", return_R = FALSE,
-    R0_eigen = NULL, check_R0_eigen = FALSE) {
+    R0_eigen = NULL, check_R0_eigen = FALSE, non_unit_diag_R = FALSE) {
   total_started <- iw_elapsed_time()
   supplied_call <- match.call()
   iw_piw_validate_flag(return_R, "return_R")
   iw_piw_validate_flag(check_R0_eigen, "check_R0_eigen")
+  iw_piw_validate_flag(non_unit_diag_R, "non_unit_diag_R")
   purity_matrix <- match.arg(purity_matrix, c("R0", "Rbar", "Rhat"))
   iw_piw_validate_scalar(coverage, "coverage", .Machine$double.eps, 1 - .Machine$double.eps)
   iw_piw_validate_scalar(min_abs_corr, "min_abs_corr", 0, 1)
@@ -214,7 +219,7 @@ susie_iw <- function(
   iw_piw_validate_scalar(max_partition_sets, "max_partition_sets", 2, integer = TRUE)
   iw_piw_validate_scalar(min_partition_probability, "min_partition_probability", 0, 1)
   summary_data <- iw_piw_prepare_summary_inputs(
-    v = v, R0 = R0, N = N, z = z
+    v = v, R0 = R0, N = N, z = z, unit_diagonal = !non_unit_diag_R
   )
   method_fit <- iw_fit_multistart(list(
     v = summary_data$v,

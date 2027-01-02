@@ -109,7 +109,9 @@ iw_prepare_inputs <- function(
 iw_validate_inputs <- function(
     v, R0, N, L, lambda_min, lambda_max, eta0_bounds) {
   iw_piw_validate_summary_vector(v, "v")
-  R0 <- iw_piw_validate_reference_matrix(R0, length(v))
+  # susie_iw() enforces the unit-diagonal default before starting the fit.
+  # The IW core uses the actual diagonal for every initialization.
+  R0 <- iw_piw_validate_reference_matrix(R0, length(v), unit_diagonal = FALSE)
   iw_piw_validate_scalar(N, "N", lower = 0)
   v <- as.numeric(v)
   R0 <- as.matrix(R0)

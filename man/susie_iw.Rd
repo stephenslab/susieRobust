@@ -35,7 +35,8 @@ susie_iw(
   purity_matrix = "R0",
   return_R = FALSE,
   R0_eigen = NULL,
-  check_R0_eigen = FALSE
+  check_R0_eigen = FALSE,
+  non_unit_diag_R = FALSE
 )
 }
 \arguments{
@@ -48,8 +49,8 @@ inputs to \code{susieR::susie()}, \code{X = scale(X,center
 have the same order and effect-allele orientation in the
 summary statistics and \code{R0}.}
 
-\item{R0}{Symmetric positive-semidefinite J-by-J reference LD correlation
-matrix with unit diagonal. J must be at least two.}
+\item{R0}{Symmetric positive-semidefinite J-by-J reference LD matrix.
+J must be at least two. The diagonal must be one by default.}
 
 \item{N}{GWAS sample size. Must exceed two when \code{z} is supplied.}
 
@@ -145,6 +146,11 @@ Dimensions, finite real entries, and eigenvalue tolerances are always checked.
 Tiny negative eigenvalues are clipped to zero; materially negative values
 are rejected. The caller remains responsible for supplying the correct
 decomposition. Ignored when \code{R0_eigen = NULL}.}
+
+\item{non_unit_diag_R}{Set to \code{TRUE} to allow any strictly positive diagonal
+in \code{R0}, for example after nonlinear shrinkage. The fit uses the supplied
+scale and shrinks toward the identity. Supply an estimate on the scale
+of the standardized summary statistics. Purity uses correlations.}
 }
 \value{
 An object of classes \code{susie_iw} and \code{susie}, containing:
