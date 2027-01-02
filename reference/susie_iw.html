@@ -88,7 +88,8 @@ and continuous estimation of the free mismatch parameters.</p>
 <span>  purity_matrix <span class="op">=</span> <span class="st">"R0"</span>,</span>
 <span>  return_R <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  R0_eigen <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  check_R0_eigen <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  check_R0_eigen <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  non_unit_diag_R <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -108,8 +109,8 @@ summary statistics and <code>R0</code>.</p></dd>
 
 
 <dt id="arg-r-">R0<a class="anchor" aria-label="anchor" href="#arg-r-"></a></dt>
-<dd><p>Symmetric positive-semidefinite J-by-J reference LD correlation
-matrix with unit diagonal. J must be at least two.</p></dd>
+<dd><p>Symmetric positive-semidefinite J-by-J reference LD matrix.
+J must be at least two. The diagonal must be one by default.</p></dd>
 
 
 <dt id="arg-n">N<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
@@ -257,6 +258,13 @@ Dimensions, finite real entries, and eigenvalue tolerances are always checked.
 Tiny negative eigenvalues are clipped to zero; materially negative values
 are rejected. The caller remains responsible for supplying the correct
 decomposition. Ignored when <code>R0_eigen = NULL</code>.</p></dd>
+
+
+<dt id="arg-non-unit-diag-r">non_unit_diag_R<a class="anchor" aria-label="anchor" href="#arg-non-unit-diag-r"></a></dt>
+<dd><p>Set to <code>TRUE</code> to allow any strictly positive diagonal
+in <code>R0</code>, for example after nonlinear shrinkage. The fit uses the supplied
+scale and shrinks toward the identity. Supply an estimate on the scale
+of the standardized summary statistics. Purity uses correlations.</p></dd>
 
 </dl></div>
     <div class="section level2">

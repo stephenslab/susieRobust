@@ -116,11 +116,14 @@ corresponding `man/` pages.
 ## Data and parameter contracts
 
 The model uses the marginal association vector `v = X'y/N`, with
-standardized genotypes and phenotype variance one. `R0` must be a
-symmetric positive semidefinite correlation matrix. Variant order and
-effect-allele orientation must already agree with the summary
-statistics. The package validates matrix structure; it does not align
-variants or infer allele flips.
+standardized genotypes and phenotype variance one. By default, `R0` must
+be a symmetric positive semidefinite correlation matrix. In
+[`susie_iw()`](https://stephenslab.github.io/susieRobust/reference/susie_iw.md),
+setting `non_unit_diag_R = TRUE` permits any strictly positive diagonal.
+IW preserves the supplied scale during fitting and uses correlations for
+purity. Variant order and effect-allele orientation must already agree
+with the summary statistics. The package validates matrix structure; it
+does not align variants or infer allele flips.
 
 The optional z-score interface assumes marginal Wald statistics and uses
 

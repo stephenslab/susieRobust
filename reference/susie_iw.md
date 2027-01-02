@@ -39,7 +39,8 @@ susie_iw(
   purity_matrix = "R0",
   return_R = FALSE,
   R0_eigen = NULL,
-  check_R0_eigen = FALSE
+  check_R0_eigen = FALSE,
+  non_unit_diag_R = FALSE
 )
 ```
 
@@ -58,8 +59,8 @@ susie_iw(
 
 - R0:
 
-  Symmetric positive-semidefinite J-by-J reference LD correlation matrix
-  with unit diagonal. J must be at least two.
+  Symmetric positive-semidefinite J-by-J reference LD matrix. J must be
+  at least two. The diagonal must be one by default.
 
 - N:
 
@@ -210,6 +211,13 @@ susie_iw(
   Tiny negative eigenvalues are clipped to zero; materially negative
   values are rejected. The caller remains responsible for supplying the
   correct decomposition. Ignored when `R0_eigen = NULL`.
+
+- non_unit_diag_R:
+
+  Set to `TRUE` to allow any strictly positive diagonal in `R0`, for
+  example after nonlinear shrinkage. The fit uses the supplied scale and
+  shrinks toward the identity. Supply an estimate on the scale of the
+  standardized summary statistics. Purity uses correlations.
 
 ## Value
 
