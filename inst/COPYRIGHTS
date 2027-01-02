@@ -1,5 +1,5 @@
-The Gaussian SER and reporting routines in R/internal-ser.R and
-R/internal-reporting.R implement the SuSiE algorithms
+The Gaussian SER and reporting routines in R/iw-ser-fallback.R and
+R/iw-credible-sets.R implement the SuSiE algorithms
 and preserve numerical conventions from susieR 0.16.6
 (https://github.com/stephenslab/susieR), licensed under the MIT license.
 

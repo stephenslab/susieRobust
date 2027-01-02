@@ -38,17 +38,14 @@ names may change between versions.
 | [susie-iw.R](R/susie-iw.R) | Public interface, documentation, and orchestration of fitting and reporting |
 | [iw-multistart.R](R/iw-multistart.R) | Independent concentration initializations, convergence-aware ELBO selection, and candidate diagnostics |
 | [iw-fit.R](R/iw-fit.R) | Coordinate-ascent loop, single-effect update, initialization, and effect KL |
-| [iw-inputs.R](R/iw-inputs.R) | IW input normalization, fixed-parameter precedence, and parameter domains |
+| [iw-inputs.R](R/iw-inputs.R) | Wald z-score conversion, reference validation, parameter domains, and fixed-parameter precedence |
 | [iw-likelihood.R](R/iw-likelihood.R) | Profiled objective in eta0/lambda, null t density, spectral summaries, and posterior moments |
 | [iw-optimization.R](R/iw-optimization.R) | Bounded parameter search and feasible stationarity checks |
 | [iw-gig.R](R/iw-gig.R) | Centered GIG quadrature and moments |
-| [iw-results.R](R/iw-results.R) | Internal result assembly and iteration diagnostics |
-| [iw-reporting.R](R/iw-reporting.R) | Public-result assembly, purity reference, and set construction |
-| [iw-ser-fallback.R](R/iw-ser-fallback.R) | Optional single-effect replacement and experimental set partitioning |
-| [iw-summary-inputs.R](R/iw-summary-inputs.R) | Summary conversion and basic validators |
-| [internal-ser.R](R/internal-ser.R) | Gaussian single-effect regression for fallback |
-| [internal-reporting.R](R/internal-reporting.R) | PIPs, set membership, and exact purity |
-| [iw-convert.R](R/iw-convert.R) | Conversion to a SuSiE-compatible posterior |
+| [iw-results.R](R/iw-results.R) | Internal result assembly, iteration diagnostics, and conversion to a SuSiE-compatible posterior |
+| [iw-reporting.R](R/iw-reporting.R) | Public-result assembly, choice of purity reference, and fallback reporting |
+| [iw-credible-sets.R](R/iw-credible-sets.R) | PIPs, credible-set membership, and exact purity filtering |
+| [iw-ser-fallback.R](R/iw-ser-fallback.R) | Gaussian single-effect regression, fallback decisions, and experimental set partitioning |
 | [iw-accessors.R](R/iw-accessors.R) | Credible-set and summary accessors |
 | [iw-methods.R](R/iw-methods.R) | Registered S3 print, summary, and plot methods |
 | [iw-plots.R](R/iw-plots.R) | PIP plots and comparisons |

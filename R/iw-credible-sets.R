@@ -1,4 +1,4 @@
-# Internal reporting for the single-effect posteriors used by IW.
+# PIPs, credible-set membership and exact purity for IW posteriors.
 # Match susieR 0.16.6's active-component threshold and reporting conventions.
 iw_get_pip <- function(res, prior_tol = 1e-9) {
   alpha <- as.matrix(res$alpha)

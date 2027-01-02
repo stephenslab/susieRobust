@@ -1,7 +1,9 @@
 # susieRobust (development version)
 
-- **Breaking change.** Removed `susie_piw()` and its fitting and reporting
-  methods. To reproduce a PIW analysis, install the archived version with
+- **Breaking change.** Removed `susie_piw()` and the PIW methods for
+  `print()`, `summary()` and `plot()`. For saved public fits, use
+  `credible_sets(fit)` and `summarize_fit(fit)` to inspect stored results.
+  To refit PIW or use its original methods, install the archived version with
   `remotes::install_github("stephenslab/susieRobust@pre-piw-removal")`.
   The `susie_iw()` interface and fitting algorithm are unchanged.
 - Allow a positive, non-unit reference diagonal in `susie_iw()` with
