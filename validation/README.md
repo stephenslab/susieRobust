@@ -1,11 +1,12 @@
 # Package validation
 
-The maintained test suite is in `tests/testthat`. It covers IW and PIW
-likelihoods, optimization, model selection, convergence, reporting, and the
-public interface. Run it with `testthat::test_local()` from the package root.
+The maintained test suite is in `tests/testthat`. It covers IW likelihoods,
+optimization, convergence, reporting, and the public interface. Run
+`testthat::test_local()` from the package root.
 
-- [PIW interface cleanup](piw-api-cleanup/README.md): numerical comparison with
-  the preceding package version and checks of the canonical interface.
+- [IW reference comparisons](compare-iw.R) check SER and IW fits against the
+  historical implementation at `46973a3` and reporting against susieR 0.16.6.
+  Run `Rscript validation/compare-iw.R` from a checkout with full Git history.
 - [Shared IW spectrum audit](iw-spectrum-cache/README.md): historical runtime
   and equivalence checks for cached eigendecompositions.
 - [IW initialization audit](iw-multistart/README.md): historical multiple-start
@@ -15,6 +16,5 @@ public interface. Run it with `testthat::test_local()` from the package root.
 from an explicitly supplied independent source. Ordinary tests only read the
 fixture; they do not depend on external research scripts.
 
-Obsolete source snapshots and test transcripts were removed from this working
-tree during the PIW naming cleanup. Their original contents remain in Git
-history at commit `698be091de49547c50eb552a0c8e022f84433d68`.
+For historical PIW and internal RSS validation scripts and results, see
+[the archived validation directory](https://github.com/stephenslab/susieRobust/tree/pre-piw-removal/validation).

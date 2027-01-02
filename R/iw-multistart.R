@@ -13,7 +13,7 @@ iw_fit_multistart <- function(fit_args, R0_eigen = NULL, check_R0_eigen = FALSE)
   args$eta0_init <- starts[1L]
   inputs <- do.call(iw_prepare_inputs, args)
   bounds <- inputs$eta0_bounds
-  # The normalized R0 and projected v are identical across starts. Keep this
+  # The symmetrized R0 and projected v are identical across starts. Keep this
   # cache local to the current call; every core still initializes its own q(b).
   spectrum_started <- iw_elapsed_time()
   reference_spectrum <- iw_prepare_reference_spectrum(

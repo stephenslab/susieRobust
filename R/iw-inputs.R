@@ -19,10 +19,10 @@ iw_prepare_inputs <- function(
     track_fit = FALSE,
     lambda_fixed = NULL, eta0_fixed = NULL) {
   for (name in c("estimate_prior_variance", "verbose", "track_fit")) {
-    iw_piw_validate_flag(get(name), name)
+    iw_validate_flag(get(name), name)
   }
-  iw_piw_validate_scalar(max_iter, "max_iter", 1, integer = TRUE)
-  iw_piw_validate_scalar(optimizer_starts, "optimizer_starts", 1, integer = TRUE)
+  iw_validate_scalar(max_iter, "max_iter", 1, integer = TRUE)
+  iw_validate_scalar(optimizer_starts, "optimizer_starts", 1, integer = TRUE)
   if (!is.list(optimizer_control) || (length(optimizer_control) &&
       (is.null(names(optimizer_control)) || any(!nzchar(names(optimizer_control)))))) {
     stop("optimizer_control must be a named list")
@@ -108,11 +108,11 @@ iw_prepare_inputs <- function(
 
 iw_validate_inputs <- function(
     v, R0, N, L, lambda_min, lambda_max, eta0_bounds) {
-  iw_piw_validate_summary_vector(v, "v")
+  iw_validate_summary_vector(v, "v")
   # susie_iw() enforces the unit-diagonal default before starting the fit.
   # The IW core uses the actual diagonal for every initialization.
-  R0 <- iw_piw_validate_reference_matrix(R0, length(v), unit_diagonal = FALSE)
-  iw_piw_validate_scalar(N, "N", lower = 0)
+  R0 <- iw_validate_reference_matrix(R0, length(v), unit_diagonal = FALSE)
+  iw_validate_scalar(N, "N", lower = 0)
   v <- as.numeric(v)
   R0 <- as.matrix(R0)
   number_of_variants <- length(v)

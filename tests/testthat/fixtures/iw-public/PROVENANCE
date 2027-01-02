@@ -1,0 +1,14 @@
+Frozen numerical references generated from susieRobust commit 46973a3
+(version 0.0.0.9011) with susieR 0.16.6, on 2026-11-08.
+
+The fixture contains simulation inputs and selected output fields for
+12 public IW fits (three purity references, fallback on/off, signal/null).
+
+Reproduce the comparisons from the package root with the reference susieR
+installed using validation/compare-iw.R.
+The script reconstructs the old source from Git and prints its output path.
+The frozen fixture is never regenerated during tests. It allows package
+checks to verify the numerical migration without installing susieR.
+
+Reference susieR source archive SHA256:
+ab5bf4bca0b827e144d4988cd635e7b571f7bfc53d5c0c5554e346d950948421

@@ -1,13 +1,13 @@
-# Internal reporting for the single-effect posteriors used by IW and PIW.
+# Internal reporting for the single-effect posteriors used by IW.
 # Match susieR 0.16.6's active-component threshold and reporting conventions.
-iw_piw_get_pip <- function(res, prior_tol = 1e-9) {
+iw_get_pip <- function(res, prior_tol = 1e-9) {
   alpha <- as.matrix(res$alpha)
   if (is.numeric(res$V)) alpha <- alpha[which(res$V > prior_tol), , drop = FALSE]
   if (!nrow(alpha)) return(rep(0, ncol(alpha)))
   as.vector(1 - apply(1 - alpha, 2L, prod))
 }
 
-iw_piw_get_cs <- function(res, Xcorr, coverage = 0.95, min_abs_corr = 0.5,
+iw_get_cs <- function(res, Xcorr, coverage = 0.95, min_abs_corr = 0.5,
                           n_purity = ncol(Xcorr), check_symmetric = TRUE) {
   # All pairwise correlations are evaluated, including for lazy LD blocks.
   # n_purity is accepted for compatibility with existing internal callers.

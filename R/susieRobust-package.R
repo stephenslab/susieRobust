@@ -1,7 +1,7 @@
 #' Fine-mapping with uncertain linkage disequilibrium
 #'
-#' SuSiE-IW and SuSiE-PIW account for mismatch between reference linkage
-#' disequilibrium and GWAS summary statistics. Start with [susie_iw()] or
-#' [susie_piw()]; inspect convergence and reported credible sets before use.
+#' SuSiE-IW accounts for uncertainty in reference linkage disequilibrium
+#' when fine-mapping with GWAS summary statistics. Fit the model with
+#' [susie_iw()] and inspect convergence and the reported [credible_sets()].
 #' @keywords internal
 "_PACKAGE"

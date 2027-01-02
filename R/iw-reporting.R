@@ -11,13 +11,13 @@ iw_finalize_public_fit <- function(
     min_partition_probability = 0.1,
     prior_variance = 0.2, max_iter = 500L, tol = 1e-3,
     call = NULL, diagnostics = list()) {
-  raw_fit <- iw_piw_unwrap_fit(method_fit)
+  raw_fit <- iw_unwrap_fit(method_fit)
   raw_susie <- iw_as_susie_object(raw_fit)
-  raw_credible_sets <- iw_piw_get_cs(
+  raw_credible_sets <- iw_get_cs(
     raw_susie, Xcorr = R, coverage = coverage,
     min_abs_corr = min_abs_corr, n_purity = ncol(R), check_symmetric = !inherits(R, "iw_ld_operator")
   )
-  raw_sets <- iw_piw_cs_list(raw_credible_sets)
+  raw_sets <- iw_cs_list(raw_credible_sets)
 
   if (isTRUE(ser_fallback)) {
     postprocessed <- iw_apply_ser_fallback(
@@ -47,10 +47,10 @@ iw_finalize_public_fit <- function(
     iw_reported_sets_object(postprocessed$reported_sets, final_fit, R, coverage)
   } else {
     # Preserve the actual component indices and nominal coverage from susieR.
-    iw_piw_get_cs(final_fit, Xcorr = R, coverage = coverage,
+    iw_get_cs(final_fit, Xcorr = R, coverage = coverage,
       min_abs_corr = min_abs_corr, n_purity = ncol(R), check_symmetric = !inherits(R, "iw_ld_operator"))
   }
-  postprocessed$reported_sets <- iw_piw_cs_list(final_fit$sets)
+  postprocessed$reported_sets <- iw_cs_list(final_fit$sets)
   final_fit$method <- method
   final_fit$raw_fit <- raw_fit
   final_fit$raw_alpha <- as.matrix(raw_susie$alpha)
@@ -128,19 +128,19 @@ dim.iw_ld_operator <- function(x) dim(x$reference)
 
 iw_get_credible_sets <- function(
     object, R = NULL, coverage = 0.95, min_abs_corr = 0.5) {
-  fit <- iw_piw_unwrap_fit(object)
-  R <- iw_piw_selected_ld(object, R)
+  fit <- iw_unwrap_fit(object)
+  R <- iw_selected_ld(object, R)
   if (is.null(R)) {
     stop("Supply R, or use a method object that stores selected_Rbar")
   }
-  iw_piw_get_cs(
+  iw_get_cs(
     fit, Xcorr = R, coverage = coverage, min_abs_corr = min_abs_corr,
     n_purity = ncol(R), check_symmetric = !inherits(R, "iw_ld_operator")
   )
 }
 
 iw_reported_sets_object <- function(sets, fit, R, coverage = 0.95) {
-  sets <- iw_piw_cs_list(sets)
+  sets <- iw_cs_list(sets)
   if (!length(sets)) {
     return(list(
       cs = NULL, purity = NULL, cs_index = NULL, coverage = NULL,

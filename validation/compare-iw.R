@@ -1,7 +1,7 @@
 # Run from the package root with the reference susieR 0.16.6 installed.
 # This is a developer comparison script, not a package dependency or test.
 stopifnot(as.character(utils::packageVersion("susieR")) == "0.16.6")
-root <- tempfile("internal-rss-reference-")
+root <- tempfile("iw-reference-")
 dir.create(root)
 old <- new.env()
 files <- system2("git", c("ls-tree", "-r", "--name-only", "46973a3", "R"), stdout = TRUE)
@@ -46,10 +46,11 @@ for(i in 1:100) {
  if(i %% 2==0) alpha[2,] <- alpha[1,]
  f <- structure(list(alpha=alpha,V=c(0,1e-10,1e-9,1e-8,.2)),class='susie')
  R <- cov2cor(crossprod(matrix(rnorm(40*15),40)))
+ R <- (R + t(R)) / 2
  for(cov in c(.5,.95)) for(purity in c(0,.5,1)) {
   a <- susieR::susie_get_cs(f,Xcorr=R,coverage=cov,min_abs_corr=purity,n_purity=15)
-  b <- new$iw_piw_get_cs(f,Xcorr=R,coverage=cov,min_abs_corr=purity)
-  stopifnot(isTRUE(all.equal(a,b,tolerance=1e-14)),identical(new$iw_piw_get_pip(f),susieR::susie_get_pip(f)))
+  b <- new$iw_get_cs(f,Xcorr=R,coverage=cov,min_abs_corr=purity)
+  stopifnot(isTRUE(all.equal(a,b,tolerance=1e-14)),identical(new$iw_get_pip(f),susieR::susie_get_pip(f)))
  }
 }
 cat('600 reporting comparisons passed\n')

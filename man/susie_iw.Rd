@@ -25,7 +25,7 @@ susie_iw(
   max_partition_sets = 3L,
   min_partition_probability = 0.1,
   max_iter = 200L,
-  tol = 0.0001,
+  tol = 1e-04,
   optimizer_starts = 3L,
   optimizer_control = list(),
   verbose = FALSE,
@@ -44,8 +44,8 @@ susie_iw(
 should be \code{v = drop(t(X) \%*\% y)/N}, where \code{X} and
 \code{y} are the centered and rescaled versions of the X, y
 inputs to \code{susieR::susie()}, \code{X = scale(X,center
-  = TRUE,scale = TRUE)}, \code{y = scale(y,center = TRUE,scale =
-  TRUE).} Supply exactly one of \code{v} and \code{z}; variants must
+= TRUE,scale = TRUE)}, \code{y = scale(y,center = TRUE,scale =
+TRUE).} Supply exactly one of \code{v} and \code{z}; variants must
 have the same order and effect-allele orientation in the
 summary statistics and \code{R0}.}
 
@@ -249,5 +249,5 @@ credible_sets(fit)
 fit$diagnostics$parameters
 }
 \seealso{
-\code{\link[=susie_piw]{susie_piw()}}, \code{\link[=credible_sets]{credible_sets()}}, \code{\link[=summarize_fit]{summarize_fit()}}, \code{\link[=plot_pip]{plot_pip()}}
+\code{\link[=credible_sets]{credible_sets()}}, \code{\link[=summarize_fit]{summarize_fit()}}, \code{\link[=plot_pip]{plot_pip()}}
 }

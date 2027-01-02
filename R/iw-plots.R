@@ -24,7 +24,7 @@
 #' @export
 plot_pip <- function(
     object, postprocessed = NULL, sets = NULL, causal = integer(),
-    R = NULL, main = iw_piw_method_label(object),
+    R = NULL, main = iw_method_label(object),
     xlab = "Variant index", ylab = "PIP",
     point_cex = 0.7, title_cex = 0.9,
     credible_set_cex = 1.5, credible_set_lwd = 2.5,
@@ -38,11 +38,11 @@ plot_pip <- function(
       "darkorange4", "brown"
     ), legend_position = "topright") {
   use_stored_purity <- is.null(sets) && is.null(postprocessed)
-  pip <- if (is.null(postprocessed)) iw_piw_pip(object) else postprocessed$pip
+  pip <- if (is.null(postprocessed)) iw_pip(object) else postprocessed$pip
   if (is.null(sets) && !is.null(postprocessed)) sets <- postprocessed$reported_sets
-  if (is.null(sets) && !is.null(object$sets)) sets <- iw_piw_cs_list(object$sets)
+  if (is.null(sets) && !is.null(object$sets)) sets <- iw_cs_list(object$sets)
   if (is.null(sets)) sets <- list()
-  R <- iw_piw_selected_ld(object, R)
+  R <- iw_selected_ld(object, R)
   J <- length(pip)
   graphics::plot(
     seq_len(J), pip, type = "n", ylim = c(0, 1),

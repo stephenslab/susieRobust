@@ -170,7 +170,7 @@
 #' stationarity, and convergence of any SER fallback. A successful fallback
 #' does not conceal a failed core fit. Convergence does not certify a global
 #' variational optimum. Inspect `diagnostics` before interpreting a fit.
-#' @seealso [susie_piw()], [credible_sets()], [summarize_fit()], [plot_pip()]
+#' @seealso [credible_sets()], [summarize_fit()], [plot_pip()]
 #' @export
 #' @examples
 #' R0 <- toeplitz(0.7^(0:11))
@@ -208,17 +208,17 @@ susie_iw <- function(
     R0_eigen = NULL, check_R0_eigen = FALSE, non_unit_diag_R = FALSE) {
   total_started <- iw_elapsed_time()
   supplied_call <- match.call()
-  iw_piw_validate_flag(return_R, "return_R")
-  iw_piw_validate_flag(check_R0_eigen, "check_R0_eigen")
-  iw_piw_validate_flag(non_unit_diag_R, "non_unit_diag_R")
+  iw_validate_flag(return_R, "return_R")
+  iw_validate_flag(check_R0_eigen, "check_R0_eigen")
+  iw_validate_flag(non_unit_diag_R, "non_unit_diag_R")
   purity_matrix <- match.arg(purity_matrix, c("R0", "Rbar", "Rhat"))
-  iw_piw_validate_scalar(coverage, "coverage", .Machine$double.eps, 1 - .Machine$double.eps)
-  iw_piw_validate_scalar(min_abs_corr, "min_abs_corr", 0, 1)
-  iw_piw_validate_flag(ser_fallback, "ser_fallback")
-  iw_piw_validate_flag(partition_ser, "partition_ser")
-  iw_piw_validate_scalar(max_partition_sets, "max_partition_sets", 2, integer = TRUE)
-  iw_piw_validate_scalar(min_partition_probability, "min_partition_probability", 0, 1)
-  summary_data <- iw_piw_prepare_summary_inputs(
+  iw_validate_scalar(coverage, "coverage", .Machine$double.eps, 1 - .Machine$double.eps)
+  iw_validate_scalar(min_abs_corr, "min_abs_corr", 0, 1)
+  iw_validate_flag(ser_fallback, "ser_fallback")
+  iw_validate_flag(partition_ser, "partition_ser")
+  iw_validate_scalar(max_partition_sets, "max_partition_sets", 2, integer = TRUE)
+  iw_validate_scalar(min_partition_probability, "min_partition_probability", 0, 1)
+  summary_data <- iw_prepare_summary_inputs(
     v = v, R0 = R0, N = N, z = z, unit_diagonal = !non_unit_diag_R
   )
   method_fit <- iw_fit_multistart(list(

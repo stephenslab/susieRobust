@@ -55,7 +55,7 @@ iw_compute_reference_eigen <- function(R0) eigen(R0, symmetric = TRUE)
 # negative eigenvalue indicates that R0 is not a valid LD matrix.
 iw_prepare_reference_spectrum <- function(
     v, R0, R0_eigen = NULL, check_R0_eigen = FALSE, record_timing = FALSE) {
-  iw_piw_validate_flag(check_R0_eigen, "check_R0_eigen")
+  iw_validate_flag(check_R0_eigen, "check_R0_eigen")
   supplied <- !is.null(R0_eigen)
   eigen_elapsed <- 0
   if (supplied) {

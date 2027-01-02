@@ -1,56 +1,35 @@
 # Code architecture and development
 
-susieRobust implements SuSiE-IW and SuSiE-PIW through two public fitting
-functions, method-specific inference modules, and shared input and reporting
-infrastructure. Mathematical likelihoods, numerical optimizers, and result
-assembly have separate responsibilities. R loads the package namespace as a
-unit; alphabetical file order does not determine execution order.
+The package fits SuSiE-IW with `susie_iw()`. The public interface handles
+input conventions, defaults, and reporting. The fitting core alternates
+variational updates with estimation of mismatch parameters.
 
 ## Architecture
 
-The public interfaces define the user-facing contract: argument defaults,
-input conventions, return values, and documentation. The fitting cores control
-inference. Likelihood modules evaluate mathematical quantities, optimizer
-modules select parameter values, and result modules assemble diagnostics and
-stored output without performing posterior updates.
-
 ```mermaid
 flowchart TD
-    API["Public interfaces: susie_iw and susie_piw"] --> Inputs["Summary conversion and input validation"]
-    Inputs --> IW["iw_fit: coordinate ascent"]
-    Inputs --> PIW["piw_fit: RSS candidates and model selection"]
-    IW -.-> Math["Likelihood calculations and constrained optimization"]
-    PIW -.-> Math
-    IW --> IWOutput["IW result assembly, optional SER fallback, and purity filtering"]
-    PIW --> PIWOutput["Selected RSS posterior, purity filtering, and PIW result assembly"]
-    IWOutput --> Result["Returned posterior, credible sets, and diagnostics"]
-    PIWOutput --> Result
+    API["susie_iw"] --> Inputs["Summary conversion and input validation"]
+    Inputs --> Starts["iw_fit_multistart: share the reference spectrum"]
+    Starts --> IW["iw_fit: coordinate ascent for each start"]
+    IW -.-> Math["Likelihood and constrained optimization"]
+    IW --> Select["Select a fit by convergence and ELBO"]
+    Select --> Report["Credible sets, optional SER fallback, and purity filtering"]
+    Report --> Result["Posterior, diagnostics, accessors, and plots"]
 ```
-
-Shared summary conversion normalizes either `v` or `z` and records the input
-convention. Method-specific validators enforce parameter domains and controls.
-IW alternates posterior and parameter updates. PIW freezes one RSS posterior
-per candidate L, estimates mismatch parameters, and compares candidate scores.
-The reported number of effects is the final credible-set count after filtering.
-The plotting and summary layers consume the returned objects without rerunning
-inference or silently recomputing credible sets.
 
 ### Public API
 
 | Export | Contract |
 |---|---|
 | `susie_iw()` | Fit IW and apply its reporting policy; return a `susie_iw`/`susie` object |
-| `susie_piw()` | Compare PIW candidates and retain the selected RSS posterior; return a `susie_piw`/`susie` object |
 | `credible_sets()` | Extract the stored credible-set membership vectors |
 | `summarize_fit()` | Summarize parameters, reported sets, and convergence |
 | `plot_pip()` | Plot a fitted posterior and its stored credible sets |
 | `plot_comparison()` | Compare fitted posteriors in a common display |
 
-The package also registers `print`, `summary`, and `plot` methods for public
-fits. `iw_fit()`, `piw_fit()`, and mathematical helpers are internal functions.
-Internal helper names can change without changing the public interface.
-The core result classes are `collapsed_r_fit` and `piw_fit`; public PIW
-objects use `susie_piw` and store candidate details only under `$piw`.
+The package registers `print`, `summary`, and `plot` methods for public fits.
+The internal `iw_fit()` returns a `collapsed_r_fit` object. Internal helper
+names may change between versions.
 
 ### IW modules
 
@@ -66,39 +45,19 @@ objects use `susie_piw` and store candidate details only under `$piw`.
 | [iw-results.R](R/iw-results.R) | Internal result assembly and iteration diagnostics |
 | [iw-reporting.R](R/iw-reporting.R) | Public-result assembly, purity reference, and set construction |
 | [iw-ser-fallback.R](R/iw-ser-fallback.R) | Optional single-effect replacement and experimental set partitioning |
-
-### PIW modules
-
-| File | Responsibility |
-|---|---|
-| [susie-piw.R](R/susie-piw.R) | Public interface, documentation, PIW-specific option validation, and public-result projection |
-| [piw-fit.R](R/piw-fit.R) | Candidate loop, selection, purity filtering, result assembly, and diagnostics |
-| [piw-likelihood.R](R/piw-likelihood.R) | Component modes, duplicate aggregation, active score, inactive t density, normal profile, and cached spectra |
-| [piw-optimization.R](R/piw-optimization.R) | Method dispatch, normal-profile search, and optional joint t search |
-
-Read these in that order. The public function calls shared data validation once,
-normalizes PIW options with `piw_validate_options()`, then passes one named
-`inputs` list to `piw_fit(inputs, supplied_call)`. Defaults live in the public
-signature. No internal fitting or validation function repeats that signature.
-The nested `piw$call` records the original public invocation.
-
-### Shared infrastructure
-
-| File | Responsibility |
-|---|---|
-| [iw-piw-inputs.R](R/iw-piw-inputs.R) | Shared v/z conversion and basic validators |
-| [iw-piw-rss.R](R/iw-piw-rss.R) | Shared `fit_rss()` adapter and object conversion using the internal RSS engine |
-| [iw-piw-reporting.R](R/iw-piw-reporting.R) | Credible-set and summary accessors and object helpers |
-| [iw-piw-methods.R](R/iw-piw-methods.R) | Registered S3 print, summary, and plot methods |
-| [iw-piw-plots.R](R/iw-piw-plots.R) | PIP plots and comparisons |
+| [iw-summary-inputs.R](R/iw-summary-inputs.R) | Summary conversion and basic validators |
+| [internal-ser.R](R/internal-ser.R) | Gaussian single-effect regression for fallback |
+| [internal-reporting.R](R/internal-reporting.R) | PIPs, set membership, and exact purity |
+| [iw-convert.R](R/iw-convert.R) | Conversion to a SuSiE-compatible posterior |
+| [iw-accessors.R](R/iw-accessors.R) | Credible-set and summary accessors |
+| [iw-methods.R](R/iw-methods.R) | Registered S3 print, summary, and plot methods |
+| [iw-plots.R](R/iw-plots.R) | PIP plots and comparisons |
 | [susieRobust-package.R](R/susieRobust-package.R) | Package-level help |
 
 ### Organization conventions
 
-Apart from public interface files and package-level help, R filenames start
-with `iw-` or `piw-`. The `iw-piw-` prefix identifies shared functionality.
-Internal method-specific functions use `iw_`, `piw_`, or `iw_piw_`; the shared
-RSS adapter is `fit_rss()`. Public and S3 method names follow their R interfaces.
+Internal functions use the `iw_` prefix. Public and S3 method names follow
+their R interfaces.
 
 Each implementation module places its main operation first, followed by its
 supporting functions. Small helpers remain with the operation they support.
@@ -124,18 +83,13 @@ v_j = \frac{z_j}{\sqrt{z_j^2 + N - 2}}
 \]
 
 and effective sample size `N - 1`. The direct-v interface uses the supplied
-sample size. Both methods use `iw_piw_prepare_summary_inputs()`, which retains
+sample size. The helper `iw_prepare_summary_inputs()` retains
 the IW arithmetic for ordinary statistics and scales extreme finite values
 before squaring them to avoid overflow. This agrees with the known-sample-size
 Wald adjustment in `susieR::susie_rss()`: its adjusted statistic is
 `z * sqrt((N - 1) / (z^2 + N - 2))`, and its working cross-products are
 `XtX = (N - 1) * R`, `Xty = (N - 1) * v`, and `yty = N - 1`.
 The package does not currently expose susieR's separate score-statistic mode.
-
-The package adapters pass the working size `N - 1` as `n`; internal RSS
-retains the supplied sample size `N`. The cross-product conversion agrees,
-while the fitting settings also include each method's model, prior, and LD
-conventions.
 
 The regularized reference is
 
@@ -148,7 +102,6 @@ Fixed values take precedence over estimation bounds and starting values.
 Lambda is always in `[0, 1]`; free lambda is constrained to the supplied
 subinterval. IW requires positive finite eta0; its infinite-concentration
 limit can be fitted directly with SuSiE-RSS using the same regularized LD.
-PIW retains an explicit calculation for fixed or estimated infinite eta0.
 Equal lambda bounds also represent a fixed parameter. Fixing parameters does
 not freeze the posterior updates.
 
@@ -156,7 +109,7 @@ not freeze the posterior updates.
 
 The public wrapper defaults to concentrations `c(100, 1000, 5000, 10000)`
 and calls `iw_fit_multistart()` before reporting. Each independent core uses
-the supplied priors and lambda initialization, up to 100 iterations and a
+the supplied priors and lambda initialization, up to 200 iterations and a
 relative ELBO tolerance of `1e-4`. All starts run. Select the highest finite
 core ELBO among candidates passing both convergence checks; if none converges,
 warn and select the highest finite ELBO while retaining `converged = FALSE`.
@@ -168,7 +121,7 @@ fitting; summaries and optional traces do not duplicate dense LD matrices.
 
 ### 1. Initialize the variational factors
 
-The multi-start driver computes the spectrum of the normalized R0 and the
+The multi-start driver computes the spectrum of the symmetrized R0 and the
 squared projections of v once, then passes this call-local cache to every
 `iw_fit()` invocation. It is never reused for another locus or association
 vector. A direct internal core call without the cache computes its own
@@ -275,158 +228,9 @@ parameter stationarity. ELBO decreases are counted in diagnostics.
 object conversion. The model's posterior is available under `raw_fit` even
 when the final reported posterior uses SER.
 
-## PIW inference
-
-### 1. Fit RSS once for each candidate L
-
-`piw_fit()` forms the fixed RSS reference
-
-\[
-R_{\mathrm{rss}}=(1-\texttt{rss\_ridge})R_0+
-\texttt{rss\_ridge}\,I.
-\]
-
-The default ridge is `1e-4`. RSS uses residual variance one and does not
-estimate it. After each candidate fit, its final posterior, prior variances,
-and KL terms stay fixed during mismatch-parameter estimation. The active
-likelihood uses the same Rrss. The estimated lambda never changes these
-RSS fits.
-
-An RSS iteration-limit failure produces a warning; its final iterate is scored
-and retained. The candidate table records RSS convergence, iteration count and
-final ELBO change. Invalid fits and non-finite scores remain errors. The code
-retains all candidates for diagnostics and does not automatically adjust the ridge.
-By default, only RSS-converged fits are eligible for selection;
-`selection = "all"` also admits nonconverged final iterates. If no candidate
-is eligible, selection errors. Parameter stationarity does not filter the pool.
-
-For `L = 1`, `piw_validate_ser()` checks finite output, normalized probabilities,
-and exact Gaussian conditional moments at the internal RSS fitted prior variance.
-It marks the posterior converged, preserving `rss_converged_upstream` and
-recording `rss_convergence_reason = "single_effect_exact"`. This does not
-certify a global prior-variance optimum or override PIW parameter convergence.
-The public RSS iteration default is 100; the shared RSS adapter and IW are unchanged.
-
-### 2. Select component modes and aggregate positive-variance effects
-
-`piw_dominant_configuration()` takes each row's first maximum. The ordered
-mode may contain repeated indices. Exactly zero fitted prior variances are
-excluded from the active support; no small-positive-variance threshold is
-used in the likelihood calculation. `selected_component_gamma` retains all
-component modes, while `selected_gamma` lists the unique positive-variance
-locations and `selected_active_L` records their count.
-
-At each unique variant, the conditional posterior means and variances sum.
-They are conditional on the chosen configuration, so there are no alpha
-multipliers. The active likelihood expectation uses these moments, but
-`sum(fit$KL)` retains the original L-component variational KL. Aggregating
-this penalty as well would define a different approximation.
-
-An empty active set has active log likelihood zero and a J-dimensional
-inactive Student-t density. Unlike the normal working likelihood, that
-Student-t likelihood still depends on eta0. The candidate count L remains
-the label of the original RSS fit throughout comparison and tie-breaking.
-
-### 3. Cache the conditional likelihood calculations
-
-R0 is decomposed once across candidates; each unique active block is
-decomposed once. `piw_reference_summary()` obtains the active quadratic,
-conditional residual, conditional log determinant, and their lambda
-derivatives from these spectra. Each subsequent evaluation costs
-O(J + selected_active_L), with no repeated matrix factorization or RSS fit.
-The normal-profile and joint t methods share these calculations.
-
-### 4. Estimate lambda and eta0
-
-`piw_optimize_parameters()` dispatches on `parameter_method` and returns a
-common optimization record. The public and internal default is `"normal"`.
-Both methods evaluate the final inactive Student-t density at their fitted
-parameters; changing the estimation criterion does not change the definition
-of the candidate score.
-
-With `"normal"`, `piw_optimize_normal()` runs a bounded one-dimensional search
-in lambda. `piw_normal_profile()` gives the analytic eta0 maximizer at each
-lambda, including the infinite-concentration sampling-variance boundary.
-The profile has no imposed positive eta0 lower bound: `eta0_min` is ignored and recorded
-as `NA` for this method. Fixing eta0 uses the fixed-eta normal likelihood;
-fixing lambda bypasses its numerical search. Fixed values remain exact.
-
-If the active quadratic is zero, the normal likelihood is independent of
-eta0. The convention is `Inf`, with `eta0_identifiable = FALSE` and status
-`unidentifiable` unless eta0 was fixed. This is distinct from convergence:
-the flat normal objective is maximized, so it does not by itself trigger a
-failure. Normal convergence checks the feasible lambda derivative; eta0 is
-maximized analytically (`eta0_converged = TRUE`, stationarity error zero).
-These diagnostics do not claim stationarity of the t likelihood.
-
-With `"joint_t"`, `piw_optimize_joint_t()` maximizes the normalized inactive
-Student-t log likelihood. Since the active expectation and full RSS KL are
-frozen, this also maximizes the candidate's approximate evidence over the
-free mismatch parameters. The normal profile supplies the initial point.
-The rest of this subsection describes that joint search.
-
-Lambda stays within its requested interval. Estimated eta0 ranges from
-`eta0_min` (default `1e-6`) to infinity. The optimizer uses a scaled inverse
-concentration,
-
-\[
-\rho=\frac{\texttt{eta\_scale}}{\eta_0+\texttt{eta\_scale}},
-\]
-
-so infinity is represented by rho = 0. The scaling is selected from the
-normal initialization and recorded with the optimization result. Both
-coordinates are then scaled to unit intervals. This is a numerical
-reparameterization; it adds no prior or penalty.
-
-The search runs L-BFGS-B from several initial points, searches each boundary
-face independently, includes Brent searches on one-dimensional faces, and
-scores the corners. The normal initialization itself is retained among the
-candidates, so the t score cannot be decreased merely by the numerical
-search. Fixed parameters remove coordinates from the search and retain the
-supplied value exactly; a fixed eta0 may be below the estimation bound.
-
-`piw_t_value()` evaluates the Student-t objective and analytic lambda and
-inverse-eta gradients. At large eta0, subtracting nearly equal gamma,
-digamma, and likelihood terms can lose precision. A fourth-order expansion
-in inverse eta avoids this cancellation when eta0 is more than 1000 times
-both J and the scaled full quadratic. The expansion includes the exact
-normal value and the one-sided inverse-concentration derivative at infinity.
-Bernoulli polynomials give the gamma-ratio coefficients. Independent density,
-finite-difference, and boundary checks cover both evaluation branches.
-
-The returned stationarity checks use feasible directions at boundaries and
-both derivatives in the interior. They are separate for lambda and eta0;
-selected-fit convergence requires the selected candidate's RSS and parameter checks.
-A separate `all_candidates_converged` flag checks every candidate.
-A numerical optimum is not certified to be global. Lower-eta boundary
-solutions explicitly report status `lower`; infinite solutions report
-`infinite`. This avoids mistaking a finite numerical cap for infinity.
-
-### 5. Score and select the candidate
-
-The full comparison remains
-
-```text
-objective = active_loglik + inactive_loglik - KL
-```
-
-The inactive density has dimension J - selected_active_L and degrees of
-freedom eta0 + selected_active_L + 2. The selected RSS posterior is retained.
-`selection_tolerance` defaults to `1e-3`; the smallest original candidate L
-within that distance of the highest eligible score wins. Its credible sets are
-filtered using the requested purity matrix, including when only one set
-is formed. The reported count can be zero.
-
-The frozen-RSS posterior and dominant-configuration approximations remain;
-the score is not guaranteed to be a variational lower bound. The normal
-working log likelihood remains available as a diagnostic at the fitted
-parameters. The joint search additionally retains its normal initialization.
-`piw$parameter_optimizations` contains the full searches; the earlier
-`piw$lambda_optimizations` name is retained as an alias.
-
 ## Reporting and diagnostics
 
-Both methods count final credible sets in `reported_L`. The full `sets`
+The field `reported_L` counts the final credible sets. The full `sets`
 object retains actual component indices, posterior coverage, and purity.
 `credible_sets()` returns only the variant-index vectors already stored
 there. Neither the accessor nor plotting functions silently recomputes sets.
@@ -434,78 +238,56 @@ there. Neither the accessor nor plotting functions silently recomputes sets.
 For IW, Rhat purity is computed from
 `cov2cor(eta0 * Rbar + N * tcrossprod(v))`, with scaling to prevent excessively
 large entries. The positive scalar E(1/omega) cancels on conversion to
-correlation. The chosen matrix is always
-stored as `purity_R` and determines both the fallback trigger and final filter.
+correlation. The chosen matrix determines both the fallback trigger
+and the final filter. By default the fit constructs only the required
+correlation blocks. Set `return_R = TRUE` to retain `purity_R`.
 
-The single-effect fallback uses an identity reference for the RSS fit:
-under a one-effect model, its marginal posterior does not require the
-off-diagonal LD entries. Credible-set purity still uses the selected LD matrix.
-If the fallback set is impure, the posterior remains available but the final
-set count is zero. Optional partitioning is off by default; any child groups
-have their actual SER probability reported, not the nominal parent coverage.
+The Gaussian single-effect fallback uses marginal associations. It needs
+no off-diagonal LD entries for fitting. Purity filtering still uses the
+selected correlation matrix. If the fallback set is impure, the posterior
+remains available and the final set count is zero unless optional partitioning
+finds qualifying groups. Each group reports its actual SER probability.
 
-`diagnostics` contains these sections:
+### Diagnostics
 
 | Field | Meaning |
 |---|---|
-| `selection` (PIW) | Selected L, selected convergence, and nonconverged RSS/parameter candidate lists |
-| `multistart` (IW) | Per-start history, selected initialization and pool, total iterations/runtime, and optional trajectories |
-| `posterior` | IW ELBO stopping behavior; for PIW, selected/all-candidate RSS convergence and the candidate table |
+| `multistart` | Initialization history, selected start, runtimes, and optional trajectories |
+| `posterior` | ELBO stopping behavior and iteration count |
 | `optimizer` | Stationarity, search status, and attempts/candidate diagnostics |
 | `parameters` | Value, estimated/fixed flag, and boundary/status for lambda and eta0 |
 | `fallback` | Whether SER was used and whether it converged |
 | `purity` | Matrix choice, coverage, threshold, exact filtering, and reported count |
 
-The aggregate `converged` field is deliberately stricter than the underlying
-RSS flag or ELBO stopping flag alone. For PIW it combines the selected RSS
-and parameter convergence; `diagnostics$all_candidates_converged` checks the
-whole comparison. An unconverged winner is returned with `converged = FALSE`.
-For IW a successful fallback cannot hide an unconverged core approximation.
+The aggregate `converged` flag requires posterior convergence, final parameter
+stationarity and convergence of any SER fallback.
 
 ## Dependency boundary
 
-Runtime fitting, reporting, tests and vignette builds do not require susieR.
-`piw-susie-ss.R` implements the fixed-residual-variance, unstandardized Gaussian
-IBSS subset used by PIW. `internal-ser.R` supplies closed-form SER moments and
-one-dimensional marginal-likelihood estimation of V; the IW fallback needs no
-LD matrix. `internal-reporting.R` calculates PIPs and exact credible-set purity.
-The package retains susie-compatible posterior fields and its own S3 methods.
+Fitting, reporting and unit tests use the package's own routines. The
+getting-started vignette uses susieR for comparison fits. The developer
+script `validation/compare-iw.R` uses susieR 0.16.6 as a numerical reference.
 
-The compatibility target is the previously used susieR 0.16.6 implementation.
-It is a numerical reference, not a runtime dependency. Frozen reference fixtures
-cover posteriors, KL penalties, ELBO trajectories, convergence, PIW scores and
-selection, and all three IW purity modes. The internal fitter does not expose
-upstream options such as residual-variance estimation, refinement or mixtures.
-
-PIPs and sets exclude components with V <= 1e-9. RSS fitting trims V < 1e-9
-after convergence, preserving the former distinction at the exact threshold.
-Single-iteration RSS fits remain marked unconverged; PIW's existing exact-SER
-validation may subsequently certify its L = 1 candidate. IW preserves its
-existing fallback convergence diagnostics.
-
-### Prior weights
-
-To preserve existing results, Gaussian Bayes factors use
-`log(prior_weights + sqrt(.Machine$double.eps))`, matching the prior numerical
-stabilization. Thus zero weights in PIW are not hard exclusions. Prior variance
-optimization uses Brent search over log(V) in [-30, 15], compares against the
-initial value and the null V = 0. This rule is explicit and no longer changes
-with an installed upstream package version.
+PIPs and credible sets exclude components with V <= 1e-9. The SER fallback
+uses Gaussian Bayes factors with `log(prior_weights + sqrt(.Machine$double.eps))`.
+It optimizes log(V) by Brent search on [-30, 15] and compares with the
+initial value and the null V = 0.
 
 ## Tests and reproducibility
 
 | Test file | What it verifies |
 |---|---|
-| `test-piw-fit.R` | Ordered modes against enumeration; Schur complements; normal initialization; Student-t scores; exact RSS call counts; selection and failures |
-| `test-piw-parameter-method.R` | Default and explicit method selection, analytic profiling end to end, fixed parameters, unidentified concentration, and failure diagnostics |
-| `test-piw-optimization.R` | Aggregated moments versus original effects; null components; joint gradients and infinity; independent dense optimizer benchmarks |
 | `test-iw-fit.R`, `test-iw-gig.R` | First-sweep initialization and objectives against saved reference values; spectral moments; continuous optimization against saved dense benchmarks; independent GIG quadrature |
 | `test-iw-multistart.R` | Independent starts against explicit core calls, converged selection, best nonconverged return, candidate errors, scalar/fixed behavior, and fallback ordering |
 | `test-iw-spectrum-cache.R` | One decomposition per public call; fresh caches for changed LD or associations; exact cached/uncached posterior, trace and reporting comparisons; singular and invalid reference handling |
-| `test-iw-piw-options.R` | Free/fixed modes, independent fixed-eta likelihoods, PIW's normal limit, large finite IW concentration, purity choices, deterministic filtering, and failure diagnostics |
-| `test-internal-rss.R` | Frozen pre-removal IW/RSS/PIW references, exact SER moments, reporting thresholds, and deterministic internal fitting |
-| `test-iw-piw-reporting.R` | Public wrappers, fallback, retained raw fits, zero final sets, plotting, and credible-set conversion |
-| `test-iw-piw-interface.R`, `test-iw-piw-inputs.R` | Invalid-input handling, finite IW concentration domain, lambda endpoints, stable extreme-z conversion, and S3 dispatch |
+| `test-iw-options.R` | Fixed and free parameters, large finite concentration, purity, and failure diagnostics |
+| `test-iw-internal.R` | Frozen public IW fits, exact SER moments, and reporting thresholds |
+| `test-iw-reporting.R` | SER fallback, retained raw fits, zero final sets, plotting, and credible-set conversion |
+| `test-iw-interface.R`, `test-iw-inputs.R` | Validation, lambda endpoints, Wald conversion, and S3 dispatch |
+| `test-iw-non-unit-diag.R` | Opt-in reference scaling and correlation-based purity |
+| `test-iw-eigendecomposition.R`, `test-iw-structured.R` | Supplied spectra and structured matrix operations |
+| `test-iw-lbf.R`, `test-iw-null-likelihood.R` | Per-effect log Bayes factors and null likelihood |
+| `test-iw-return-R.R` | Matrix retention and reporting consistency |
 
 The compact IW fixture was generated from the earlier independent engine.
 It stores its input data, first-sweep posterior and ELBO, objective values,
@@ -537,7 +319,7 @@ examples, documentation, and tests:
 
 ```sh
 R CMD build .
-R CMD check susieRobust_0.0.0.9000.tar.gz
+R CMD check susieRobust_0.0.0.9018.tar.gz
 ```
 
 The filename follows `Version` in `DESCRIPTION`. `--no-manual` can be passed
@@ -545,7 +327,7 @@ to `R CMD check` for checks that omit PDF manual generation; the validation
 record must identify that omission. Audits record the dependency versions and
 source checksums used for each result. Cross-platform checks remain part of
 release preparation; rerun the reference comparisons when changing the
-internal RSS, SER or reporting algorithms.
+internal SER or reporting algorithms.
 
 ## Repository contents and provenance
 

@@ -1,20 +1,20 @@
-# Shared IW/PIW summary-statistic conversion and basic validators.
+# IW summary-statistic conversion and basic validators.
 # The z interface follows the known-sample-size Wald convention of susie_rss.
 
 # The v interface uses N directly. The z interface uses working cross-products
 # XtX = (N - 1) R0, Xty = (N - 1) v, and yty = N - 1. Preserve both the
 # supplied sample size and the working size in the returned metadata.
-iw_piw_prepare_summary_inputs <- function(v = NULL, R0, N, z = NULL,
-                                          unit_diagonal = TRUE) {
+iw_prepare_summary_inputs <- function(v = NULL, R0, N, z = NULL,
+                                      unit_diagonal = TRUE) {
   has_v <- !is.null(v)
   has_z <- !is.null(z)
   if (has_v == has_z) {
     stop("Provide exactly one of v and z")
   }
-  iw_piw_validate_summary_vector(if (has_v) v else z, if (has_v) "v" else "z")
-  R0 <- iw_piw_validate_reference_matrix(R0, length(if (has_v) v else z),
-                                         unit_diagonal = unit_diagonal)
-  iw_piw_validate_scalar(N, "N", lower = 2)
+  iw_validate_summary_vector(if (has_v) v else z, if (has_v) "v" else "z")
+  R0 <- iw_validate_reference_matrix(R0, length(if (has_v) v else z),
+                                     unit_diagonal = unit_diagonal)
+  iw_validate_scalar(N, "N", lower = 2)
   summary_statistic <- if (has_v) as.numeric(v) else as.numeric(z)
 
   if (has_v) {
@@ -52,7 +52,7 @@ iw_piw_prepare_summary_inputs <- function(v = NULL, R0, N, z = NULL,
   )
 }
 
-iw_piw_validate_scalar <- function(x, name, lower = -Inf, upper = Inf,
+iw_validate_scalar <- function(x, name, lower = -Inf, upper = Inf,
                           integer = FALSE) {
   if (!is.numeric(x) || is.complex(x) || length(x) != 1L || !is.finite(x) ||
       x < lower || x > upper || (integer && x != floor(x))) {
@@ -62,14 +62,14 @@ iw_piw_validate_scalar <- function(x, name, lower = -Inf, upper = Inf,
   invisible(x)
 }
 
-iw_piw_validate_flag <- function(x, name) {
+iw_validate_flag <- function(x, name) {
   if (!is.logical(x) || length(x) != 1L || is.na(x)) {
     stop(name, " must be TRUE or FALSE", call. = FALSE)
   }
   invisible(x)
 }
 
-iw_piw_validate_summary_vector <- function(x, name) {
+iw_validate_summary_vector <- function(x, name) {
   if (!is.numeric(x) || is.complex(x) || !is.null(dim(x)) || length(x) < 2L ||
       any(!is.finite(x))) {
     stop(name, " must be a finite numeric vector with at least two variants", call. = FALSE)
@@ -77,7 +77,7 @@ iw_piw_validate_summary_vector <- function(x, name) {
   invisible(x)
 }
 
-iw_piw_validate_reference_matrix <- function(R0, J, unit_diagonal = TRUE) {
+iw_validate_reference_matrix <- function(R0, J, unit_diagonal = TRUE) {
   R0 <- as.matrix(R0)
   if (!is.numeric(R0) || is.complex(R0) || !identical(dim(R0), c(J, J)) ||
       any(!is.finite(R0))) {

@@ -1,5 +1,12 @@
 # susieRobust (development version)
 
+- **Breaking change.** Removed `susie_piw()` and its fitting and reporting
+  methods. To reproduce a PIW analysis, install the archived version with
+  `remotes::install_github("stephenslab/susieRobust@pre-piw-removal")`.
+  The `susie_iw()` interface and fitting algorithm are unchanged.
+- Allow a positive, non-unit reference diagonal in `susie_iw()` with
+  `non_unit_diag_R = TRUE`. The default still requires unit diagonal.
+
 - Return one log Bayes factor per single effect in `susie_iw()$lbf`.
   The full IW vector remains in `raw_fit$lbf` after SER fallback (#1).
 - Fix inaccurate `susie_iw()` objective values at large `eta0`. Centering and

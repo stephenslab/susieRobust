@@ -6,9 +6,9 @@
 \alias{susieRobust-package}
 \title{Fine-mapping with uncertain linkage disequilibrium}
 \description{
-SuSiE-IW and SuSiE-PIW account for mismatch between reference linkage
-disequilibrium and GWAS summary statistics. Start with \code{\link[=susie_iw]{susie_iw()}} or
-\code{\link[=susie_piw]{susie_piw()}}; inspect convergence and reported credible sets before use.
+SuSiE-IW accounts for uncertainty in reference linkage disequilibrium
+when fine-mapping with GWAS summary statistics. Fit the model with
+\code{\link[=susie_iw]{susie_iw()}} and inspect convergence and the reported \code{\link[=credible_sets]{credible_sets()}}.
 }
 \seealso{
 Useful links:
@@ -20,10 +20,11 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Dat Do \email{dodat.stats@gmail.com} (dodat-stats)
+\strong{Maintainer}: Dat Do \email{dodat.stats@gmail.com} (GitHub: dodat-stats)
 
 Authors:
 \itemize{
+  \item Dat Do \email{dodat.stats@gmail.com} (GitHub: dodat-stats)
   \item Peter Carbonetto
   \item Matthew Stephens
 }

@@ -1,17 +1,17 @@
-# Shared public credible-set and summary accessors, followed by object helpers.
+# Public credible-set and summary accessors, followed by object helpers.
 
 #' Extract the final reported credible sets
 #'
 #' Return sets already stored in the fit, using its chosen purity rule. This
 #' accessor does not recompute sets or change the reporting threshold.
-#' @param fit A fitted `susie_iw`, `susie_piw`, or compatible `susie` object.
+#' @param fit A fitted `susie_iw` or compatible `susie` object.
 #' @return An unnamed list of integer variant-index vectors; an empty list when
 #'   no sets were retained. Full purity and coverage metadata are in `fit$sets`.
-#' @seealso [susie_iw()], [susie_piw()]
+#' @seealso [susie_iw()]
 #' @export
 credible_sets <- function(fit) {
   if (is.null(fit$sets) || is.null(fit$sets$cs)) return(list())
-  iw_piw_cs_list(fit$sets$cs)
+  iw_cs_list(fit$sets$cs)
 }
 
 #' Summarize parameters, credible sets, and convergence
@@ -28,19 +28,17 @@ credible_sets <- function(fit) {
 #' @seealso [summary.susie_iw()], [credible_sets()]
 #' @export
 summarize_fit <- function(object, postprocessed = NULL, causal = NULL) {
-  raw_fit <- iw_piw_unwrap_fit(object)
+  raw_fit <- iw_unwrap_fit(object)
   sets <- if (is.null(postprocessed)) {
-    if (!is.null(object$sets)) iw_piw_cs_list(object$sets) else list()
+    if (!is.null(object$sets)) iw_cs_list(object$sets) else list()
   } else {
     postprocessed$reported_sets
   }
   result <- data.frame(
-    method = iw_piw_method_label(object),
+    method = iw_method_label(object),
     lambda = if (is.null(object$selected_lambda)) NA_real_ else object$selected_lambda,
     eta0 = if (is.null(object$eta0)) NA_real_ else object$eta0,
-    model_L = if (!is.null(object$selected_L)) {
-      object$selected_L
-    } else if (!is.null(object$L)) {
+    model_L = if (!is.null(object$L)) {
       object$L
     } else if (!is.null(raw_fit$V)) {
       length(raw_fit$V)
@@ -71,34 +69,28 @@ summarize_fit <- function(object, postprocessed = NULL, causal = NULL) {
   result
 }
 
-iw_piw_unwrap_fit <- function(object) {
+iw_unwrap_fit <- function(object) {
   if (inherits(object, "collapsed_r_fit")) return(object$fit)
-  if (inherits(object, "piw_fit")) {
-    return(object$selected_fit)
-  }
   object
 }
 
-iw_piw_selected_ld <- function(object, R = NULL) {
+iw_selected_ld <- function(object, R = NULL) {
   if (inherits(R, "iw_ld_operator")) return(R)
   if (!is.null(R)) return(as.matrix(R))
   if (!is.null(object$purity_R)) return(as.matrix(object$purity_R))
-  if (!is.null(object$selected_Rtilde)) {
-    return(as.matrix(object$selected_Rtilde))
-  }
   if (!is.null(object$selected_Rbar)) return(as.matrix(object$selected_Rbar))
   NULL
 }
 
-iw_piw_pip <- function(object) {
-  fit <- iw_piw_unwrap_fit(object)
+iw_pip <- function(object) {
+  fit <- iw_unwrap_fit(object)
   if (!is.null(fit$pip)) return(as.numeric(fit$pip))
   alpha <- as.matrix(fit$alpha)
   if (!length(alpha)) stop("The object does not contain PIPs or alpha")
   1 - apply(1 - alpha, 2L, prod)
 }
 
-iw_piw_cs_list <- function(credible_sets) {
+iw_cs_list <- function(credible_sets) {
   if (is.null(credible_sets)) return(list())
   if (is.list(credible_sets) && "cs" %in% names(credible_sets)) {
     credible_sets <- credible_sets$cs
@@ -108,7 +100,7 @@ iw_piw_cs_list <- function(credible_sets) {
   unname(lapply(credible_sets, as.integer))
 }
 
-iw_piw_method_label <- function(object) {
+iw_method_label <- function(object) {
   if (!is.null(object$method)) return(as.character(object$method))
   if (inherits(object, "susie")) return("SuSiE-RSS")
   class(object)[1L]

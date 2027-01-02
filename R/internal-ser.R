@@ -1,8 +1,7 @@
 # Gaussian SER on sufficient statistics, with a scalar empirical-Bayes prior.
 # The optimization bounds, numerical prior-weight adjustment and null decision
 # reproduce the standard fixed-residual-variance path of susieR 0.16.6.
-# The posterior formulas are also used by the internal PIW IBSS engine.
-iw_piw_ser_update <- function(Xty, diagonal, residual_variance, V, prior_weights,
+iw_ser_update <- function(Xty, diagonal, residual_variance, V, prior_weights,
                               estimate_prior_variance = TRUE) {
   betahat <- (1 / diagonal) * Xty
   shat2 <- residual_variance / diagonal
@@ -41,7 +40,7 @@ iw_ser_ss <- function(v, N, prior_variance = 0.2, max_iter = 500L, tol = 1e-3) {
   elbo <- numeric(max_iter)
   converged <- FALSE
   for (iteration in seq_len(max_iter)) {
-    effect <- iw_piw_ser_update(N * v, rep(N, p), 1, V, weights)
+    effect <- iw_ser_update(N * v, rep(N, p), 1, V, weights)
     V <- effect$V
     b <- effect$alpha * effect$mu
     er2 <- N - 2 * sum(b * (N * v)) + sum(b * (N * b)) -
@@ -68,7 +67,7 @@ iw_ser_ss <- function(v, N, prior_variance = 0.2, max_iter = 500L, tol = 1e-3) {
   effect$elbo <- elbo[seq_len(iteration)]
   effect$niter <- iteration
   effect$converged <- converged
-  effect$pip <- iw_piw_get_pip(effect)
+  effect$pip <- iw_get_pip(effect)
   class(effect) <- "susie"
   effect
 }

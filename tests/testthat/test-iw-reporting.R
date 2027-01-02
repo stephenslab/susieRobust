@@ -7,33 +7,23 @@ test_that("Public reporting preserves posteriors, filters sets, and supports plo
   N <- 2000
   v <- .12 * R0[, 3] - .09 * R0[, 11] + rnorm(J, sd = .012)
 
-  # Both public methods run through the package namespace.
   iw <- susie_iw(v = v, R0 = R0, N = N, L = 3,
-                    ser_fallback = FALSE, max_iter = 500, return_R = TRUE)
-  piw <- susie_piw(v = v, R0 = R0, N = N, L = 1:3, max_iter = 500)
+                 ser_fallback = FALSE, max_iter = 500, return_R = TRUE)
   check(inherits(iw, "susie") && iw$converged, "Standalone Collapsed-R wrapper")
-  check(inherits(piw, "susie") && piw$converged, "Standalone PIW wrapper")
   check(any(grepl("reported CS:", capture.output(print.susie_iw(iw)), fixed = TRUE)),
         "Collapsed-R printing uses only reporting")
-  check(length(capture.output(print.susie_piw(piw))) > 0L,
-        "PIW printing works standalone")
   check(identical(iw$alpha, iw$raw_alpha), "No-fallback posterior is preserved")
-  check(identical(piw$alpha, piw$piw$selected_fit$alpha), "PIW keeps its RSS posterior")
 
-  for (fit in list(iw, piw)) {
-    direct <- iw_piw_get_cs(fit, Xcorr = iw_piw_selected_ld(fit),
-                                 coverage = .95, min_abs_corr = .5)
-    check(identical(credible_sets(fit), iw_piw_cs_list(direct)),
-          "Reported sets agree with direct purity filtering")
-    summary <- summarize_fit(fit, causal = c(3, 11))
-    check(summary$reported_L == length(fit$sets$cs), "Summary counts reported sets")
-    check(summary$model_L == nrow(fit$alpha), "Summary retains internal component count")
-    check(close(summary$causal_coverage, mean(c(3, 11) %in% unlist(fit$sets$cs))),
-          "Summary causal coverage matches the reported union")
-    check(!summary$fallback, "Neither of these fits uses SER fallback")
-  }
-  check(identical(iw_piw_unwrap_fit(piw$piw), piw$piw$selected_fit),
-        "Internal PIW fits unwrap to the selected RSS posterior")
+  direct <- iw_get_cs(iw, Xcorr = iw_selected_ld(iw),
+                      coverage = .95, min_abs_corr = .5)
+  check(identical(credible_sets(iw), iw_cs_list(direct)),
+        "Reported sets agree with direct purity filtering")
+  summary <- summarize_fit(iw, causal = c(3, 11))
+  check(summary$reported_L == length(iw$sets$cs), "Summary counts reported sets")
+  check(summary$model_L == nrow(iw$alpha), "Summary retains internal component count")
+  check(close(summary$causal_coverage, mean(c(3, 11) %in% unlist(iw$sets$cs))),
+        "Summary causal coverage matches the reported union")
+  check(!summary$fallback, "SER fallback is disabled")
 
   # Reject invalid component counts before any integer coercion, in both
   # the public wrapper and the core fitter. Integer-valued doubles are valid.
@@ -76,16 +66,24 @@ test_that("Public reporting preserves posteriors, filters sets, and supports plo
   weak_v <- rep(.005, J)
   fallback <- susie_iw(v = weak_v, R0 = diag(J), N = N, L = 1,
                           ser_fallback = TRUE, max_iter = 500)
-  ser <- fit_rss(weak_v, diag(J), N, L = 1, max_iter = 500)
+  # Equal weak signals and uniform weights give a uniform SER posterior.
   check(isTRUE(fallback$postprocess$fallback_used), "SER fallback is used")
-  check(close(fallback$alpha, ser$alpha), "Fallback posterior equals independent SER fit")
-  check(close(fallback$pip, iw_piw_get_pip(ser)), "Fallback preserves SER PIPs")
+  check(close(fallback$alpha, matrix(1 / J, 1, J)), "Fallback posterior is uniform for equal associations")
+  expect_equal(fallback$V, 0)
+  expect_equal(fallback$pip, numeric(J))
   check(length(fallback$sets$cs) == 0L,
         "An impure sole fallback set is removed, allowing reported L = 0")
   check(length(fallback$postprocess$unfiltered_reported_sets) == 1L,
         "The unfiltered fallback set is retained for diagnostics")
-  check(length(iw_piw_get_cs(ser, Xcorr = diag(J))$cs) == 0L,
-        "The same SER set would be removed by ordinary purity filtering")
+  # For stronger equal signals the fitted SER variance is positive.
+  # Check that purity alone removes the set while retaining its PIPs.
+  active <- susie_iw(v = rep(.05, J), R0 = diag(J), N = N, L = 1,
+                     lambda_fixed = .01, eta0_fixed = 200)
+  expect_true(active$postprocess$fallback_used)
+  expect_gt(active$V, 0)
+  expect_equal(active$pip, rep(1 / J, J))
+  expect_length(credible_sets(active), 0)
+  expect_length(iw_get_cs(active, diag(J), min_abs_corr = 0)$cs, 1)
   check(summarize_fit(fallback)$fallback, "Summary identifies fallback")
   check(identical(fallback$raw_alpha, fallback$raw_fit$alpha),
         "Fallback retains the original posterior for inspection")
@@ -101,7 +99,7 @@ test_that("Public reporting preserves posteriors, filters sets, and supports plo
 
   # Summary input conversion keeps the same finite-sample convention.
   z <- v * sqrt((N - 2) / (1 - v^2))
-  prepared <- iw_piw_prepare_summary_inputs(z = z, R0 = R0, N = N)
+  prepared <- iw_prepare_summary_inputs(z = z, R0 = R0, N = N)
   check(close(prepared$v, v) && prepared$effective_N == N - 1,
         "Reporting input conversion preserves the z/v convention")
   check(length(credible_sets(list(sets = NULL))) == 0L,
@@ -113,13 +111,13 @@ test_that("Public reporting preserves posteriors, filters sets, and supports plo
   grDevices::png(plot_file, width = 1000, height = 500)
   plot_device <- grDevices::dev.cur()
   withr::defer(if (plot_device %in% grDevices::dev.list()) grDevices::dev.off(plot_device))
-  plotted <- plot_pip(piw, causal = c(3, 11))
-  check(identical(plotted$pip, as.numeric(piw$pip)), "Plot uses reported PIPs")
-  check(identical(plotted$sets, credible_sets(piw)), "Plot uses reported sets")
+  plotted <- plot_pip(iw, causal = c(3, 11))
+  check(identical(plotted$pip, as.numeric(iw$pip)), "Plot uses reported PIPs")
+  check(identical(plotted$sets, credible_sets(iw)), "Plot uses reported sets")
   old_layout <- graphics::par("mfrow")
-  compared <- plot_comparison(list(Collapsed = iw, PIW = piw), ncol = 2,
-                              legend_position = "topleft")
-  check(identical(compared, list(Collapsed = iw, PIW = piw)), "Comparison returns its fits")
+  fits <- list(IW = iw, Fallback = fallback)
+  compared <- plot_comparison(fits, ncol = 2, legend_position = "topleft")
+  check(identical(compared, fits), "Comparison returns its fits")
   check(identical(graphics::par("mfrow"), old_layout), "Comparison restores graphics layout")
   grDevices::dev.off()
   check(file.info(plot_file)$size > 0, "Reporting plot is written")
